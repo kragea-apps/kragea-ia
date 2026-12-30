@@ -307,7 +307,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "2.1.1";
+  var VERSION = "2.1.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -454,6 +454,12 @@
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
   var MODELO_RAPIDO = "qwen/qwen3.8-27b";
+  var calentado = false;
+  function calientaProxy(){
+    if(calentado) return;
+    calentado = true;
+    try{ fetch(PROXY + "?w=" + Date.now(), {cache:"no-store", mode:"cors"}).catch(function(){}); }catch(e){}
+  }
   function eligeModelo(texto){
     var t = (texto || "").toLowerCase();
     var compleja = /explica|analiza|compara|razona|demuestra|calcula|c[oó]digo|programa|por qu[eé]|paso a paso/.test(t);
@@ -461,6 +467,7 @@
     return MODELO_RAPIDO;
   }
   async function askProxy(messages, maxTokens, modelo){
+    calientaProxy();
     var res = await fetch(PROXY, {
       method: "POST",
       headers: {"Content-Type": "text/plain;charset=utf-8"},
@@ -578,6 +585,7 @@
   /* ---------- entrada ---------- */
   function autoGrow(){ inp.style.height="auto"; inp.style.height = Math.min(inp.scrollHeight,150)+"px"; }
   inp.addEventListener("input", autoGrow);
+  inp.addEventListener("input", calientaProxy, {once:true});
   inp.addEventListener("keydown", function(e){
     if(e.key==="Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(inp.value); }
   });
@@ -622,6 +630,7 @@
     go.addEventListener("click", function(){
       if(!cb.checked) return;
       var stamp = new Date().toISOString();
+      calientaProxy();
       try{ localStorage.setItem("krageaia.terms", JSON.stringify({v:TERMS_VERSION, at:stamp})); }catch(e){}
       $("terms").classList.remove("on");
       inp.focus();
@@ -629,6 +638,7 @@
   }
 
   /* ---------- arranque ---------- */
+  calientaProxy();
   if(!termsAccepted()) showTerms();
   var vTxt = "Asistente de IA · v" + VERSION;
   if($("sub")) $("sub").innerHTML = '<span class="dot"></span>' + vTxt;
