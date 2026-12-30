@@ -195,7 +195,7 @@
     <div class="mark" aria-hidden="true">K</div>
     <div class="titles">
       <h1>Kragea IA <sup>™</sup></h1>
-      <p><span class="dot"></span>Asistente de IA · versión 1</p>
+      <p id="sub"><span class="dot"></span>Asistente de IA</p>
     </div>
     <button class="icon-btn" id="btnMem" title="Memoria: lo que me enseñas">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6v.6h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/><path d="M10 19h4"/><path d="M10.5 21h3"/></svg>
@@ -217,7 +217,7 @@
           <div class="mark" aria-hidden="true">K</div>
           <div>
             <h2>Kragea IA</h2>
-            <p class="sub">Asistente de IA · versión 1</p>
+            <p class="sub" id="sub2">Asistente de IA</p>
           </div>
         </div>
         <p class="lead">Pregúntame lo que quieras: escribir, explicar, resumir, ideas, dudas del día a día. Cuanto más me enseñes en Memoria, mejor te respondo.</p>
@@ -282,7 +282,7 @@
     <li><b>Privacidad.</b> La conversación se borra al cerrar la pestaña; lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
     <li><b>Emergencias.</b> Para una emergencia real, llama al 112.</li>
   </ul>
-  <p class="kv">Kragea IA · versión 1 · 2026</p>
+  <p class="kv" id="kv">Kragea IA · 2026</p>
 </div>
 
 <script>
@@ -306,6 +306,8 @@
   ].join("\n");
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
+
+  var VERSION = "2.1.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -628,10 +630,14 @@
 
   /* ---------- arranque ---------- */
   if(!termsAccepted()) showTerms();
+  var vTxt = "Asistente de IA · v" + VERSION;
+  if($("sub")) $("sub").innerHTML = '<span class="dot"></span>' + vTxt;
+  if($("sub2")) $("sub2").textContent = vTxt;
+  if($("kv")) $("kv").textContent = "Kragea IA · v" + VERSION + " · 2026";
   restore();
   renderNotes();
   autoGrow();
-  window.KRAGEA_IA = {version:"1.0.0", kb:KB.length};
+  window.KRAGEA_IA = {version:VERSION, kb:KB.length};
 })();
 </script>
 </body>
