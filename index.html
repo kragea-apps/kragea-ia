@@ -44,11 +44,13 @@
     backdrop-filter:saturate(160%) blur(10px); position:relative; z-index:5;
   }
   .mark{
+    position:relative; overflow:hidden;
     width:38px;height:38px;border-radius:12px;background:var(--grad);color:#fff;
     display:grid;place-items:center;font-weight:700;font-size:20px;letter-spacing:.3px;
     box-shadow:0 6px 16px rgba(255,47,109,.28); flex:0 0 auto;
   }
   .titles{display:flex;flex-direction:column;min-width:0;flex:1}
+  .mark::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%);pointer-events:none}
   .titles h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:6px}
   .titles h1 sup{font-size:9px;font-weight:600;color:var(--muted);top:-6px;position:relative}
   .titles p{margin:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -74,8 +76,11 @@
     border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 13px;
     font-size:13.5px; font-weight:500; color:#333b49; cursor:pointer;
   }
-  .chip:hover{border-color:#cfd6e2;background:#fafbfd}
-  .msg{display:flex; gap:10px; margin:0 0 18px; align-items:flex-start}
+  .chip{transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease}
+  .chip:hover{border-color:#cfd6e2;background:#fafbfd;transform:translateY(-1px);box-shadow:0 6px 14px rgba(20,24,33,.06)}
+  .chip:active{transform:translateY(0)}
+  .msg{display:flex; gap:10px; margin:0 0 18px; align-items:flex-start; animation:rise .26s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .msg .av{
     width:28px;height:28px;border-radius:9px;background:var(--grad);color:#fff;font-size:14px;font-weight:700;
     display:grid;place-items:center;flex:0 0 auto;margin-top:2px;
@@ -132,6 +137,9 @@
     width:40px;height:40px;border-radius:14px;border:0;background:var(--grad);color:#fff;
     display:grid;place-items:center;cursor:pointer;flex:0 0 auto;box-shadow:0 6px 16px rgba(255,47,109,.25);
   }
+  .send{transition:transform .16s ease, box-shadow .16s ease, opacity .16s ease}
+  .send:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 22px rgba(255,47,109,.32)}
+  .send:active:not(:disabled){transform:translateY(0) scale(.97)}
   .send:disabled{opacity:.45;cursor:default;box-shadow:none}
   .send svg{width:19px;height:19px}
   .fine{margin:8px 2px 0;font-size:11.5px;color:#98a1af;text-align:center}
@@ -269,6 +277,7 @@
   <ul class="faq">
     <li><b>Qué es.</b> Un asistente de inteligencia artificial generalista, construido sobre un modelo de lenguaje abierto. Sirve para todo: escribir, explicar, resumir, ideas y dudas del día a día.</li>
     <li><b>Cómo aprende.</b> Con lo que le enseñas en Memoria y con las rondas de entrenamiento. Poco a poco sabe más y responde mejor.</li>
+    <li><b>Motor.</b> Modelo abierto GPT-OSS 120B, servido a través de un proxy propio para no exponer credenciales.</li>
     <li><b>Qué no hace.</b> No navega por internet en esta versión y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
     <li><b>Privacidad.</b> La conversación se borra al cerrar la pestaña; lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
     <li><b>Emergencias.</b> Para una emergencia real, llama al 112.</li>
@@ -437,7 +446,24 @@
     return h;
   }
 
+  var PROXY = "https://script.google.com/macros/s/AKfycbya2_laYW-Rh4nK5w0EjRrXCJgFVQDsNxLXn8yLpraspRV6sa3Z-EeEcimkzc_bxipi/exec";
+  var MODELO = "openai/gpt-oss-120b";
+
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  async function askProxy(messages, maxTokens){
+    var res = await fetch(PROXY, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify({model: MODELO, messages: messages, max_tokens: maxTokens || 900})
+    });
+    if(!res.ok) throw new Error("proxy " + res.status);
+    var j = await res.json();
+    if(j && j.error) throw new Error(String(j.error));
+    var txt = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    if(!txt || !txt.trim()) throw new Error("vacío");
+    return txt.trim();
+  }
 
   async function askModel(messages, onDelta){
     var url = "https://text.pollinations.ai/openai";
@@ -506,9 +532,15 @@
 
     var messages = [{role:"system", content:buildPrompt(text)}].concat(historyForModel());
     try{
-      var answer = await askModel(messages, function(partial){
-        bubble.innerHTML = fmt(partial); scrollDown();
-      });
+      var answer;
+      try{
+        answer = await askProxy(messages, 900);
+        bubble.innerHTML = fmt(answer); scrollDown();
+      }catch(eProxy){
+        answer = await askModel(messages, function(partial){
+          bubble.innerHTML = fmt(partial); scrollDown();
+        });
+      }
       bubble.innerHTML = fmt(answer);
       holder.classList.add("touch");
       var act = document.createElement("div");
