@@ -251,6 +251,7 @@
     <p>Kragea IA puede equivocarse. Comprueba lo importante antes de fiarte, sobre todo en salud, dinero o temas legales.</p>
     <p>No escribas datos personales, ni tuyos ni de otras personas. Lo que escribes en el chat se envía a un servicio externo para generar la respuesta; la conversación se borra al cerrar la pestaña y lo que enseñas en Memoria se queda en este navegador.</p>
     <p>Úsala de forma legal. No vale para suplantar a nadie ni para dañar a alguien, y no sustituye a un profesional.</p>
+    <p>Kragea no se hace responsable de los problemas o daños que puedan derivarse del uso de Kragea IA ni del contenido de sus respuestas.</p>
     <p class="legal">Kragea IA · versión 1 · 2026 · Contacto: kragea-oficial.blogspot.com. Para una emergencia, llama al 112.</p>
     <label><input type="checkbox" id="termsOk"> <span>He leído y acepto las condiciones y la privacidad.</span></label>
     <button class="btn" id="termsGo" disabled>Entrar en Kragea IA</button>
@@ -307,7 +308,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "2.1.2";
+  var VERSION = "2.2.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -448,17 +449,18 @@
     return h;
   }
 
+  var WORKER = "https://kragea-ia.botgros12345.workers.dev";
   var PROXY = "https://script.google.com/macros/s/AKfycbya2_laYW-Rh4nK5w0EjRrXCJgFVQDsNxLXn8yLpraspRV6sa3Z-EeEcimkzc_bxipi/exec";
   var MODELO = "openai/gpt-oss-120b";
 
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
-  var MODELO_RAPIDO = "qwen/qwen3.8-27b";
+  var MODELO_RAPIDO = "openai/gpt-oss-20b";
   var calentado = false;
   function calientaProxy(){
     if(calentado) return;
     calentado = true;
-    try{ fetch(PROXY + "?w=" + Date.now(), {cache:"no-store", mode:"cors"}).catch(function(){}); }catch(e){}
+    try{ if(WORKER) fetch(WORKER + "?w=" + Date.now(), {cache:"no-store"}).catch(function(){}); fetch(PROXY + "?w=" + Date.now(), {cache:"no-store", mode:"cors"}).catch(function(){}); }catch(e){}
   }
   function eligeModelo(texto){
     var t = (texto || "").toLowerCase();
@@ -466,6 +468,43 @@
     if(compleja || t.length > 90) return MODELO;
     return MODELO_RAPIDO;
   }
+  async function askWorker(messages, maxTokens, modelo, onDelta){
+    var res = await fetch(WORKER, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({model: modelo, messages: messages, max_tokens: maxTokens || 900, stream: true})
+    });
+    if(!res.ok) throw new Error("worker " + res.status);
+    var ct = res.headers.get("content-type") || "";
+    if(ct.indexOf("event-stream") >= 0 && res.body && res.body.getReader){
+      var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", full = "";
+      while(true){
+        var chunk = await reader.read();
+        if(chunk.done) break;
+        buf += dec.decode(chunk.value, {stream:true});
+        var lines = buf.split("\n"); buf = lines.pop();
+        for(var i=0;i<lines.length;i++){
+          var line = lines[i].trim();
+          if(!line || line.indexOf("data:") !== 0) continue;
+          var data = line.slice(5).trim();
+          if(data === "[DONE]") continue;
+          try{
+            var j = JSON.parse(data);
+            var d = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+            if(d){ full += d; if(onDelta) onDelta(full); }
+          }catch(e){}
+        }
+      }
+      if(full.trim()) return full.trim();
+      throw new Error("vacío");
+    }
+    var j2 = await res.json();
+    if(j2 && j2.error) throw new Error(String(j2.error));
+    var txt = j2 && j2.choices && j2.choices[0] && j2.choices[0].message && j2.choices[0].message.content;
+    if(!txt || !txt.trim()) throw new Error("vacío");
+    return txt.trim();
+  }
+
   async function askProxy(messages, maxTokens, modelo){
     calientaProxy();
     var res = await fetch(PROXY, {
@@ -551,7 +590,18 @@
       var answer;
       try{
         var modelo = eligeModelo(text);
-        answer = await askProxy(messages, modelo === MODELO ? 1000 : 600, modelo);
+        var tope = modelo === MODELO ? 1000 : 600;
+        if(WORKER){
+          try{
+            answer = await askWorker(messages, tope, modelo, function(partial){
+              bubble.innerHTML = fmt(partial); scrollDown();
+            });
+          }catch(eW){
+            answer = await askProxy(messages, tope, modelo);
+          }
+        }else{
+          answer = await askProxy(messages, tope, modelo);
+        }
         bubble.innerHTML = fmt(answer); scrollDown();
       }catch(eProxy){
         try{
@@ -579,7 +629,7 @@
       S.msgs.pop(); save();
     }
     scrollDown();
-    busy = false; sendBtn.disabled = false; inp.focus();
+    busy = false; sendBtn.disabled = false;
   }
 
   /* ---------- entrada ---------- */
@@ -610,7 +660,7 @@
   $("btnNew").addEventListener("click", function(){
     S.msgs = []; S.started = false; save();
     msgsEl.innerHTML = ""; welcome.style.display = "";
-    chatEl.scrollTop = 0; inp.focus();
+    chatEl.scrollTop = 0;
   });
   $("noteAdd").addEventListener("click", function(){
     var v = $("noteInp").value.trim(); if(!v) return;
@@ -633,7 +683,6 @@
       calientaProxy();
       try{ localStorage.setItem("krageaia.terms", JSON.stringify({v:TERMS_VERSION, at:stamp})); }catch(e){}
       $("terms").classList.remove("on");
-      inp.focus();
     });
   }
 
