@@ -39,6 +39,14 @@ Nota honesta: el ajuste fino (LoRA) es fácil y gratis de entrenar, pero servir 
 - Nada de datos personales en el repositorio: ni nombres, ni familia, ni datos del dueño. Su nombre solo aparece en el aviso legal de la app.
 - Si algo no se sabe, se dice; no se inventan datos ni enlaces.
 
+
+## Motor y proxy (v2)
+
+- La app llama a un proxy propio en Google Apps Script (gratis) que guarda la clave del modelo y reenvía la petición. La clave nunca viaja al navegador.
+- Modelo: `openai/gpt-oss-120b` vía Groq (nivel gratuito). Respuesta típica medida: ~2,5 s de extremo a extremo.
+- Si el proxy falla o se agota, la app cae al servicio anterior (streaming) y sigue respondiendo.
+- Código del proxy: `proxy.gs` (no se publica con la clave dentro; la copia desplegada vive en el proyecto de Apps Script del titular).
+
 ## Backlog (por orden)
 
 1. Cerebro mejor y más rápido: endpoint con cuenta gratuita (Groq o Gemini) detrás de un proxy, con el servicio actual como respaldo.
