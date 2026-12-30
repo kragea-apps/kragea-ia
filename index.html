@@ -451,11 +451,18 @@
 
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
-  async function askProxy(messages, maxTokens){
+  var MODELO_RAPIDO = "qwen/qwen3.8-27b";
+  function eligeModelo(texto){
+    var t = (texto || "").toLowerCase();
+    var compleja = /explica|analiza|compara|razona|demuestra|calcula|c[oó]digo|programa|por qu[eé]|paso a paso/.test(t);
+    if(compleja || t.length > 90) return MODELO;
+    return MODELO_RAPIDO;
+  }
+  async function askProxy(messages, maxTokens, modelo){
     var res = await fetch(PROXY, {
       method: "POST",
       headers: {"Content-Type": "text/plain;charset=utf-8"},
-      body: JSON.stringify({model: MODELO, messages: messages, max_tokens: maxTokens || 900})
+      body: JSON.stringify({model: modelo || MODELO, messages: messages, max_tokens: maxTokens || 900})
     });
     if(!res.ok) throw new Error("proxy " + res.status);
     var j = await res.json();
@@ -534,12 +541,18 @@
     try{
       var answer;
       try{
-        answer = await askProxy(messages, 900);
+        var modelo = eligeModelo(text);
+        answer = await askProxy(messages, modelo === MODELO ? 1000 : 600, modelo);
         bubble.innerHTML = fmt(answer); scrollDown();
       }catch(eProxy){
+        try{
+          answer = await askProxy(messages, 700, MODELO_RAPIDO);
+          bubble.innerHTML = fmt(answer); scrollDown();
+        }catch(eProxy2){
         answer = await askModel(messages, function(partial){
           bubble.innerHTML = fmt(partial); scrollDown();
         });
+        }
       }
       bubble.innerHTML = fmt(answer);
       holder.classList.add("touch");
