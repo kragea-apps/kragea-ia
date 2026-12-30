@@ -218,23 +218,20 @@
   </div>
   <script>
   (function(){
-    var TOKEN = "kragea-oficial";
-    var pagina = "https://kragea-oficial.blogspot.com/p/kragea-ia.html";
     var q = "";
     try { q = new URLSearchParams(location.search).get("k") || ""; } catch(e) {}
-    var ref = document.referrer || "";
-    var ok = false;
-    try { ok = sessionStorage.getItem("krageaia.entrada") === "1"; } catch(e) {}
-    if (q === TOKEN) ok = true;
-    if (/blogspot\./i.test(ref) || /kragea-oficial/i.test(ref)) ok = true;
+    var pase = q;
+    if (!pase) { try { pase = sessionStorage.getItem("krageaia.pase") || ""; } catch(e) {} }
+    var ok = !!pase;
     if (!ok) {
       var l = document.getElementById("lock");
       l.hidden = false; l.style.display = "grid";
       document.documentElement.style.overflow = "hidden";
       return;
     }
-    try { sessionStorage.setItem("krageaia.entrada", "1"); } catch(e) {}
-    try { if (q) history.replaceState(null, "", location.pathname + "?v=" + Date.now()); } catch(e) {}
+    window.__krageaPase = pase;
+    try { sessionStorage.setItem("krageaia.pase", pase); } catch(e) {}
+    try { if (q) history.replaceState(null, "", location.pathname); } catch(e) {}
   })();
   </script>
 <div class="app">
@@ -364,7 +361,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "2.8.0";
+  var VERSION = "2.9.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -506,6 +503,18 @@
   }
 
   var WORKER = "https://kragea-ia.botgros12345.workers.dev";
+  function paseActual(){
+    var p = "";
+    try { p = window.__krageaPase || sessionStorage.getItem("krageaia.pase") || ""; } catch(e) {}
+    return p;
+  }
+  function cab(extra){
+    var h = {"Content-Type": "application/json"};
+    var p = paseActual();
+    if(p) h["X-Kragea"] = p + "." + Math.floor(Date.now() / 3600000);
+    if(extra) for(var k in extra) h[k] = extra[k];
+    return h;
+  }
   var PROXY = "https://script.google.com/macros/s/AKfycbya2_laYW-Rh4nK5w0EjRrXCJgFVQDsNxLXn8yLpraspRV6sa3Z-EeEcimkzc_bxipi/exec";
   var MODELO = "openai/gpt-oss-120b";
 
@@ -548,6 +557,42 @@
     var txt = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
     if(!txt || !txt.trim()) throw new Error("vacío");
     return txt.trim();
+  }
+
+  async function askWorker(messages, maxTokens, modelo, onDelta){
+    var res = await fetch(WORKER, {
+      method: "POST", headers: cab(),
+      body: JSON.stringify({model: modelo, messages: messages, max_tokens: maxTokens, stream: true})
+    });
+    if(res.status === 401) throw new Error("sin_acceso");
+    if(!res.ok) throw new Error("worker " + res.status);
+    var ct = res.headers.get("content-type") || "";
+    if(ct.indexOf("event-stream") >= 0 && res.body && res.body.getReader){
+      var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", full = "";
+      while(true){
+        var ch = await reader.read();
+        if(ch.done) break;
+        buf += dec.decode(ch.value, {stream:true});
+        var lines = buf.split("\n"); buf = lines.pop();
+        for(var i=0;i<lines.length;i++){
+          var line = lines[i].trim();
+          if(line.indexOf("data:") !== 0) continue;
+          var d = line.slice(5).trim();
+          if(d === "[DONE]") continue;
+          try{
+            var j = JSON.parse(d);
+            var t = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+            if(t){ full += t; if(onDelta) onDelta(full); }
+          }catch(e){}
+        }
+      }
+      if(full.trim()) return full.trim();
+      throw new Error("vacio");
+    }
+    var j2 = await res.json();
+    var txt = j2 && j2.choices && j2.choices[0] && j2.choices[0].message && j2.choices[0].message.content;
+    if(txt && txt.trim()) return txt.trim();
+    throw new Error("vacio");
   }
 
   async function askModel(messages, onDelta){
@@ -608,7 +653,7 @@
   async function buscaWebApp(q){
     if(!WORKER) return null;
     try{
-      var r = await fetch(WORKER, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({buscar: q})});
+      var r = await fetch(WORKER, {method:"POST", headers:cab(), body: JSON.stringify({buscar: q})});
       if(!r.ok) return null;
       var j = await r.json();
       if(j && j.ok && j.resultados && j.resultados.length) return j.resultados;
@@ -623,7 +668,7 @@
       var a = lista[i], desc = "";
       try{
         var r = await fetch(WORKER, {
-          method: "POST", headers: {"Content-Type": "application/json"},
+          method: "POST", headers: cab(),
           body: JSON.stringify({ b64: a.image, prompt: pregunta || "Describe la imagen con detalle." })
         });
         var j = await r.json();
@@ -726,6 +771,10 @@
       act.appendChild(cp); holder.querySelector(".body").appendChild(act);
       S.msgs.push({r:"bot", t:answer}); save();
     }catch(e){
+      if(e && String(e.message||"").indexOf("sin_acceso") >= 0){
+        var lk = document.getElementById("lock");
+        if(lk){ lk.hidden = false; lk.style.display = "grid"; }
+      }
       bubble.innerHTML = '<div class="err">No he podido responder ahora mismo. El servicio está ocupado o sin conexión. Prueba otra vez en unos segundos.</div>';
       S.msgs.pop(); save();
     }
