@@ -133,10 +133,22 @@
     max-height:150px;padding:7px 0;color:var(--ink);background:transparent;
   }
   textarea::placeholder{color:#9aa3b2}
+  .attach{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#6d7686;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+  .attach:hover{color:var(--ink);border-color:#cfd6e2}
+  .attach svg{width:17px;height:17px}
+  .adjuntos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  .adj{display:inline-flex;align-items:center;gap:6px;background:#f2f4f8;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12.5px;color:#3a4150}
+  .adj button{border:0;background:transparent;color:#98a1af;cursor:pointer;font-size:14px;line-height:1;padding:0}
   .send{
     width:40px;height:40px;border-radius:14px;border:0;background:var(--grad);color:#fff;
     display:grid;place-items:center;cursor:pointer;flex:0 0 auto;box-shadow:0 6px 16px rgba(255,47,109,.25);
   }
+  .attach{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#6d7686;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+  .attach:hover{color:var(--ink);border-color:#cfd6e2}
+  .attach svg{width:17px;height:17px}
+  .adjuntos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  .adj{display:inline-flex;align-items:center;gap:6px;background:#f2f4f8;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12.5px;color:#3a4150}
+  .adj button{border:0;background:transparent;color:#98a1af;cursor:pointer;font-size:14px;line-height:1;padding:0}
   .send{transition:transform .16s ease, box-shadow .16s ease, opacity .16s ease}
   .send:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 22px rgba(255,47,109,.32)}
   .send:active:not(:disabled){transform:translateY(0) scale(.97)}
@@ -236,7 +248,12 @@
 
   <div class="composer">
     <div class="cwrap">
+      <div class="adjuntos" id="adjuntos"></div>
       <div class="box">
+        <button class="attach" id="attach" aria-label="Adjuntar archivo" title="Adjuntar archivo (texto o PDF)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>
+        </button>
+        <input type="file" id="fileInp" multiple hidden accept=".txt,.md,.csv,.json,.html,.css,.js,.py,.log,.xml,.yml,.yaml,.pdf,application/pdf,text/plain">
         <textarea id="inp" rows="1" placeholder="Escríbeme lo que quieras…" aria-label="Mensaje"></textarea>
         <button class="send" id="send" aria-label="Enviar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
@@ -309,7 +326,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "2.4.0";
+  var VERSION = "2.5.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -551,7 +568,15 @@
     if(!text) return;
     busy = true; sendBtn.disabled = true; inp.value=""; autoGrow();
     S.started = true;
-    addMsg("user", text);
+    var contexto = "";
+    if(adjuntos.length){
+      contexto = adjuntos.map(function(a){ return "[Archivo: " + a.name + "]\n" + a.text; }).join("\n\n") + "\n\n";
+      var etiqueta = text + "\n\n📎 " + adjuntos.map(function(a){ return a.name; }).join(", ");
+      addMsg("user", etiqueta);
+      adjuntos = []; pintaAdjuntos();
+    }else{
+      addMsg("user", text);
+    }
 
     var holder = document.createElement("div");
     holder.className = "msg bot";
@@ -561,6 +586,7 @@
     var bubble = holder.querySelector(".bubble");
 
     var messages = [{role:"system", content:buildPrompt(text)}].concat(historyForModel());
+    if(contexto){ messages[messages.length-1] = {role:"user", content: contexto + text}; }
     try{
       var answer;
       try{
@@ -606,6 +632,71 @@
     scrollDown();
     busy = false; sendBtn.disabled = false;
   }
+
+  /* ---------- archivos ---------- */
+  var adjuntos = [];
+  function loadPdfjs(){
+    return new Promise(function(res, rej){
+      if(window.pdfjsLib) return res();
+      var sc = document.createElement("script");
+      sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      sc.onload = function(){
+        try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }catch(e){}
+        res();
+      };
+      sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+  }
+  async function pdfText(file){
+    await loadPdfjs();
+    var buf = await file.arrayBuffer();
+    var pdf = await pdfjsLib.getDocument({data: buf}).promise;
+    var partes = [], n = Math.min(pdf.numPages, 15);
+    for(var i=1;i<=n;i++){
+      var page = await pdf.getPage(i);
+      var c = await page.getTextContent();
+      partes.push(c.items.map(function(it){return it.str;}).join(" "));
+    }
+    return partes.join("\n\n").slice(0, 20000);
+  }
+  async function leerArchivo(file){
+    var nombre = file.name || "archivo";
+    var esPdf = /\.pdf$/i.test(nombre) || file.type === "application/pdf";
+    if(esPdf) return {name: nombre, text: await pdfText(file)};
+    if(file.size > 2 * 1024 * 1024) throw new Error("demasiado grande");
+    var txt = await file.text();
+    return {name: nombre, text: txt.slice(0, 20000)};
+  }
+  function pintaAdjuntos(){
+    var box = $("adjuntos"); box.innerHTML = "";
+    adjuntos.forEach(function(a, i){
+      var d = document.createElement("span");
+      d.className = "adj";
+      var n = document.createElement("span"); n.textContent = a.name;
+      var x = document.createElement("button"); x.textContent = "×"; x.setAttribute("aria-label", "Quitar " + a.name);
+      x.addEventListener("click", function(){ adjuntos.splice(i,1); pintaAdjuntos(); });
+      d.appendChild(n); d.appendChild(x); box.appendChild(d);
+    });
+  }
+  $("attach").addEventListener("click", function(){ $("fileInp").click(); });
+  $("fileInp").addEventListener("change", async function(e){
+    var files = Array.prototype.slice.call(e.target.files || []);
+    for(var i=0;i<files.length;i++){
+      try{
+        var a = await leerArchivo(files[i]);
+        if(a.text && a.text.trim()) adjuntos.push(a);
+      }catch(err){
+        var d = document.createElement("div");
+        d.className = "fine";
+        d.textContent = "No he podido leer " + (files[i].name || "ese archivo");
+        $("adjuntos").appendChild(d);
+        setTimeout(function(){ d.remove(); }, 4000);
+      }
+    }
+    e.target.value = "";
+    pintaAdjuntos();
+  });
 
   /* ---------- entrada ---------- */
   function autoGrow(){ inp.style.height="auto"; inp.style.height = Math.min(inp.scrollHeight,150)+"px"; }
