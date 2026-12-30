@@ -38,3 +38,15 @@ Nota honesta: el ajuste fino (LoRA) es fácil y gratis de entrenar, pero servir 
 - Todo gratis: sin tarjeta, sin servicios de pago.
 - Nada de datos personales en el repositorio: ni nombres, ni familia, ni datos del dueño. Su nombre solo aparece en el aviso legal de la app.
 - Si algo no se sabe, se dice; no se inventan datos ni enlaces.
+
+## Backlog (por orden)
+
+1. Cerebro mejor y más rápido: endpoint con cuenta gratuita (Groq o Gemini) detrás de un proxy, con el servicio actual como respaldo.
+2. Imágenes y archivos: modelo con visión y lectura de documentos.
+3. Búsqueda web gratuita.
+4. Varios modelos en equipo (uno rápido para lo simple, uno grande para lo difícil).
+5. Aprendizaje entre personas, con privacidad por delante:
+   - Lo que cada persona enseña en Memoria se queda en su navegador y NO se envía a nadie.
+   - Nada de conversaciones enteras: solo lo que la persona marque expresamente como "compartir con Kragea" (un botón por mensaje o por nota), y sin datos personales.
+   - Ese material marcado entra en la siguiente ronda de entrenamiento como ejemplo, revisado antes de publicarlo en el repositorio.
+   - Si algún día hay cuentas, el aviso tiene que decir claro qué se comparte y qué no, y poder borrarlo.
