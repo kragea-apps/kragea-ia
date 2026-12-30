@@ -207,6 +207,36 @@
 </style>
 </head>
 <body>
+  <div id="lock" hidden style="position:fixed;inset:0;z-index:9999;background:#fff;display:none;place-items:center;padding:24px">
+    <div style="max-width:420px;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+      <div style="width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#ff2d55,#e11d48);color:#fff;display:grid;place-items:center;font-weight:700;font-size:24px;margin:0 auto 16px">K</div>
+      <h1 style="font-size:20px;margin:0 0 10px;color:#141821">Kragea IA se abre desde Kragea</h1>
+      <p style="color:#5b6472;font-size:14.5px;line-height:1.55;margin:0 0 18px">Entra por el botón «Acceder a la IA» de la página de Kragea. El enlace directo no funciona.</p>
+      <a href="https://kragea-oficial.blogspot.com/p/kragea-ia.html" style="display:inline-block;background:linear-gradient(135deg,#ff2d55,#e11d48);color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:14px">Ir a la página de Kragea</a>
+      <p style="color:#8a93a3;font-size:12px;margin:18px 0 0">Kragea IA · puede equivocarse. Comprueba lo importante.</p>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var TOKEN = "kragea-oficial";
+    var pagina = "https://kragea-oficial.blogspot.com/p/kragea-ia.html";
+    var q = "";
+    try { q = new URLSearchParams(location.search).get("k") || ""; } catch(e) {}
+    var ref = document.referrer || "";
+    var ok = false;
+    try { ok = sessionStorage.getItem("krageaia.entrada") === "1"; } catch(e) {}
+    if (q === TOKEN) ok = true;
+    if (/blogspot\./i.test(ref) || /kragea-oficial/i.test(ref)) ok = true;
+    if (!ok) {
+      var l = document.getElementById("lock");
+      l.hidden = false; l.style.display = "grid";
+      document.documentElement.style.overflow = "hidden";
+      return;
+    }
+    try { sessionStorage.setItem("krageaia.entrada", "1"); } catch(e) {}
+    try { if (q) history.replaceState(null, "", location.pathname + "?v=" + Date.now()); } catch(e) {}
+  })();
+  </script>
 <div class="app">
   <header class="top">
     <div class="mark" aria-hidden="true">K</div>
@@ -334,7 +364,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "2.7.0";
+  var VERSION = "2.8.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
