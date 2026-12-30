@@ -1,0 +1,19 @@
+{
+  "name": "Kragea IA",
+  "short_name": "Kragea IA",
+  "description": "La IA propia de Kragea. Versión 1, y creciendo.",
+  "start_url": "/kragea-ia/",
+  "scope": "/kragea-ia/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff2f6d",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
