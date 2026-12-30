@@ -676,6 +676,15 @@
         }
       }
       bubble.innerHTML = fmt(answer);
+      if(fuentes.length){
+        var fdiv = document.createElement("div");
+        fdiv.className = "fuentes";
+        fdiv.innerHTML = "<b>Fuentes</b>" + fuentes.map(function(f){
+          var t = String(f.titulo || f.url).replace(/</g,"&lt;");
+          return '<a href="' + f.url + '" target="_blank" rel="noopener">' + t + "</a>";
+        }).join("");
+        bubble.appendChild(fdiv);
+      }
       holder.classList.add("touch");
       var act = document.createElement("div");
       act.className = "actions";
