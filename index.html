@@ -260,7 +260,7 @@
   <h3>Memoria</h3>
   <p class="hint">Lo que me enseñes aquí lo recordaré en este dispositivo y lo usaré en todas las conversaciones. Así me voy haciendo más tuya.</p>
   <div class="row">
-    <input id="noteInp" placeholder="Ej: Mi padre se llama Tito y es pescador" aria-label="Lo que quieres enseñarme">
+    <input id="noteInp" placeholder="Ej: Prefiero respuestas cortas y sin rodeos" aria-label="Lo que quieres enseñarme">
     <button class="btn" id="noteAdd">Enseñar</button>
   </div>
   <ul class="notes" id="noteList"></ul>
@@ -427,7 +427,7 @@
       parts.push("Conocimiento que encaja con esta pregunta:\n" + rel.map(function(e){return "- "+e.x;}).join("\n"));
     }
     if(S.notes.length){
-      parts.push("Cosas que Álvaro te ha enseñado y debes tener siempre en cuenta:\n" + S.notes.map(function(n){return "- "+n;}).join("\n"));
+      parts.push("Cosas que el usuario te ha enseñado y debes tener siempre en cuenta:\n" + S.notes.map(function(n){return "- "+n;}).join("\n"));
     }
     parts.push("Responde ahora a su último mensaje.");
     return parts.join("\n\n");
