@@ -253,7 +253,7 @@
         <button class="attach" id="attach" aria-label="Adjuntar archivo" title="Adjuntar archivo (texto o PDF)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>
         </button>
-        <input type="file" id="fileInp" multiple hidden accept=".txt,.md,.csv,.json,.html,.css,.js,.py,.log,.xml,.yml,.yaml,.pdf,application/pdf,text/plain">
+        <input type="file" id="fileInp" multiple hidden accept="image/*,.txt,.md,.csv,.json,.html,.css,.js,.py,.log,.xml,.yml,.yaml,.pdf,application/pdf,text/plain">
         <textarea id="inp" rows="1" placeholder="Escríbeme lo que quieras…" aria-label="Mensaje"></textarea>
         <button class="send" id="send" aria-label="Enviar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
@@ -326,7 +326,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "2.5.0";
+  var VERSION = "2.6.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -560,16 +560,39 @@
     throw lastErr || new Error("sin respuesta");
   }
 
+  /* ---------- visión ---------- */
+  async function verImagenes(lista, pregunta){
+    var partes = [];
+    for(var i=0;i<lista.length;i++){
+      var a = lista[i], desc = "";
+      try{
+        var r = await fetch(WORKER, {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ b64: a.image, prompt: pregunta || "Describe la imagen con detalle." })
+        });
+        var j = await r.json();
+        if(j && j.ok && j.text) desc = j.text;
+      }catch(e){}
+      partes.push("[Imagen: " + a.name + "]" + (desc ? "\n" + desc : "\n(no se pudo leer la imagen)"));
+    }
+    return partes.join("\n\n") + "\n\n";
+  }
+
   /* ---------- flujo de chat ---------- */
   var busy = false;
   async function send(text){
     if(busy) return;
     text = (text||"").trim();
-    if(!text) return;
+    if(!text && !adjuntos.length) return;
     busy = true; sendBtn.disabled = true; inp.value=""; autoGrow();
     S.started = true;
     var contexto = "";
-    if(adjuntos.length){
+    var imgs = adjuntos.filter(function(a){ return a.image; });
+    if(imgs.length){
+      addMsg("user", (text || "¿Qué ves en la imagen?") + "\n\n🖼 " + imgs.map(function(a){ return a.name; }).join(", "));
+      adjuntos = []; pintaAdjuntos();
+      contexto = await verImagenes(imgs, text);
+    }else if(adjuntos.length){
       contexto = adjuntos.map(function(a){ return "[Archivo: " + a.name + "]\n" + a.text; }).join("\n\n") + "\n\n";
       var etiqueta = text + "\n\n📎 " + adjuntos.map(function(a){ return a.name; }).join(", ");
       addMsg("user", etiqueta);
@@ -660,8 +683,29 @@
     }
     return partes.join("\n\n").slice(0, 20000);
   }
+  function imagenA64(file){
+    return new Promise(function(res, rej){
+      var url = URL.createObjectURL(file);
+      var im = new Image();
+      im.onload = function(){
+        try{
+          var max = 1100, w = im.width, h = im.height;
+          if(w > max || h > max){ var k = Math.min(max/w, max/h); w = Math.round(w*k); h = Math.round(h*k); }
+          var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+          var cx = cv.getContext("2d");
+          cx.fillStyle = "#fff"; cx.fillRect(0,0,w,h); cx.drawImage(im,0,0,w,h);
+          var d = cv.toDataURL("image/jpeg", 0.85);
+          URL.revokeObjectURL(url);
+          res(d.split(",")[1]);
+        }catch(e){ rej(e); }
+      };
+      im.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("imagen")); };
+      im.src = url;
+    });
+  }
   async function leerArchivo(file){
     var nombre = file.name || "archivo";
+    if((file.type||"").indexOf("image/") === 0) return {name: nombre, image: await imagenA64(file), text: ""};
     var esPdf = /\.pdf$/i.test(nombre) || file.type === "application/pdf";
     if(esPdf) return {name: nombre, text: await pdfText(file)};
     if(file.size > 2 * 1024 * 1024) throw new Error("demasiado grande");
@@ -673,7 +717,14 @@
     adjuntos.forEach(function(a, i){
       var d = document.createElement("span");
       d.className = "adj";
-      var n = document.createElement("span"); n.textContent = a.name;
+      var n = document.createElement("span");
+      if(a.image){
+        var th = document.createElement("img");
+        th.src = "data:image/jpeg;base64," + a.image;
+        th.alt = ""; th.style.cssText = "width:18px;height:18px;object-fit:cover;border-radius:4px;vertical-align:-4px;margin-right:5px";
+        n.appendChild(th);
+      }
+      n.appendChild(document.createTextNode(a.name));
       var x = document.createElement("button"); x.textContent = "×"; x.setAttribute("aria-label", "Quitar " + a.name);
       x.addEventListener("click", function(){ adjuntos.splice(i,1); pintaAdjuntos(); });
       d.appendChild(n); d.appendChild(x); box.appendChild(d);
@@ -685,7 +736,7 @@
     for(var i=0;i<files.length;i++){
       try{
         var a = await leerArchivo(files[i]);
-        if(a.text && a.text.trim()) adjuntos.push(a);
+        if((a.text && a.text.trim()) || a.image) adjuntos.push(a);
       }catch(err){
         var d = document.createElement("div");
         d.className = "fine";
