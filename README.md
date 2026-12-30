@@ -42,7 +42,12 @@ Nota honesta: el ajuste fino (LoRA) es fácil y gratis de entrenar, pero servir 
 
 ## Motor y proxy (v2)
 
-- La app llama a un proxy propio en Google Apps Script (gratis) que guarda la clave del modelo y reenvía la petición. La clave nunca viaja al navegador.
+- La app llama a un proxy propio (Cloudflare Worker) que guarda la clave del modelo y reenvía la petición. La clave nunca viaja al navegador.
+- Proxy principal: Cloudflare Worker `kragea-ia.botgros12345.workers.dev` (código en `worker.js`, despliegue con `npx wrangler deploy`). Soporta streaming y añade ~50 ms. La clave va dentro del Worker (código privado), no en la página.
+- Respaldo: proxy de Apps Script y, si falla, el servicio público anterior.
+- Enrutador de modelos: corto → GPT-OSS 20B; razonar/código/largo → GPT-OSS 120B; otro idioma → Qwen3 27B; árabe → ALLaM.
+- Medido: primer token 468 ms (20B) y 568 ms (120B); respuesta corta completa ~1,2 s.
+
 - Modelo: `openai/gpt-oss-120b` vía Groq (nivel gratuito). Respuesta típica medida: ~2,5 s de extremo a extremo.
 - Si el proxy falla o se agota, la app cae al servicio anterior (streaming) y sigue respondiendo.
 - Código del proxy: `proxy.gs` (no se publica con la clave dentro; la copia desplegada vive en el proyecto de Apps Script del titular).
