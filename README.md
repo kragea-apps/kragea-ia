@@ -1,6 +1,6 @@
 # Kragea IA
 
-La IA propia de Kragea. Chat generalista con personalidad de Kragea, en español, gratis y sin cuentas.
+Asistente de inteligencia artificial generalista, en español, gratis y sin cuentas.
 
 - App: https://kragea-apps.github.io/kragea-ia/
 - Versión: 1.0.1
@@ -23,7 +23,7 @@ La IA propia de Kragea. Chat generalista con personalidad de Kragea, en español
 ## Rondas de reentrenamiento (repetible)
 
 1. Añadir material: un archivo nuevo en `data/rounds/`, p. ej. `data/rounds/2027-01-15.jsonl`, con una línea JSON por ejemplo:
-   `{"messages":[{"role":"user","content":"¿Qué es Windswell?"},{"role":"assistant","content":"La app del tiempo y del mar de Kragea..."}]}`
+   `{"messages":[{"role":"user","content":"Explícame qué es la inflación"},{"role":"assistant","content":"Es la subida general de precios: con el mismo dinero compras menos que antes."}]}`
 2. Abrir `train/train_lora.ipynb` en Colab (GPU gratis) y darle a "Ejecutar todo". El cuaderno:
    - clona este repositorio,
    - junta todas las rondas con `prepare_dataset.py`,
@@ -36,5 +36,5 @@ Nota honesta: el ajuste fino (LoRA) es fácil y gratis de entrenar, pero servir 
 ## Reglas de la casa
 
 - Todo gratis: sin tarjeta, sin servicios de pago.
-- Nada de datos personales en el repositorio.
+- Nada de datos personales en el repositorio: ni nombres, ni familia, ni datos del dueño. Su nombre solo aparece en el aviso legal de la app.
 - Si algo no se sabe, se dice; no se inventan datos ni enlaces.
