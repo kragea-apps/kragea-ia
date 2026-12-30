@@ -1,0 +1,40 @@
+# Kragea IA
+
+La IA propia de Kragea. Chat generalista con personalidad de Kragea, en español, gratis y sin cuentas.
+
+- App: https://kragea-apps.github.io/kragea-ia/
+- Versión: 1.0.1
+- Motor: modelo abierto servido por una API pública gratuita (sin clave).
+
+## Qué hay aquí
+
+| Ruta | Para qué |
+|---|---|
+| `index.html` | La app entera (chat, personalidad, conocimiento, memoria local). |
+| `train/prepare_dataset.py` | Junta las rondas de `data/rounds/*.jsonl` en `train/train.jsonl`, sin duplicados. |
+| `train/train_lora.ipynb` | Cuaderno de Colab: entrena un LoRA sobre un modelo abierto con el dataset. |
+| `data/rounds/` | Material de entrenamiento por rondas. Una ronda = un archivo `.jsonl`. |
+
+## Cómo se "entrena" hoy (lo que ya funciona)
+
+1. **Conocimiento**: las fichas dentro de `index.html` (constante `KB`). Se amplía añadiendo fichas; cada pregunta usa solo las 2 que más encajan.
+2. **Memoria**: lo que se le enseña en la pestaña Memoria se guarda en el navegador y entra en todas las conversaciones.
+
+## Rondas de reentrenamiento (repetible)
+
+1. Añadir material: un archivo nuevo en `data/rounds/`, p. ej. `data/rounds/2027-01-15.jsonl`, con una línea JSON por ejemplo:
+   `{"messages":[{"role":"user","content":"¿Qué es Windswell?"},{"role":"assistant","content":"La app del tiempo y del mar de Kragea..."}]}`
+2. Abrir `train/train_lora.ipynb` en Colab (GPU gratis) y darle a "Ejecutar todo". El cuaderno:
+   - clona este repositorio,
+   - junta todas las rondas con `prepare_dataset.py`,
+   - entrena un LoRA sobre el modelo base,
+   - guarda el resultado en el Hub de Hugging Face (gratis) con el nombre `kragea-ia-rN`.
+3. Anotar la ronda en este README (fecha, ejemplos, modelo resultante).
+
+Nota honesta: el ajuste fino (LoRA) es fácil y gratis de entrenar, pero servir un modelo propio en abierto y gratis es la parte difícil (los servicios gratuitos de inferencia no alojan modelos propios). Por eso la app usa el modelo abierto grande + conocimiento + memoria, que es lo que da calidad hoy. El cuaderno deja preparado el día que haya un sitio gratis donde servirlo.
+
+## Reglas de la casa
+
+- Todo gratis: sin tarjeta, sin servicios de pago.
+- Nada de datos personales en el repositorio.
+- Si algo no se sabe, se dice; no se inventan datos ni enlaces.
