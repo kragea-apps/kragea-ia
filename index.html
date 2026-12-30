@@ -240,14 +240,10 @@
   <div class="terms" id="terms">
     <div class="tmark">K</div>
     <h2>Antes de empezar</h2>
-    <p>Kragea IA es gratis. Para usarla tienes que aceptar estas condiciones.</p>
-    <p><b>Qué es.</b> Un asistente de inteligencia artificial construido sobre un modelo abierto. Puede equivocarse: comprueba lo importante antes de fiarte, sobre todo en temas de salud, dinero o temas legales.</p>
-    <p><b>Tus datos.</b> La conversación se borra al cerrar la pestaña; lo que le enseñas en Memoria se guarda en este navegador. El texto que escribes se envía a un servicio externo gratuito que genera las respuestas. No se piden ni se envían datos de cuentas.</p>
-    <p><b>Uso.</b> Personal y legal. No vale para suplantar a nadie, para dañar a alguien ni para saltarse la ley. El servicio es gratuito y puede cambiar o dejar de estar disponible.</p>
-    <div class="legal">
-      <p><b>Términos y privacidad de Kragea IA · versión 1 · 30 de diciembre de 2026</b></p>
-      <p>Responsable: Kragea. Contacto: kragea-oficial.blogspot.com. Kragea IA se ofrece tal cual, sin garantías, y no sustituye a un profesional. No se recogen datos personales en servidores de Kragea: no hay cuentas, ni analítica, ni publicidad. Para una emergencia, llama al 112. El uso de Kragea IA implica aceptar estas condiciones; si no las aceptas, no la uses.</p>
-    </div>
+    <p>Kragea IA puede equivocarse. Comprueba lo importante antes de fiarte, sobre todo en salud, dinero o temas legales.</p>
+    <p>No escribas datos personales, ni tuyos ni de otras personas. Lo que escribes en el chat se envía a un servicio externo para generar la respuesta; la conversación se borra al cerrar la pestaña y lo que enseñas en Memoria se queda en este navegador.</p>
+    <p>Úsala de forma legal. No vale para suplantar a nadie ni para dañar a alguien, y no sustituye a un profesional.</p>
+    <p class="legal">Kragea IA · versión 1 · 2026 · Contacto: kragea-oficial.blogspot.com. Para una emergencia, llama al 112.</p>
     <label><input type="checkbox" id="termsOk"> <span>He leído y acepto las condiciones y la privacidad.</span></label>
     <button class="btn" id="termsGo" disabled>Entrar en Kragea IA</button>
     <p class="legal" id="termsStamp" style="display:none"></p>
@@ -271,10 +267,10 @@
   <h3>Qué es Kragea IA</h3>
   <p class="hint">Asistente de inteligencia artificial. Versión 1.</p>
   <ul class="faq">
-    <li><b>Qué es.</b> Un asistente de inteligencia artificial generalista, construido sobre un modelo de lenguaje abierto y gratuito. Sirve para todo: escribir, explicar, resumir, ideas y dudas del día a día.</li>
+    <li><b>Qué es.</b> Un asistente de inteligencia artificial generalista, construido sobre un modelo de lenguaje abierto. Sirve para todo: escribir, explicar, resumir, ideas y dudas del día a día.</li>
     <li><b>Cómo aprende.</b> Con lo que le enseñas en Memoria y con las rondas de entrenamiento. Poco a poco sabe más y responde mejor.</li>
     <li><b>Qué no hace.</b> No navega por internet en esta versión y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
-    <li><b>Privacidad.</b> La conversación se borra al cerrar la pestaña; lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo gratuito.</li>
+    <li><b>Privacidad.</b> La conversación se borra al cerrar la pestaña; lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
     <li><b>Emergencias.</b> Para una emergencia real, llama al 112.</li>
   </ul>
   <p class="kv">Kragea IA · versión 1 · 2026</p>
@@ -286,7 +282,7 @@
 
   /* ---------- Conocimiento de Kragea ---------- */
   var KB = [
-    {t:"Kragea IA", k:"kragea ia quien eres asistente nombre", x:"Kragea IA es un asistente de inteligencia artificial gratuito, construido sobre un modelo de lenguaje abierto. Versión 1."},
+    {t:"Kragea IA", k:"kragea ia quien eres asistente nombre", x:"Kragea IA es un asistente de inteligencia artificial construido sobre un modelo de lenguaje abierto. Versión 1."},
     {t:"Límites", k:"internet buscar actualidad noticias hoy", x:"En esta versión Kragea IA no navega por internet ni conoce lo que ha pasado después de su entrenamiento. Si algo depende de estar al día, lo dice."}
   ];
 
@@ -525,7 +521,7 @@
       act.appendChild(cp); holder.querySelector(".body").appendChild(act);
       S.msgs.push({r:"bot", t:answer}); save();
     }catch(e){
-      bubble.innerHTML = '<div class="err">No he podido responder ahora mismo. El servicio gratuito está ocupado o sin conexión. Prueba otra vez en unos segundos.</div>';
+      bubble.innerHTML = '<div class="err">No he podido responder ahora mismo. El servicio está ocupado o sin conexión. Prueba otra vez en unos segundos.</div>';
       S.msgs.pop(); save();
     }
     scrollDown();
