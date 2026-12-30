@@ -279,7 +279,7 @@
   <ul class="faq">
     <li><b>Qué es.</b> Un asistente de inteligencia artificial generalista, construido sobre un modelo de lenguaje abierto. Sirve para todo: escribir, explicar, resumir, ideas y dudas del día a día.</li>
     <li><b>Cómo aprende.</b> Con lo que le enseñas en Memoria y con las rondas de entrenamiento. Poco a poco sabe más y responde mejor.</li>
-    <li><b>Motor.</b> Modelo abierto GPT-OSS 120B, servido a través de un proxy propio para no exponer credenciales.</li>
+    <li><b>Motor.</b> Varios modelos abiertos en equipo, con un enrutador: uno rápido para lo corto, GPT-OSS 120B para razonar y Qwen para otros idiomas. Todo a través de un proxy propio, sin credenciales en el navegador.</li>
     <li><b>Qué no hace.</b> No navega por internet en esta versión y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
     <li><b>Privacidad.</b> La conversación se borra al cerrar la pestaña; lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
     <li><b>Emergencias.</b> Para una emergencia real, llama al 112.</li>
@@ -309,7 +309,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "2.2.1";
+  var VERSION = "2.3.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -464,46 +464,20 @@
     try{ if(WORKER) fetch(WORKER + "?w=" + Date.now(), {cache:"no-store"}).catch(function(){}); fetch(PROXY + "?w=" + Date.now(), {cache:"no-store", mode:"cors"}).catch(function(){}); }catch(e){}
   }
   function eligeModelo(texto){
-    var t = (texto || "").toLowerCase();
-    var compleja = /explica|analiza|compara|razona|demuestra|calcula|c[oó]digo|programa|por qu[eé]|paso a paso/.test(t);
-    if(compleja || t.length > 90) return MODELO;
-    return MODELO_RAPIDO;
+    var t = texto || "";
+    if(/[\u0600-\u06FF]/.test(t)) return "allam-2-7b";
+    var ingles = /\b(the|and|what|how|why|please|write|explain|hello|thanks|this|that|with|from)\b/i.test(t);
+    var espanol = /[\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1\u00bf\u00a1]|\b(que|de|la|el|los|las|por|para|como|qu[e\u00e9]|c[o\u00f3]mo|hola|gracias|dame|haz)\b/i.test(t);
+    if(ingles && !espanol) return "qwen/qwen3.8-27b";
+    var compleja = /explica|analiza|compara|razona|demuestra|calcula|c[o\u00f3]digo|programa|por qu[e\u00e9]|paso a paso|resume|redacta/i.test(t);
+    if(compleja || t.length > 90) return "openai/gpt-oss-120b";
+    return "openai/gpt-oss-20b";
   }
-  async function askWorker(messages, maxTokens, modelo, onDelta){
-    var res = await fetch(WORKER, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({model: modelo, messages: messages, max_tokens: maxTokens || 900, stream: true})
-    });
-    if(!res.ok) throw new Error("worker " + res.status);
-    var ct = res.headers.get("content-type") || "";
-    if(ct.indexOf("event-stream") >= 0 && res.body && res.body.getReader){
-      var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", full = "";
-      while(true){
-        var chunk = await reader.read();
-        if(chunk.done) break;
-        buf += dec.decode(chunk.value, {stream:true});
-        var lines = buf.split("\n"); buf = lines.pop();
-        for(var i=0;i<lines.length;i++){
-          var line = lines[i].trim();
-          if(!line || line.indexOf("data:") !== 0) continue;
-          var data = line.slice(5).trim();
-          if(data === "[DONE]") continue;
-          try{
-            var j = JSON.parse(data);
-            var d = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
-            if(d){ full += d; if(onDelta) onDelta(full); }
-          }catch(e){}
-        }
-      }
-      if(full.trim()) return full.trim();
-      throw new Error("vacío");
-    }
-    var j2 = await res.json();
-    if(j2 && j2.error) throw new Error(String(j2.error));
-    var txt = j2 && j2.choices && j2.choices[0] && j2.choices[0].message && j2.choices[0].message.content;
-    if(!txt || !txt.trim()) throw new Error("vacío");
-    return txt.trim();
+  function topeModelo(m){
+    if(m === "openai/gpt-oss-120b") return 1000;
+    if(m === "qwen/qwen3.8-27b") return 800;
+    if(m === "allam-2-7b") return 600;
+    return 700;
   }
 
   async function askProxy(messages, maxTokens, modelo){
@@ -591,7 +565,7 @@
       var answer;
       try{
         var modelo = eligeModelo(text);
-        var tope = modelo === MODELO ? 1000 : 600;
+        var tope = topeModelo(modelo);
         if(WORKER){
           try{
             answer = await askWorker(messages, tope, modelo, function(partial){
