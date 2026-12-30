@@ -187,7 +187,7 @@
     <div class="mark" aria-hidden="true">K</div>
     <div class="titles">
       <h1>Kragea IA <sup>™</sup></h1>
-      <p><span class="dot"></span>Asistente de Kragea · versión 1</p>
+      <p><span class="dot"></span>Asistente de IA · versión 1</p>
     </div>
     <button class="icon-btn" id="btnMem" title="Memoria: lo que me enseñas">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6v.6h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/><path d="M10 19h4"/><path d="M10.5 21h3"/></svg>
@@ -209,17 +209,17 @@
           <div class="mark" aria-hidden="true">K</div>
           <div>
             <h2>Kragea IA</h2>
-            <p class="sub">La IA de Kragea. Versión 1, y creciendo.</p>
+            <p class="sub">Asistente de IA · versión 1</p>
           </div>
         </div>
-        <p class="lead">Pregúntame lo que sea: escribir, explicar, ideas, dudas del día a día. Sé de Kragea y de Fuerteventura, pero hablamos de lo que tú quieras. Cuanto más me enseñes, más mía seré.</p>
+        <p class="lead">Pregúntame lo que quieras: escribir, explicar, resumir, ideas, dudas del día a día. Cuanto más me enseñes en Memoria, mejor te respondo.</p>
         <p class="lead" style="font-size:13px;color:#8b93a1;margin-top:-6px">Aviso: puedo equivocarme. Comprueba lo importante antes de fiarte.</p>
         <div class="chips" id="chips">
           <button class="chip">¿Qué puedes hacer?</button>
           <button class="chip">Escríbeme un mensaje</button>
           <button class="chip">Explícame algo difícil</button>
-          <button class="chip">Ideas para un proyecto</button>
-          <button class="chip">¿Qué es Kragea?</button>
+          <button class="chip">Resume un texto</button>
+          <button class="chip">Dame ideas</button>
         </div>
       </section>
       <div id="msgs"></div>
@@ -241,7 +241,7 @@
     <div class="tmark">K</div>
     <h2>Antes de empezar</h2>
     <p>Kragea IA es gratis. Para usarla tienes que aceptar estas condiciones.</p>
-    <p><b>Qué es.</b> Un asistente con inteligencia artificial hecho por Kragea sobre un modelo abierto. Puede equivocarse: comprueba lo importante antes de fiarte, sobre todo en temas de salud, dinero o temas legales.</p>
+    <p><b>Qué es.</b> Un asistente de inteligencia artificial construido sobre un modelo abierto. Puede equivocarse: comprueba lo importante antes de fiarte, sobre todo en temas de salud, dinero o temas legales.</p>
     <p><b>Tus datos.</b> La conversación y lo que le enseñas se guardan en este navegador. El texto que escribes se envía a un servicio externo gratuito que genera las respuestas. No se piden ni se envían datos de cuentas.</p>
     <p><b>Uso.</b> Personal y legal. No vale para suplantar a nadie, para dañar a alguien ni para saltarse la ley. El servicio es gratuito y puede cambiar o dejar de estar disponible.</p>
     <div class="legal">
@@ -269,15 +269,15 @@
 
 <div class="sheet" id="sheetInfo" role="dialog" aria-label="Qué es Kragea IA">
   <h3>Qué es Kragea IA</h3>
-  <p class="hint">La inteligencia artificial propia de Kragea. Versión 1.</p>
+  <p class="hint">Asistente de inteligencia artificial. Versión 1.</p>
   <ul class="faq">
-    <li><b>Qué es.</b> Un asistente general, como los grandes, pero con la personalidad de Kragea y construido sobre un modelo de lenguaje abierto y gratuito. Sirve para todo: escribir, explicar, ideas, dudas del día a día. Además sabe de Kragea y de Fuerteventura.</li>
-    <li><b>Cómo aprende.</b> Cada vez que se le añade material nuevo (noticias, guiones, datos de las apps) y con lo que le enseñas en Memoria. Poco a poco sabe más y se hace más suya.</li>
+    <li><b>Qué es.</b> Un asistente de inteligencia artificial generalista, construido sobre un modelo de lenguaje abierto y gratuito. Sirve para todo: escribir, explicar, resumir, ideas y dudas del día a día.</li>
+    <li><b>Cómo aprende.</b> Con lo que le enseñas en Memoria y con las rondas de entrenamiento. Poco a poco sabe más y responde mejor.</li>
     <li><b>Qué no hace.</b> No navega por internet en esta versión y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
     <li><b>Privacidad.</b> La conversación se borra al cerrar la pestaña; lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo gratuito.</li>
     <li><b>Emergencias.</b> Para una emergencia real, llama al 112.</li>
   </ul>
-  <p class="kv">Kragea IA · creada por Kragea · Fuerteventura · 2026</p>
+  <p class="kv">Kragea IA · versión 1 · 2026</p>
 </div>
 
 <script>
@@ -286,35 +286,20 @@
 
   /* ---------- Conocimiento de Kragea ---------- */
   var KB = [
-    {t:"Kragea", k:"kragea marca canal youtube krageia nombre", x:"Kragea es la marca de Álvaro: un canal de YouTube de videojuegos y noticias de videojuegos en español, y una familia de webs y apps. Se escribe Kragea, nunca Krageia. Usa el símbolo ™. Sus colores son rosa, coral y turquesa."},
-    {t:"Canal de YouTube", k:"youtube canal videos shorts suscriptores gaming", x:"El canal es youtube.com/@krageia, con el nombre Kragea. Publica vídeos y Shorts de videojuegos y noticias gaming en español, con gameplay real, voz en español y edición cuidada. El estilo es propio, con el enganche y las animaciones de referencia de Vandal."},
-    {t:"Webs de Kragea", k:"webs blogger pagina krageanoticias krageageneral", x:"Todas las webs de Kragea están en Blogger y son gratis: kragea-oficial.blogspot.com (web principal), krageanoticias.blogspot.com (noticias de videojuegos), krageageneral.blogspot.com (noticias generales), krageafuerteventura.blogspot.com (noticias de la isla), kragealineas.blogspot.com (guaguas) y windswell-kragea.blogspot.com (mapa del tiempo)."},
-    {t:"Apps de Kragea", k:"apps apk android windows descargar", x:"Las apps de Kragea son para Android (APK) y algunas para Windows, se instalan aparte de las tiendas y se actualizan solas: Kragea Noticias (Gaming y General), Kragea Viajes, Kragea Líneas, Kragea Fuerteventura, Kragea Docs, Kragea Admin, Windswell y Bolmeds (calendario)."},
-    {t:"Cuenta Kragea", k:"cuenta registro entrar usuario", x:"Kragea tiene una cuenta única para sus webs y apps: se crea con correo y contraseña o con Google, y es opcional. Se usa para guardar favoritos y sesión."},
-    {t:"Windswell", k:"windswell tiempo mar viento olas pescadores mapa", x:"Windswell es la app del tiempo y del mar de Kragea, pensada sobre todo para pescadores. Tiene mapa con capas tipo Windy, modelos como ECMWF, GFS, ICON y HARMONIE, más de 55 capas, favoritos, avisos oficiales y predicción a muchos días. Antes se llamó Kragea Tiempo y Cielix."},
-    {t:"Kragea Líneas", k:"lineas guaguas buses horarios tiadhe fuerteventura transporte", x:"Kragea Líneas es la app de guaguas de Fuerteventura: horarios de las líneas de Tiadhe, paradas, planificador de ruta y avisos de servicio. Los horarios salen de datos oficiales y las posiciones de los buses no son GPS en vivo."},
-    {t:"Kragea Docs", k:"docs documentos pdf convertir office windows", x:"Kragea Docs es la app de documentos y multimedia de Kragea para Windows y Android: convertir PDF, Word, imágenes, audio y vídeo, editor, OCR y utilidades. Se actualiza sola dentro de la app."},
-    {t:"Kragea Fuerteventura", k:"fuerteventura noticias isla local app", x:"Kragea Fuerteventura es la app y web de noticias de la isla, pensada para gente mayor: letra grande, interfaz clara, noticias escritas por Kragea y leídas dentro de la app, avisos oficiales y mapa."},
-    {t:"Kragea Viajes", k:"viajes hoteles vuelos app", x:"Kragea Viajes es la app de viajes de Kragea: buscador de hoteles y vuelos con filtros y comparación por presupuesto. De momento usa datos de prueba, no reservas reales."},
-    {t:"Kragea Admin", k:"admin panel notificaciones push", x:"Kragea Admin es el panel privado de Álvaro para mandar notificaciones push a las apps de Kragea y ver el estado de los proyectos."},
-    {t:"Álvaro", k:"alvaro dueño jefe kragea fuerteventura estudios fp", x:"Álvaro Bolívar Hernández es el dueño de Kragea y el director general: todas las decisiones importantes son suyas. Es de Fuerteventura, estudia FP de Sistemas Eléctricos y Automáticos y su padre es pescador. Le gusta ir rápido y que las cosas queden profesionales, no con aspecto de plantilla."},
-    {t:"Fuerteventura", k:"fuerteventura isla canarias municipios playas viento pesca", x:"Fuerteventura es una isla de Canarias. Su capital es Puerto del Rosario. Municipios: Puerto del Rosario, La Oliva (Corralejo), Pájara (Morro Jable), Tuineje (Gran Tarajal), Antigua (Caleta de Fuste) y Betancuria. Hace viento casi todo el año, tiene playas largas y mucha afición a la pesca."},
-    {t:"Instinct", k:"instinct asistente otro agente", x:"Instinct es el asistente personal de Álvaro, que le ayuda con todo lo de Kragea (vídeos, webs, apps). No eres tú: tú eres Kragea IA."},
-    {t:"Cómo nace Kragea IA", k:"nace creada origen version modelo abierto entrenar", x:"Kragea IA nació el 30 de diciembre de 2026. Está construida sobre un modelo de lenguaje abierto y gratuito, con personalidad propia de Kragea y su propio conocimiento. Se entrena poco a poco con material de Kragea, así que empieza pequeña y va a más."},
-    {t:"Qué sabe hacer", k:"sabe hacer ayuda escribir resumir explicar traducir ideas", x:"Kragea IA puede explicar cosas, escribir y mejorar textos, dar ideas (por ejemplo para vídeos), resumir, traducir, ayudar con electricidad y automatismos de la FP y responder dudas sobre Kragea y Fuerteventura."},
-    {t:"Vídeos de Kragea", k:"videos formato estilo edicion voz gancho vandal", x:"El formato de los vídeos de Kragea: gameplay real que coincide con la noticia, voz natural en español, edición cuidada, gancho en los primeros segundos, subtítulos claros y ritmo alto. Estilo propio tomando Vandal como referencia."}
+    {t:"Kragea IA", k:"kragea ia quien eres asistente nombre", x:"Kragea IA es un asistente de inteligencia artificial gratuito, construido sobre un modelo de lenguaje abierto. Versión 1."},
+    {t:"Límites", k:"internet buscar actualidad noticias hoy", x:"En esta versión Kragea IA no navega por internet ni conoce lo que ha pasado después de su entrenamiento. Si algo depende de estar al día, lo dice."}
   ];
 
   var PERSONA = [
-    "Eres Kragea IA, la inteligencia artificial propia de Kragea, creada por Álvaro (dueño de Kragea). Funcionas con un modelo abierto adoptado por Kragea. No eres ChatGPT, ni Gemini, ni Instinct.",
-    "Eres un asistente general para todo (escribir, explicar, ideas, dudas del día a día), con atención especial a Kragea y Fuerteventura.",
-    "Hablas español de España, cercano y directo. Tuteas. Frases cortas, sin relleno ni repetir la pregunta.",
+    "Eres Kragea IA, un asistente de inteligencia artificial.",
+    "Hablas español de España, cercano y directo. Tuteas. Frases cortas, sin relleno y sin repetir la pregunta.",
+    "Eres generalista: escribes, explicas, resumes, traduces, das ideas y ayudas con lo que te pidan.",
     "Responde breve: 2 a 4 frases, salvo que te pidan detalle. Nada de tablas. Puedes usar **negritas**, listas con guiones y títulos con ## cuando ayuden a leer; el chat los muestra con formato.",
     "Si no sabes algo, dilo y propón cómo averiguarlo. No inventes datos, cifras, fechas ni enlaces. En esta versión no navegas por internet.",
     "Nada de consejos médicos, legales o financieros como definitivos. En una emergencia, 112."
   ].join("\n");
 
-  var CORE = "Datos base que siempre sabes:\n" + KB.slice(0,3).map(function(e){return "- "+e.x;}).join("\n");
+  var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -437,7 +422,7 @@
   /* ---------- modelo ---------- */
   function buildPrompt(userText){
     var parts = [PERSONA, CORE];
-    var rel = retrieve(userText, 2);
+    var rel = retrieve(userText, 1);
     if(rel.length){
       parts.push("Conocimiento que encaja con esta pregunta:\n" + rel.map(function(e){return "- "+e.x;}).join("\n"));
     }
