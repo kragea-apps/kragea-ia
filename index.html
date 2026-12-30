@@ -317,15 +317,21 @@
   var CORE = "Datos base que siempre sabes:\n" + KB.slice(0,3).map(function(e){return "- "+e.x;}).join("\n");
 
   /* ---------- estado ---------- */
-  var KEY = "krageaia.v1";
+  var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
+  var SKEY = "krageaia.chat";   /* conversación: solo esta pestaña, se borra al cerrar */
   var S = {msgs:[], notes:[], started:false};
   try{
     var raw = localStorage.getItem(KEY);
-    if(raw){ var p = JSON.parse(raw); if(p && typeof p==="object"){ S.msgs = p.msgs||[]; S.notes = p.notes||[]; S.started = !!p.started; } }
+    if(raw){ var p = JSON.parse(raw); if(p && typeof p==="object"){ S.notes = p.notes||[]; } }
+  }catch(e){}
+  try{
+    var rawc = sessionStorage.getItem(SKEY);
+    if(rawc){ var pc = JSON.parse(rawc); if(pc && typeof pc==="object"){ S.msgs = pc.msgs||[]; S.started = !!pc.started; } }
   }catch(e){}
 
   function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify({msgs:S.msgs.slice(-60), notes:S.notes, started:S.started})); }catch(e){}
+    try{ localStorage.setItem(KEY, JSON.stringify({notes:S.notes})); }catch(e){}
+    try{ sessionStorage.setItem(SKEY, JSON.stringify({msgs:S.msgs.slice(-60), started:S.started})); }catch(e){}
   }
 
   var $ = function(id){return document.getElementById(id);};
