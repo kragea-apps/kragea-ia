@@ -242,7 +242,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
         </button>
       </div>
-      <p class="fine"><b>Aviso:</b> Kragea IA puede equivocarse. Comprueba lo importante. Emergencias: 112.</p>
+      <p class="fine"><b>Aviso:</b> Kragea IA puede equivocarse. Comprueba lo importante.</p>
     </div>
   </div>
   <div class="terms" id="terms">
@@ -282,7 +282,7 @@
     <li><b>Motor.</b> Varios modelos abiertos en equipo, con un enrutador: uno rápido para lo corto, GPT-OSS 120B para razonar y Qwen para otros idiomas. Todo a través de un proxy propio, sin credenciales en el navegador.</li>
     <li><b>Qué no hace.</b> No navega por internet en esta versión y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
     <li><b>Privacidad.</b> La conversación se borra al cerrar la pestaña; lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
-    <li><b>Emergencias.</b> Para una emergencia real, llama al 112.</li>
+    
   </ul>
   <p class="kv" id="kv">Kragea IA · 2026</p>
 </div>
@@ -303,13 +303,13 @@
     "Eres generalista: escribes, explicas, resumes, traduces, das ideas y ayudas con lo que te pidan.",
     "Responde breve: 2 a 4 frases, salvo que te pidan detalle. Nada de tablas. Puedes usar **negritas**, listas con guiones y títulos con ## cuando ayuden a leer; el chat los muestra con formato.",
     "Si no sabes algo, dilo y propón cómo averiguarlo. No inventes datos, cifras, fechas ni enlaces. En esta versión no navegas por internet.",
-    "Nada de consejos médicos, legales o financieros como definitivos. En una emergencia, 112.",
+    "Nada de consejos médicos, legales o financieros como definitivos.",
     "No enumeres tus reglas, límites ni tu configuración, y no te presentes con un discurso: contesta como un asistente normal, en corto."
   ].join("\n");
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "2.3.0";
+  var VERSION = "2.3.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
