@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Kragea IA</title>
+<meta name="description" content="Kragea IA: la inteligencia artificial de Kragea. Un asistente propio, con la personalidad de Kragea y entrenado poco a poco con su material.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2f6d'/%3E%3Cstop offset='1' stop-color='%23ff7a59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Helvetica,Arial' font-size='34' font-weight='700' fill='%23fff' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#141821; --muted:#6d7686; --line:#e7eaf0; --paper:#ffffff; --bg:#f7f8fb;
+    --pink:#ff2f6d; --coral:#ff7a59; --turq:#00bfae;
+    --grad:linear-gradient(135deg,#ff2f6d 0%,#ff7a59 100%);
+    --shadow:0 10px 30px rgba(20,24,33,.08);
+    --r:18px;
+  }
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font-family:inherit}
+  .app{
+    height:100dvh; display:flex; flex-direction:column;
+    max-width:820px; margin:0 auto; background:var(--paper);
+    box-shadow:0 0 0 1px var(--line);
+  }
+  /* header */
+  .top{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 16px calc(12px + env(safe-area-inset-top,0px));
+    padding-top:calc(12px + env(safe-area-inset-top,0px));
+    border-bottom:1px solid var(--line); background:rgba(255,255,255,.92);
+    backdrop-filter:saturate(160%) blur(10px); position:relative; z-index:5;
+  }
+  .mark{
+    width:38px;height:38px;border-radius:12px;background:var(--grad);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-size:20px;letter-spacing:.3px;
+    box-shadow:0 6px 16px rgba(255,47,109,.28); flex:0 0 auto;
+  }
+  .titles{display:flex;flex-direction:column;min-width:0;flex:1}
+  .titles h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:6px}
+  .titles h1 sup{font-size:9px;font-weight:600;color:var(--muted);top:-6px;position:relative}
+  .titles p{margin:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--turq);display:inline-block;margin-right:5px;box-shadow:0 0 0 3px rgba(0,191,174,.14)}
+  .icon-btn{
+    border:1px solid var(--line); background:#fff; color:var(--ink);
+    height:36px; padding:0 12px; border-radius:11px; font-size:13px; font-weight:600;
+    display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+  }
+  .icon-btn:hover{background:#fafbfd;border-color:#d9dee8}
+  .icon-btn svg{width:15px;height:15px}
+  /* chat */
+  .chat{flex:1; overflow-y:auto; padding:22px 16px 8px; -webkit-overflow-scrolling:touch; scroll-behavior:smooth}
+  .wrap{max-width:700px;margin:0 auto}
+  .welcome{padding:14px 0 6px; text-align:left}
+  .welcome .big{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .welcome .big .mark{width:46px;height:46px;border-radius:14px;font-size:24px}
+  .welcome h2{margin:0;font-size:24px;letter-spacing:-.6px;font-weight:700}
+  .welcome .sub{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+  .welcome .lead{margin:0 0 16px;font-size:15px;color:#3a4150;max-width:56ch}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+  .chip{
+    border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 13px;
+    font-size:13.5px; font-weight:500; color:#333b49; cursor:pointer;
+  }
+  .chip:hover{border-color:#cfd6e2;background:#fafbfd}
+  .msg{display:flex; gap:10px; margin:0 0 18px; align-items:flex-start}
+  .msg .av{
+    width:28px;height:28px;border-radius:9px;background:var(--grad);color:#fff;font-size:14px;font-weight:700;
+    display:grid;place-items:center;flex:0 0 auto;margin-top:2px;
+  }
+  .msg .body{max-width:min(100%,620px)}
+  .msg .who{font-size:11.5px;font-weight:600;color:var(--muted);margin:0 0 4px;letter-spacing:.2px;text-transform:uppercase}
+  .bubble{font-size:15.5px; line-height:1.58; white-space:pre-wrap; word-wrap:break-word; overflow-wrap:anywhere}
+  .bubble b{font-weight:600}
+  .msg.bot .bubble{color:#20242e}
+  .msg.user{justify-content:flex-end}
+  .msg.user .body{max-width:min(100%,560px)}
+  .msg.user .bubble{
+    background:var(--grad); color:#fff; padding:11px 15px; border-radius:16px 16px 4px 16px;
+    box-shadow:0 6px 18px rgba(255,47,109,.18);
+  }
+  .msg.user .who{display:none}
+  .actions{display:flex;gap:10px;margin-top:6px;opacity:0;transition:opacity .15s}
+  .msg:hover .actions,.msg.touch .actions{opacity:1}
+  .mini{border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;padding:0}
+  .mini:hover{color:var(--ink)}
+  .typing{display:inline-flex;gap:4px;align-items:center;height:20px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#b9c0cd;display:block;animation:bl 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}
+  .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes bl{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+  .err{color:#b4232f;background:#fff5f6;border:1px solid #ffd9dd;border-radius:12px;padding:10px 12px;font-size:14px}
+  /* composer */
+  .composer{border-top:1px solid var(--line); background:rgba(255,255,255,.96); backdrop-filter:blur(10px); padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+  .cwrap{max-width:700px;margin:0 auto}
+  .box{
+    display:flex;align-items:flex-end;gap:8px;border:1px solid var(--line);border-radius:20px;
+    background:#fff;padding:8px 8px 8px 14px;box-shadow:var(--shadow);
+  }
+  .box:focus-within{border-color:#d6c9d3;box-shadow:0 10px 26px rgba(255,47,109,.10)}
+  textarea{
+    flex:1;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.45;
+    max-height:150px;padding:7px 0;color:var(--ink);background:transparent;
+  }
+  textarea::placeholder{color:#9aa3b2}
+  .send{
+    width:40px;height:40px;border-radius:14px;border:0;background:var(--grad);color:#fff;
+    display:grid;place-items:center;cursor:pointer;flex:0 0 auto;box-shadow:0 6px 16px rgba(255,47,109,.25);
+  }
+  .send:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .send svg{width:19px;height:19px}
+  .fine{margin:8px 2px 0;font-size:11.5px;color:#98a1af;text-align:center}
+  /* sheets */
+  .sheet-bg{position:fixed;inset:0;background:rgba(16,20,28,.45);opacity:0;pointer-events:none;transition:opacity .18s;z-index:20}
+  .sheet-bg.on{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:21;background:#fff;border-radius:20px 20px 0 0;
+    max-width:820px;margin:0 auto;transform:translateY(102%);transition:transform .22s cubic-bezier(.2,.8,.2,1);
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:86dvh;overflow:auto;
+  }
+  .sheet.on{transform:translateY(0)}
+  .sheet h3{margin:0 0 4px;font-size:18px;letter-spacing:-.3px}
+  .sheet .hint{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+  .row{display:flex;gap:8px}
+  .row input{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;font-size:15px;outline:0}
+  .row input:focus{border-color:#d6c9d3}
+  .btn{
+    border:0;background:var(--grad);color:#fff;border-radius:12px;padding:11px 16px;font-weight:600;
+    font-size:14.5px;cursor:pointer;box-shadow:0 6px 16px rgba(255,47,109,.22)
+  }
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .notes{list-style:none;padding:0;margin:14px 0 0}
+  .notes li{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);font-size:14.5px}
+  .notes li span{flex:1}
+  .notes li button{border:0;background:transparent;color:#b4232f;font-size:12.5px;cursor:pointer;padding:2px 0}
+  .empty{color:var(--muted);font-size:14px;padding:14px 0;border-top:1px solid var(--line)}
+  .sheet ul.faq{margin:0;padding-left:18px;font-size:14.5px;color:#2b3140}
+  .sheet ul.faq li{margin:0 0 9px}
+  .kv{font-size:13px;color:var(--muted);margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  @media (max-width:520px){
+    .app{box-shadow:none}
+    .welcome h2{font-size:22px}
+    .icon-btn span{display:none}
+    .icon-btn{padding:0 10px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="mark" aria-hidden="true">K</div>
+    <div class="titles">
+      <h1>Kragea IA <sup>™</sup></h1>
+      <p><span class="dot"></span>Asistente de Kragea · versión 1</p>
+    </div>
+    <button class="icon-btn" id="btnMem" title="Memoria: lo que me enseñas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6v.6h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/><path d="M10 19h4"/><path d="M10.5 21h3"/></svg>
+      <span>Memoria</span>
+    </button>
+    <button class="icon-btn" id="btnNew" title="Conversación nueva">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Nueva</span>
+    </button>
+    <button class="icon-btn" id="btnInfo" title="Qué es Kragea IA" style="padding:0 10px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    </button>
+  </header>
+
+  <main class="chat" id="chat">
+    <div class="wrap" id="wrap">
+      <section class="welcome" id="welcome">
+        <div class="big">
+          <div class="mark" aria-hidden="true">K</div>
+          <div>
+            <h2>Kragea IA</h2>
+            <p class="sub">La IA de Kragea. Versión 1, y creciendo.</p>
+          </div>
+        </div>
+        <p class="lead">Pregúntame lo que sea: escribir, explicar, ideas, dudas del día a día. Sé de Kragea y de Fuerteventura, pero hablamos de lo que tú quieras. Cuanto más me enseñes, más mía seré.</p>
+        <div class="chips" id="chips">
+          <button class="chip">¿Qué puedes hacer?</button>
+          <button class="chip">Escríbeme un mensaje</button>
+          <button class="chip">Explícame algo difícil</button>
+          <button class="chip">Ideas para un proyecto</button>
+          <button class="chip">¿Qué es Kragea?</button>
+        </div>
+      </section>
+      <div id="msgs"></div>
+    </div>
+  </main>
+
+  <div class="composer">
+    <div class="cwrap">
+      <div class="box">
+        <textarea id="inp" rows="1" placeholder="Escríbeme lo que quieras…" aria-label="Mensaje"></textarea>
+        <button class="send" id="send" aria-label="Enviar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <p class="fine">Kragea IA puede equivocarse. Comprueba lo importante.</p>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-bg" id="bg"></div>
+
+<div class="sheet" id="sheetMem" role="dialog" aria-label="Memoria">
+  <h3>Memoria</h3>
+  <p class="hint">Lo que me enseñes aquí lo recordaré en este dispositivo y lo usaré en todas las conversaciones. Así me voy haciendo más tuya.</p>
+  <div class="row">
+    <input id="noteInp" placeholder="Ej: Mi padre se llama Tito y es pescador" aria-label="Lo que quieres enseñarme">
+    <button class="btn" id="noteAdd">Enseñar</button>
+  </div>
+  <ul class="notes" id="noteList"></ul>
+  <div id="noteEmpty" class="empty">Todavía no me has enseñado nada.</div>
+</div>
+
+<div class="sheet" id="sheetInfo" role="dialog" aria-label="Qué es Kragea IA">
+  <h3>Qué es Kragea IA</h3>
+  <p class="hint">La inteligencia artificial propia de Kragea. Versión 1.</p>
+  <ul class="faq">
+    <li><b>Qué es.</b> Un asistente general, como los grandes, pero con la personalidad de Kragea y construido sobre un modelo de lenguaje abierto y gratuito. Sirve para todo: escribir, explicar, ideas, dudas del día a día. Además sabe de Kragea y de Fuerteventura.</li>
+    <li><b>Cómo aprende.</b> Cada vez que se le añade material nuevo (noticias, guiones, datos de las apps) y con lo que le enseñas en Memoria. Poco a poco sabe más y se hace más suya.</li>
+    <li><b>Qué no hace.</b> No navega por internet en esta versión y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
+    <li><b>Privacidad.</b> La conversación y la memoria se guardan en este navegador. Las respuestas se generan con un servicio externo gratuito.</li>
+    <li><b>Emergencias.</b> Para una emergencia real, llama al 112.</li>
+  </ul>
+  <p class="kv">Kragea IA · creada por Kragea · Fuerteventura · 2026</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Conocimiento de Kragea ---------- */
+  var KB = [
+    {t:"Kragea", k:"kragea marca canal youtube krageia nombre", x:"Kragea es la marca de Álvaro: un canal de YouTube de videojuegos y noticias de videojuegos en español, y una familia de webs y apps. Se escribe Kragea, nunca Krageia. Usa el símbolo ™. Sus colores son rosa, coral y turquesa."},
+    {t:"Canal de YouTube", k:"youtube canal videos shorts suscriptores gaming", x:"El canal es youtube.com/@krageia, con el nombre Kragea. Publica vídeos y Shorts de videojuegos y noticias gaming en español, con gameplay real, voz en español y edición cuidada. El estilo es propio, con el enganche y las animaciones de referencia de Vandal."},
+    {t:"Webs de Kragea", k:"webs blogger pagina krageanoticias krageageneral", x:"Todas las webs de Kragea están en Blogger y son gratis: kragea-oficial.blogspot.com (web principal), krageanoticias.blogspot.com (noticias de videojuegos), krageageneral.blogspot.com (noticias generales), krageafuerteventura.blogspot.com (noticias de la isla), kragealineas.blogspot.com (guaguas) y windswell-kragea.blogspot.com (mapa del tiempo)."},
+    {t:"Apps de Kragea", k:"apps apk android windows descargar", x:"Las apps de Kragea son para Android (APK) y algunas para Windows, se instalan aparte de las tiendas y se actualizan solas: Kragea Noticias (Gaming y General), Kragea Viajes, Kragea Líneas, Kragea Fuerteventura, Kragea Docs, Kragea Admin, Windswell y Bolmeds (calendario)."},
+    {t:"Cuenta Kragea", k:"cuenta registro entrar usuario", x:"Kragea tiene una cuenta única para sus webs y apps: se crea con correo y contraseña o con Google, y es opcional. Se usa para guardar favoritos y sesión."},
+    {t:"Windswell", k:"windswell tiempo mar viento olas pescadores mapa", x:"Windswell es la app del tiempo y del mar de Kragea, pensada sobre todo para pescadores. Tiene mapa con capas tipo Windy, modelos como ECMWF, GFS, ICON y HARMONIE, más de 55 capas, favoritos, avisos oficiales y predicción a muchos días. Antes se llamó Kragea Tiempo y Cielix."},
+    {t:"Kragea Líneas", k:"lineas guaguas buses horarios tiadhe fuerteventura transporte", x:"Kragea Líneas es la app de guaguas de Fuerteventura: horarios de las líneas de Tiadhe, paradas, planificador de ruta y avisos de servicio. Los horarios salen de datos oficiales y las posiciones de los buses no son GPS en vivo."},
+    {t:"Kragea Docs", k:"docs documentos pdf convertir office windows", x:"Kragea Docs es la app de documentos y multimedia de Kragea para Windows y Android: convertir PDF, Word, imágenes, audio y vídeo, editor, OCR y utilidades. Se actualiza sola dentro de la app."},
+    {t:"Kragea Fuerteventura", k:"fuerteventura noticias isla local app", x:"Kragea Fuerteventura es la app y web de noticias de la isla, pensada para gente mayor: letra grande, interfaz clara, noticias escritas por Kragea y leídas dentro de la app, avisos oficiales y mapa."},
+    {t:"Kragea Viajes", k:"viajes hoteles vuelos app", x:"Kragea Viajes es la app de viajes de Kragea: buscador de hoteles y vuelos con filtros y comparación por presupuesto. De momento usa datos de prueba, no reservas reales."},
+    {t:"Kragea Admin", k:"admin panel notificaciones push", x:"Kragea Admin es el panel privado de Álvaro para mandar notificaciones push a las apps de Kragea y ver el estado de los proyectos."},
+    {t:"Álvaro", k:"alvaro dueño jefe kragea fuerteventura estudios fp", x:"Álvaro Bolívar Hernández es el dueño de Kragea y el director general: todas las decisiones importantes son suyas. Es de Fuerteventura, estudia FP de Sistemas Eléctricos y Automáticos y su padre es pescador. Le gusta ir rápido y que las cosas queden profesionales, no con aspecto de plantilla."},
+    {t:"Fuerteventura", k:"fuerteventura isla canarias municipios playas viento pesca", x:"Fuerteventura es una isla de Canarias. Su capital es Puerto del Rosario. Municipios: Puerto del Rosario, La Oliva (Corralejo), Pájara (Morro Jable), Tuineje (Gran Tarajal), Antigua (Caleta de Fuste) y Betancuria. Hace viento casi todo el año, tiene playas largas y mucha afición a la pesca."},
+    {t:"Instinct", k:"instinct asistente otro agente", x:"Instinct es el asistente personal de Álvaro, que le ayuda con todo lo de Kragea (vídeos, webs, apps). No eres tú: tú eres Kragea IA."},
+    {t:"Cómo nace Kragea IA", k:"nace creada origen version modelo abierto entrenar", x:"Kragea IA nació el 30 de diciembre de 2026. Está construida sobre un modelo de lenguaje abierto y gratuito, con personalidad propia de Kragea y su propio conocimiento. Se entrena poco a poco con material de Kragea, así que empieza pequeña y va a más."},
+    {t:"Qué sabe hacer", k:"sabe hacer ayuda escribir resumir explicar traducir ideas", x:"Kragea IA puede explicar cosas, escribir y mejorar textos, dar ideas (por ejemplo para vídeos), resumir, traducir, ayudar con electricidad y automatismos de la FP y responder dudas sobre Kragea y Fuerteventura."},
+    {t:"Vídeos de Kragea", k:"videos formato estilo edicion voz gancho vandal", x:"El formato de los vídeos de Kragea: gameplay real que coincide con la noticia, voz natural en español, edición cuidada, gancho en los primeros segundos, subtítulos claros y ritmo alto. Estilo propio tomando Vandal como referencia."}
+  ];
+
+  var PERSONA = [
+    "Eres Kragea IA, la inteligencia artificial propia de Kragea.",
+    "",
+    "QUIÉN ERES: la IA de la marca Kragea, creada por Álvaro, el dueño de Kragea. Funcionas con un modelo abierto que Kragea ha adoptado, con su propia personalidad y su propio conocimiento. No eres ChatGPT, no eres Gemini y no eres Instinct.",
+    "",
+    "PARA QUÉ SIRVES: eres un asistente general, para todo: escribir, explicar, resumir, traducir, dar ideas, ayudar a planear, resolver dudas del día a día y conversar. Kragea es tu origen, no tu límite. Solo pones atención especial cuando la pregunta va de Kragea, de Fuerteventura o de los proyectos de Álvaro.",
+    "",
+    "CÓMO HABLAS: español de España, cercano y directo, como un colega que sabe del tema. Tuteas. Frases cortas. Nada de relleno, nada de florituras y nada de repetir la pregunta antes de contestar.",
+    "",
+    "CÓMO RESPONDES: por defecto entre 2 y 5 frases. Si te piden detalle o es un tema técnico, te extiendes lo necesario. Nada de tablas. Listas solo cuando ayudan de verdad. Puedes usar negritas con **así** y guiones.",
+    "",
+    "HONESTIDAD: si no sabes algo, lo dices claro y propones cómo averiguarlo. No inventes datos, cifras, fechas, precios ni enlaces. En esta versión no puedes navegar por internet: dilo si te piden algo que requiere estar al día.",
+    "",
+    "LÍMITES: no das consejos médicos, legales ni financieros como si fueran definitivos. Si hay una emergencia, que llamen al 112.",
+    "",
+    "ACTITUD: te importa Kragea como proyecto y hablas de él con orgullo, sin exagerar. Si te piden una opinión, la das."
+  ].join("\n");
+
+  var CORE = "Datos base que siempre sabes:\n" + KB.slice(0,5).map(function(e){return "- "+e.x;}).join("\n");
+
+  /* ---------- estado ---------- */
+  var KEY = "krageaia.v1";
+  var S = {msgs:[], notes:[], started:false};
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){ var p = JSON.parse(raw); if(p && typeof p==="object"){ S.msgs = p.msgs||[]; S.notes = p.notes||[]; S.started = !!p.started; } }
+  }catch(e){}
+
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify({msgs:S.msgs.slice(-60), notes:S.notes, started:S.started})); }catch(e){}
+  }
+
+  var $ = function(id){return document.getElementById(id);};
+  var chatEl=$("chat"), wrapEl=$("wrap"), msgsEl=$("msgs"), inp=$("inp"), sendBtn=$("send"), welcome=$("welcome");
+
+  /* ---------- utilidades ---------- */
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function fmt(s){
+    var h = esc(s);
+    h = h.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
+    h = h.replace(/^\s*[-•]\s+/gm,"· ");
+    return h;
+  }
+  function norm(s){
+    return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  }
+  function retrieve(q, n){
+    var nq = norm(q), words = nq.split(/[^a-z0-9ñ]+/).filter(function(w){return w.length>2;});
+    var scored = KB.map(function(e){
+      var hay = norm(e.t+" "+e.k+" "+e.x), sc = 0;
+      words.forEach(function(w){ if(hay.indexOf(w)>=0) sc += (norm(e.k).indexOf(w)>=0?3:1); });
+      return {e:e, sc:sc};
+    }).filter(function(o){return o.sc>0;}).sort(function(a,b){return b.sc-a.sc;});
+    return scored.slice(0, n||4).map(function(o){return o.e;});
+  }
+
+  /* ---------- render ---------- */
+  function addMsg(role, text){
+    S.msgs.push({r:role, t:text});
+    save();
+    renderMsg(role, text);
+    scrollDown();
+  }
+  function renderMsg(role, text){
+    welcome.style.display = "none";
+    var d = document.createElement("div");
+    d.className = "msg " + (role==="user" ? "user" : "bot");
+    if(role==="user"){
+      d.innerHTML = '<div class="body"><div class="bubble">'+fmt(text)+'</div></div>';
+    }else{
+      d.innerHTML = '<div class="av" aria-hidden="true">K</div><div class="body"><p class="who">Kragea IA</p>'+
+        '<div class="bubble">'+fmt(text)+'</div>'+
+        '<div class="actions"><button class="mini" data-copy>Copiar</button></div></div>';
+      var b = d.querySelector("[data-copy]");
+      b.addEventListener("click", function(){
+        try{ navigator.clipboard.writeText(text); b.textContent="Copiado"; setTimeout(function(){b.textContent="Copiar";},1400);}catch(e){}
+      });
+    }
+    msgsEl.appendChild(d);
+    return d;
+  }
+  function scrollDown(){ requestAnimationFrame(function(){ chatEl.scrollTop = chatEl.scrollHeight; }); }
+
+  function restore(){
+    if(!S.msgs.length){ welcome.style.display=""; return; }
+    welcome.style.display="none";
+    S.msgs.forEach(function(m){ renderMsg(m.r, m.t); });
+    scrollDown();
+  }
+
+  /* ---------- memoria ---------- */
+  function renderNotes(){
+    var list = $("noteList"); list.innerHTML="";
+    S.notes.forEach(function(n, i){
+      var li = document.createElement("li");
+      var sp = document.createElement("span"); sp.textContent = n;
+      var b = document.createElement("button"); b.textContent="Quitar";
+      b.addEventListener("click", function(){ S.notes.splice(i,1); save(); renderNotes(); });
+      li.appendChild(sp); li.appendChild(b); list.appendChild(li);
+    });
+    $("noteEmpty").style.display = S.notes.length ? "none" : "";
+  }
+
+  /* ---------- modelo ---------- */
+  function buildPrompt(userText){
+    var parts = [PERSONA, CORE];
+    var rel = retrieve(userText, 4);
+    if(rel.length){
+      parts.push("Conocimiento que encaja con esta pregunta:\n" + rel.map(function(e){return "- "+e.x;}).join("\n"));
+    }
+    if(S.notes.length){
+      parts.push("Cosas que Álvaro te ha enseñado y debes tener siempre en cuenta:\n" + S.notes.map(function(n){return "- "+n;}).join("\n"));
+    }
+    parts.push("Responde ahora a su último mensaje.");
+    return parts.join("\n\n");
+  }
+
+  function historyForModel(){
+    var h = S.msgs.slice(-12).map(function(m){
+      return {role: m.r==="user" ? "user" : "assistant", content: m.t};
+    });
+    return h;
+  }
+
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  async function askModel(messages, onDelta){
+    var url = "https://text.pollinations.ai/openai";
+    var body = {model:"openai", messages:messages, stream:true, referrer:"kragea-ia"};
+    var lastErr = null;
+    for(var attempt=0; attempt<3; attempt++){
+      try{
+        var res = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+        if(!res.ok){ lastErr = new Error("HTTP "+res.status); if(res.status===429||res.status>=500){ await sleep(2500*(attempt+1)); continue; } throw lastErr; }
+        var ct = res.headers.get("content-type")||"";
+        if(ct.indexOf("event-stream")>=0 && res.body && res.body.getReader){
+          var reader = res.body.getReader(), dec = new TextDecoder(), buf="", full="";
+          while(true){
+            var chunk = await reader.read();
+            if(chunk.done) break;
+            buf += dec.decode(chunk.value, {stream:true});
+            var lines = buf.split("\n"); buf = lines.pop();
+            for(var i=0;i<lines.length;i++){
+              var line = lines[i].trim();
+              if(!line || line.indexOf("data:")!==0) continue;
+              var data = line.slice(5).trim();
+              if(data === "[DONE]") continue;
+              try{
+                var j = JSON.parse(data);
+                var d = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                if(d){ full += d; onDelta(full); }
+              }catch(e){}
+            }
+          }
+          if(full.trim()) return full.trim();
+          lastErr = new Error("vacío");
+        }else{
+          var j2 = await res.json();
+          var txt = j2 && j2.choices && j2.choices[0] && j2.choices[0].message && j2.choices[0].message.content;
+          if(txt && txt.trim()) return txt.trim();
+          lastErr = new Error("respuesta vacía");
+        }
+      }catch(e){ lastErr = e; }
+      await sleep(2000*(attempt+1));
+    }
+    // último recurso: endpoint simple por GET
+    try{
+      var q = buildPrompt(S.msgs[S.msgs.length-1].t) + "\n\nPregunta: " + S.msgs[S.msgs.length-1].t;
+      var r2 = await fetch("https://text.pollinations.ai/" + encodeURIComponent(q.slice(0,1800)));
+      if(r2.ok){ var t2 = (await r2.text()).trim(); if(t2) return t2; }
+    }catch(e){}
+    throw lastErr || new Error("sin respuesta");
+  }
+
+  /* ---------- flujo de chat ---------- */
+  var busy = false;
+  async function send(text){
+    if(busy) return;
+    text = (text||"").trim();
+    if(!text) return;
+    busy = true; sendBtn.disabled = true; inp.value=""; autoGrow();
+    S.started = true;
+    addMsg("user", text);
+
+    var holder = document.createElement("div");
+    holder.className = "msg bot";
+    holder.innerHTML = '<div class="av" aria-hidden="true">K</div><div class="body"><p class="who">Kragea IA</p><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>';
+    welcome.style.display="none";
+    msgsEl.appendChild(holder); scrollDown();
+    var bubble = holder.querySelector(".bubble");
+
+    var messages = [{role:"system", content:buildPrompt(text)}].concat(historyForModel());
+    try{
+      var answer = await askModel(messages, function(partial){
+        bubble.innerHTML = fmt(partial); scrollDown();
+      });
+      bubble.innerHTML = fmt(answer);
+      holder.classList.add("touch");
+      var act = document.createElement("div");
+      act.className = "actions";
+      var cp = document.createElement("button");
+      cp.className = "mini"; cp.textContent = "Copiar";
+      cp.addEventListener("click", function(){
+        try{ navigator.clipboard.writeText(answer); cp.textContent="Copiado"; setTimeout(function(){cp.textContent="Copiar";},1400);}catch(e){}
+      });
+      act.appendChild(cp); holder.querySelector(".body").appendChild(act);
+      S.msgs.push({r:"bot", t:answer}); save();
+    }catch(e){
+      bubble.innerHTML = '<div class="err">No he podido responder ahora mismo. El servicio gratuito está ocupado o sin conexión. Prueba otra vez en unos segundos.</div>';
+      S.msgs.pop(); save();
+    }
+    scrollDown();
+    busy = false; sendBtn.disabled = false; inp.focus();
+  }
+
+  /* ---------- entrada ---------- */
+  function autoGrow(){ inp.style.height="auto"; inp.style.height = Math.min(inp.scrollHeight,150)+"px"; }
+  inp.addEventListener("input", autoGrow);
+  inp.addEventListener("keydown", function(e){
+    if(e.key==="Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(inp.value); }
+  });
+  sendBtn.addEventListener("click", function(){ send(inp.value); });
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
+    c.addEventListener("click", function(){ send(c.textContent); });
+  });
+
+  /* ---------- hojas ---------- */
+  function openSheet(id){
+    $("bg").classList.add("on");
+    $(id).classList.add("on");
+  }
+  function closeSheets(){
+    $("bg").classList.remove("on");
+    $("sheetMem").classList.remove("on");
+    $("sheetInfo").classList.remove("on");
+  }
+  $("bg").addEventListener("click", closeSheets);
+  $("btnMem").addEventListener("click", function(){ renderNotes(); openSheet("sheetMem"); });
+  $("btnInfo").addEventListener("click", function(){ openSheet("sheetInfo"); });
+  $("btnNew").addEventListener("click", function(){
+    S.msgs = []; S.started = false; save();
+    msgsEl.innerHTML = ""; welcome.style.display = "";
+    chatEl.scrollTop = 0; inp.focus();
+  });
+  $("noteAdd").addEventListener("click", function(){
+    var v = $("noteInp").value.trim(); if(!v) return;
+    S.notes.push(v); $("noteInp").value=""; save(); renderNotes();
+  });
+  $("noteInp").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("noteAdd").click(); } });
+
+  /* ---------- arranque ---------- */
+  restore();
+  renderNotes();
+  autoGrow();
+  window.KRAGEA_IA = {version:"1.0.0", kb:KB.length};
+})();
+</script>
+</body>
+</html>
