@@ -137,6 +137,11 @@
   .attach:hover{color:var(--ink);border-color:#cfd6e2}
   .attach svg{width:17px;height:17px}
   .adjuntos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  .attach.on{background:linear-gradient(135deg,#ff2d55,#e11d48);color:#fff;border-color:transparent}
+  .fuentes{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .fuentes b{color:var(--ink);font-weight:600;font-size:12px;display:block;margin-bottom:4px}
+  .fuentes a{color:#c81e46;text-decoration:none;display:block;margin:3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fuentes a:hover{text-decoration:underline}
   .adj{display:inline-flex;align-items:center;gap:6px;background:#f2f4f8;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12.5px;color:#3a4150}
   .adj button{border:0;background:transparent;color:#98a1af;cursor:pointer;font-size:14px;line-height:1;padding:0}
   .send{
@@ -253,6 +258,9 @@
         <button class="attach" id="attach" aria-label="Adjuntar archivo" title="Adjuntar archivo (texto o PDF)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>
         </button>
+        <button class="attach" id="webBtn" aria-label="Buscar en la web" title="Buscar en la web" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg>
+        </button>
         <input type="file" id="fileInp" multiple hidden accept="image/*,.txt,.md,.csv,.json,.html,.css,.js,.py,.log,.xml,.yml,.yaml,.pdf,application/pdf,text/plain">
         <textarea id="inp" rows="1" placeholder="Escríbeme lo que quieras…" aria-label="Mensaje"></textarea>
         <button class="send" id="send" aria-label="Enviar">
@@ -292,7 +300,7 @@
 
 <div class="sheet" id="sheetInfo" role="dialog" aria-label="Qué es Kragea IA">
   <h3>Qué es Kragea IA</h3>
-  <p class="hint">Asistente de inteligencia artificial. Versión 1.</p>
+  <p class="hint">Asistente de inteligencia artificial.</p>
   <ul class="faq">
     <li><b>Qué es.</b> Un asistente de inteligencia artificial generalista, construido sobre un modelo de lenguaje abierto. Sirve para todo: escribir, explicar, resumir, ideas y dudas del día a día.</li>
     <li><b>Cómo aprende.</b> Con lo que le enseñas en Memoria y con las rondas de entrenamiento. Poco a poco sabe más y responde mejor.</li>
@@ -326,7 +334,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "2.6.0";
+  var VERSION = "2.7.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -560,6 +568,24 @@
     throw lastErr || new Error("sin respuesta");
   }
 
+  /* ---------- búsqueda web ---------- */
+  var webOn = false;
+  function pideWeb(t){
+    if(webOn) return true;
+    var q = (t||"").toLowerCase();
+    return /(precio|cu[aá]nto cuesta|cu[aá]nto vale|noticias|última hora|ultima hora|hoy|ahora mismo|clima|tiempo en|horario|partido|resultado|2026|2027|qui[eé]n es|qu[eé] es|d[oó]nde est[aá]|abierto|c[oó]mo est[aá])/.test(q);
+  }
+  async function buscaWebApp(q){
+    if(!WORKER) return null;
+    try{
+      var r = await fetch(WORKER, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({buscar: q})});
+      if(!r.ok) return null;
+      var j = await r.json();
+      if(j && j.ok && j.resultados && j.resultados.length) return j.resultados;
+    }catch(e){}
+    return null;
+  }
+
   /* ---------- visión ---------- */
   async function verImagenes(lista, pregunta){
     var partes = [];
@@ -609,6 +635,18 @@
     var bubble = holder.querySelector(".bubble");
 
     var messages = [{role:"system", content:buildPrompt(text)}].concat(historyForModel());
+    var fuentes = [];
+    if(pideWeb(text) && text){
+      bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span><div class="fine" style="margin-top:6px">Buscando en la web…</div>';
+      var res = await buscaWebApp(text);
+      if(res){
+        fuentes = res.slice(0,5);
+        contexto += "[Resultados de búsqueda web para: " + text + "]\n" +
+          res.map(function(r,i){ return (i+1) + ". " + r.titulo + " (" + r.url + ")\n" + (r.texto||""); }).join("\n") +
+          "\n\nUsa estos resultados como fuente principal, di la fecha si aparece y menciona de dónde sale. Si no bastan, dilo.\n\n";
+      }
+      bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    }
     if(contexto){ messages[messages.length-1] = {role:"user", content: contexto + text}; }
     try{
       var answer;
@@ -730,6 +768,11 @@
       d.appendChild(n); d.appendChild(x); box.appendChild(d);
     });
   }
+  $("webBtn").addEventListener("click", function(){
+    webOn = !webOn;
+    this.classList.toggle("on", webOn);
+    this.setAttribute("aria-pressed", webOn ? "true" : "false");
+  });
   $("attach").addEventListener("click", function(){ $("fileInp").click(); });
   $("fileInp").addEventListener("change", async function(e){
     var files = Array.prototype.slice.call(e.target.files || []);
