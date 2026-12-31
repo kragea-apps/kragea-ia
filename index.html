@@ -336,8 +336,9 @@
   <ul class="faq">
     <li><b>Qué es.</b> Un asistente de inteligencia artificial generalista, construido sobre un modelo de lenguaje abierto. Sirve para todo: escribir, explicar, resumir, ideas y dudas del día a día.</li>
     <li><b>Cómo aprende.</b> Con lo que le enseñas en Memoria y con las rondas de entrenamiento. Poco a poco sabe más y responde mejor.</li>
+    <li><b>Qué hace sola.</b> Busca en internet cuando la pregunta lo necesita y cita de dónde lo saca. Lee los archivos y las fotos que le pasas. Y si le pides una imagen, la crea.</li>
     <li><b>Motor.</b> Varios modelos abiertos en equipo, con un enrutador: uno rápido para lo corto, GPT-OSS 120B para razonar y Qwen para otros idiomas. Todo a través de un proxy propio, sin credenciales en el navegador.</li>
-    <li><b>Qué no hace.</b> No navega por internet en esta versión y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
+    <li><b>Qué no hace.</b> No edita fotos que ya existen (las describe y crea una nueva), no guarda la conversación al cerrar la pestaña y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
     <li><b>Privacidad.</b> La conversación se borra al cerrar la pestaña; lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
     
   </ul>
@@ -367,7 +368,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "3.6.1";
+  var VERSION = "3.6.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -454,6 +455,8 @@
     d.className = "msg " + (role==="user" ? "user" : "bot");
     if(role==="user"){
       d.innerHTML = '<div class="body"><div class="bubble">'+fmt(text)+'</div></div>';
+    }else if(/^\[imagen\] /.test(text)){
+      d.innerHTML = '<div class="av" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;display:block"><path d="M12 2.4l2.2 5.9 5.8 2.2-5.8 2.2L12 18.6l-2.2-5.9L4 10.5l5.8-2.2z" fill="#fff"/></svg></div><div class="body"><p class="who">Kraken IA</p><p class="hint" style="margin:0">Imagen creada: ' + fmt(text.replace(/^\[imagen\] /, "")) + '</p></div>';
     }else{
       d.innerHTML = '<div class="av" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;display:block"><path d="M12 2.4l2.2 5.9 5.8 2.2-5.8 2.2L12 18.6l-2.2-5.9L4 10.5l5.8-2.2z" fill="#fff"/><path d="M18.4 14.9l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="#fff" opacity=".7"/></svg></div><div class="body"><p class="who">Kraken IA</p>'+
         '<div class="bubble">'+fmt(text)+'</div>'+
