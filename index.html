@@ -103,6 +103,13 @@
   .msg:hover .actions,.msg.touch .actions{opacity:1}
   .mini{border:0;background:transparent;color:#9a9da2;font-size:11.5px;letter-spacing:.02em;cursor:pointer;padding:0}
   .mini:hover{color:var(--ink)}
+  .thinking{display:flex;align-items:center;gap:11px;padding:2px 0}
+  .orbit{position:relative;width:20px;height:20px;flex:0 0 auto}
+  .orbit .core{position:absolute;inset:6.5px;border-radius:50%;background:var(--ink)}
+  .orbit::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.4px solid transparent;border-top-color:var(--ink);border-right-color:var(--ink);animation:spin 1.05s linear infinite;opacity:.45}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .thinking .txt{font-size:13.5px;color:var(--muted);animation:breathe 1.7s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
   .typing{display:inline-flex;gap:4px;align-items:center;height:18px}
   .typing i{width:5px;height:5px;border-radius:50%;background:#c2c4c7;display:block;animation:bl 1.2s infinite}
   .typing i:nth-child(2){animation-delay:.15s}
@@ -349,7 +356,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "3.3.0";
+  var VERSION = "3.4.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -673,6 +680,16 @@
     return partes.join("\n\n") + "\n\n";
   }
 
+  /* ---------- estado (pensando / buscando) ---------- */
+  function estado(txt){
+    return '<div class="thinking"><span class="orbit"><span class="core"></span></span><span class="txt">' + txt + '</span></div>';
+  }
+  function ponEstado(el, txt){
+    var t = el && el.querySelector(".thinking .txt");
+    if(t){ t.textContent = txt; return; }
+    if(el) el.innerHTML = estado(txt);
+  }
+
   /* ---------- flujo de chat ---------- */
   var busy = false;
   async function send(text){
@@ -683,6 +700,8 @@
     S.started = true;
     var contexto = "";
     var imgs = adjuntos.filter(function(a){ return a.image; });
+    var archivos = adjuntos.filter(function(a){ return !a.image; });
+
     if(imgs.length){
       var um = addMsg("user", (text || "¿Qué ves en la imagen?"));
       var prev = document.createElement("div");
@@ -695,28 +714,32 @@
       });
       var ub = um && um.querySelector(".bubble");
       if(ub) ub.parentNode.insertBefore(prev, ub);
-      adjuntos = []; pintaAdjuntos();
-      contexto = await verImagenes(imgs, text);
-    }else if(adjuntos.length){
-      contexto = adjuntos.map(function(a){ return "[Archivo: " + a.name + "]\n" + a.text; }).join("\n\n") + "\n\n";
-      var etiqueta = text + "\n\n📎 " + adjuntos.map(function(a){ return a.name; }).join(", ");
-      addMsg("user", etiqueta);
-      adjuntos = []; pintaAdjuntos();
+    }else if(archivos.length){
+      addMsg("user", text + "\n\n📎 " + archivos.map(function(a){ return a.name; }).join(", "));
     }else{
       addMsg("user", text);
     }
+    adjuntos = []; pintaAdjuntos();
 
     var holder = document.createElement("div");
     holder.className = "msg bot";
-    holder.innerHTML = '<div class="av" aria-hidden="true">K</div><div class="body"><p class="who">Kraken IA</p><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>';
-    welcome.style.display="none";
+    holder.innerHTML = '<div class="body"><p class="who">Kraken IA</p><div class="bubble">' + estado("Pensando…") + '</div></div>';
+    welcome.style.display = "none";
     msgsEl.appendChild(holder); scrollDown();
     var bubble = holder.querySelector(".bubble");
+
+    if(imgs.length){
+      ponEstado(bubble, imgs.length > 1 ? "Leyendo las imágenes…" : "Leyendo la imagen…");
+      contexto = await verImagenes(imgs, text);
+    }else if(archivos.length){
+      ponEstado(bubble, "Leyendo el archivo…");
+      contexto = archivos.map(function(a){ return "[Archivo: " + a.name + "]\n" + a.text; }).join("\n\n") + "\n\n";
+    }
 
     var messages = [{role:"system", content:buildPrompt(text)}].concat(historyForModel());
     var fuentes = [];
     if(debeBuscar(text)){
-      bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span><div class="fine" style="margin-top:6px">Buscando en la web…</div>';
+      ponEstado(bubble, "Buscando en la web…");
       var res = await buscaWebApp(text);
       if(res){
         fuentes = res.slice(0,5);
@@ -724,7 +747,7 @@
           res.map(function(r,i){ return (i+1) + ". " + r.titulo + " (" + r.url + ")\n" + (r.texto||""); }).join("\n") +
           "\n\nUsa estos resultados como fuente principal, di la fecha si aparece y menciona de dónde sale. Si no bastan, dilo.\n\n";
       }
-      bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+      ponEstado(bubble, "Leyendo lo que encuentro…");
     }
     if(contexto){ messages[messages.length-1] = {role:"user", content: contexto + text}; }
     try{
