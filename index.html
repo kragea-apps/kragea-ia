@@ -62,7 +62,7 @@
   .chat::-webkit-scrollbar{width:12px}
   .chat::-webkit-scrollbar-thumb{background:#e3e3e8;border-radius:10px;border:4px solid #fff}
   .chat::-webkit-scrollbar-thumb:hover{background:#d3d3da}
-  .wrap{max-width:768px;margin:0 auto;padding:26px 20px 210px}
+  .wrap{max-width:768px;margin:0 auto;padding:26px 20px 36px}
 
   .welcome{padding:clamp(18px,7vh,64px) 0 0;animation:rise .4s var(--ease) both}
   .welcome .spark{width:34px;height:34px;display:block;margin:0 0 18px}
@@ -258,7 +258,7 @@
     .chat{scroll-behavior:auto}
   }
   @media (max-width:560px){
-    .wrap{padding:18px 16px 200px}
+    .wrap{padding:18px 16px 28px}
     .icon-btn span{display:none}
     .icon-btn{padding:0 8px}
     .chips{grid-template-columns:1fr}
@@ -419,7 +419,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.0.0";
+  var VERSION = "4.0.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -436,7 +436,16 @@
 
   function save(){
     try{ localStorage.setItem(KEY, JSON.stringify({notes:S.notes})); }catch(e){}
-    try{ sessionStorage.setItem(SKEY, JSON.stringify({msgs:S.msgs.slice(-60), started:S.started})); }catch(e){}
+    var vistas = 0, cola = S.msgs.slice(-60).map(function(m){
+      if(m && m.img){
+        vistas++;
+        if(vistas > 3) return {r:m.r, t:m.t};
+      }
+      return m;
+    });
+    try{ sessionStorage.setItem(SKEY, JSON.stringify({msgs:cola, started:S.started})); }catch(e){
+      try{ sessionStorage.setItem(SKEY, JSON.stringify({msgs:S.msgs.slice(-20).map(function(m){ return {r:m.r,t:m.t}; }), started:S.started})); }catch(e2){}
+    }
   }
 
   var $ = function(id){return document.getElementById(id);};
@@ -500,12 +509,20 @@
     scrollDown();
     return el;
   }
-  function renderMsg(role, text){
+  function renderMsg(role, text, img){
     welcome.style.display = "none";
     var d = document.createElement("div");
     d.className = "msg " + (role==="user" ? "user" : "bot");
     if(role==="user"){
       d.innerHTML = '<div class="body"><div class="bubble">'+fmt(text)+'</div></div>';
+    }else if(img){
+      d.innerHTML = '<div class="body"><p class="who">Kraken IA</p><div class="bubble"></div></div>';
+      var bb = d.querySelector(".bubble");
+      var ii = document.createElement("img");
+      ii.className = "genimg"; ii.alt = "Imagen creada por Kraken IA";
+      ii.src = "data:image/jpeg;base64," + img;
+      bb.appendChild(ii);
+      bb.appendChild(botonDescargaImagen(img, "kraken-ia.jpg"));
     }else if(/^\[imagen\] /.test(text)){
       d.innerHTML = '<div class="av" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;display:block"><path d="M12 2.4l2.2 5.9 5.8 2.2-5.8 2.2L12 18.6l-2.2-5.9L4 10.5l5.8-2.2z" fill="#fff"/></svg></div><div class="body"><p class="who">Kraken IA</p><p class="hint" style="margin:0">Imagen creada: ' + fmt(text.replace(/^\[imagen\] /, "")) + '</p></div>';
     }else{
@@ -525,7 +542,7 @@
   function restore(){
     if(!S.msgs.length){ welcome.style.display=""; return; }
     welcome.style.display="none";
-    S.msgs.forEach(function(m){ renderMsg(m.r, m.t); });
+    S.msgs.forEach(function(m){ renderMsg(m.r, m.t, m.img); });
     scrollDown();
   }
 
@@ -863,7 +880,7 @@
         gim.src = "data:image/jpeg;base64," + b64;
         bubble.appendChild(gim);
         bubble.appendChild(botonDescargaImagen(b64, "kraken-ia.jpg"));
-        S.msgs.push({r:"bot", t:"[imagen] " + text}); save();
+        S.msgs.push({r:"bot", t:"[imagen] " + text, img:b64}); save();
         scrollDown();
         busy = false; sendBtn.disabled = false;
         return;
