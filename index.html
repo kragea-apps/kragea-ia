@@ -67,6 +67,11 @@
   .side-item .x:hover{background:#e4e4ea;color:var(--ink)}
   .side-empty{font-size:12.5px;color:var(--ink3);padding:10px;line-height:1.5}
   .side-foot{border-top:1px solid var(--line);padding:10px}
+  .side-link{display:block;width:100%;background:none;border:0;color:var(--mut);font:inherit;font-size:12.5px;text-align:left;padding:8px 10px;border-radius:9px;cursor:pointer}
+  .side-link:hover{background:var(--hover);color:var(--ink)}
+  .av-top{width:26px;height:26px;font-size:12px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-weight:600;letter-spacing:0}
+  .actions .regen{display:none}
+  .msg.bot.last .regen{display:inline-flex}
   .cuenta-btn{
     display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;border-radius:10px;
     background:transparent;cursor:pointer;color:var(--ink);font-size:13px;text-align:left;transition:background .15s;
@@ -381,6 +386,7 @@
         <span class="av" id="cuentaAv">?</span>
         <span style="min-width:0"><b id="cuentaName" style="font-weight:500;font-size:13px">Entrar en Kragea</b><small id="cuentaSub">Guarda tu historial</small></span>
       </button>
+      <button class="side-link" id="btnInfo">Acerca de Kraken IA</button>
     </div>
   </aside>
   <div class="side-bg" id="sideBg"></div>
@@ -402,8 +408,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       <span>Nueva</span>
     </button>
-    <button class="icon-btn" id="btnInfo" title="Qué es Kraken IA" style="padding:0 10px">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    <button class="icon-btn" id="btnCuenta" title="Cuenta de Kragea" aria-label="Cuenta">
+      <span class="av-top" id="cuentaAvTop">?</span>
     </button>
   </header>
 
@@ -551,7 +557,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.6.0";
+  var VERSION = "4.7.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -660,14 +666,33 @@ try{
     }else{
       d.innerHTML = '<div class="av" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;display:block"><path d="M12 2.4l2.2 5.9 5.8 2.2-5.8 2.2L12 18.6l-2.2-5.9L4 10.5l5.8-2.2z" fill="#fff"/><path d="M18.4 14.9l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="#fff" opacity=".7"/></svg></div><div class="body"><p class="who">Kraken IA</p>'+
         '<div class="bubble">'+fmt(text)+'</div>'+
-        '<div class="actions"><button class="mini" data-copy>Copiar</button></div></div>';
+        '<div class="actions"><button class="mini" data-copy>Copiar</button><button class="mini regen" data-regen>Regenerar</button></div></div>';
       var b = d.querySelector("[data-copy]");
       b.addEventListener("click", function(){
         try{ navigator.clipboard.writeText(text); b.textContent="Copiado"; setTimeout(function(){b.textContent="Copiar";},1400);}catch(e){}
       });
+      var rg = d.querySelector("[data-regen]");
+      if(rg) rg.addEventListener("click", function(){ regenerar(); });
     }
     msgsEl.appendChild(d);
+    marcaUltimo();
     return d;
+  }
+  function marcaUltimo(){
+    var ms = msgsEl.querySelectorAll(".msg.bot");
+    for(var i=0;i<ms.length;i++) ms[i].classList.toggle("last", i === ms.length - 1);
+  }
+  function regenerar(){
+    if(busy) return;
+    var i = S.msgs.length - 1;
+    if(i < 0 || S.msgs[i].r !== "bot") return;
+    S.msgs.pop(); save();
+    var els = msgsEl.querySelectorAll(".msg");
+    if(els.length) els[els.length - 1].remove();
+    marcaUltimo();
+    var ult = "";
+    for(var k=S.msgs.length-1;k>=0;k--){ if(S.msgs[k].r === "user"){ ult = S.msgs[k].t; break; } }
+    if(ult) send(ult, true);
   }
   function scrollDown(){ requestAnimationFrame(function(){ chatEl.scrollTop = chatEl.scrollHeight; }); }
 
@@ -1114,6 +1139,7 @@ try{
     var u = AUTH.user;
     var mail = u ? (u.email || u.displayName || "Cuenta Kragea") : "";
     if($("cuentaAv")) $("cuentaAv").textContent = u ? mail.charAt(0).toUpperCase() : "?";
+    if($("cuentaAvTop")) $("cuentaAvTop").textContent = u ? mail.charAt(0).toUpperCase() : "?";
     if($("cuentaName")) $("cuentaName").textContent = u ? mail : "Entrar en Kragea";
     if($("cuentaSub")) $("cuentaSub").textContent = u ? "Historial guardado" : "Guarda tu historial";
     if($("cuentaForm")) $("cuentaForm").style.display = u ? "none" : "";
@@ -1198,7 +1224,7 @@ try{
 
   /* ---------- flujo de chat ---------- */
   var busy = false;
-  async function send(text){
+  async function send(text, esRegen){
     if(busy) return;
     text = (text||"").trim();
     if(!text && !adjuntos.length) return;
@@ -1208,7 +1234,9 @@ try{
     var imgs = adjuntos.filter(function(a){ return a.image; });
     var archivos = adjuntos.filter(function(a){ return !a.image; });
 
-    if(imgs.length){
+    if(esRegen){
+      adjuntos = []; pintaAdjuntos();
+    }else if(imgs.length){
       var um = addMsg("user", (text || "¿Qué ves en la imagen?"));
       var prev = document.createElement("div");
       prev.className = "preview";
@@ -1477,6 +1505,7 @@ try{
   });
   $("sideBg").addEventListener("click", cierraSide);
   $("cuentaBtn").addEventListener("click", function(){ pintaCuenta(); openSheet("sheetCuenta"); });
+  $("btnCuenta").addEventListener("click", function(){ pintaCuenta(); openSheet("sheetCuenta"); });
   $("tabIn").addEventListener("click", function(){ ponModo("in"); });
   $("tabUp").addEventListener("click", function(){ ponModo("up"); });
   $("cuentaGo").addEventListener("click", entraConCredenciales);
