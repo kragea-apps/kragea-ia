@@ -547,7 +547,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.5.0";
+  var VERSION = "4.5.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1142,7 +1142,9 @@ try{
         try{ localStorage.removeItem("krageaia.chats.v1.local"); }catch(e){}
       }
     }
-    cargaChats(); pintaLista(); pintaCuenta();
+    cargaChats();
+    if(!chatId && S.msgs.length && CHATS.length){ chatId = CHATS[0].id; }
+    pintaLista(); pintaCuenta();
   }
 
   /* ---------- flujo de chat ---------- */
