@@ -576,7 +576,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.10.1";
+  var VERSION = "4.10.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1315,7 +1315,7 @@ try{
     S.started = true;
     var contexto = "";
     var imgs = adjuntos.filter(function(a){ return a.image; });
-    var archivos = adjuntos.filter(function(a){ return !a.image; });
+    var archivos = adjuntos.filter(function(a){ return !a.image && !a.audio; });
 
     var audios = adjuntos.filter(function(a){ return a.audio; });
     if(audios.length && !esRegen){
