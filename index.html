@@ -71,6 +71,10 @@
   .side-link:hover{background:#f1f1f4;color:var(--ink)}
   .av-top{flex:0 0 26px;width:26px;height:26px;font-size:12px;display:grid;place-items:center;border-radius:50%;background:var(--brand);color:#fff;font-weight:600;letter-spacing:0}
   .actions .regen{display:none}
+  .msg.user .actions{justify-content:flex-end}
+  .editbox{width:100%;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:10px}
+  .editta{width:100%;border:0;outline:0;resize:vertical;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);background:transparent;min-height:44px}
+  .editrow{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
   .msg.bot.last .regen{display:inline-flex}
   .cuenta-btn{
     display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;border-radius:10px;
@@ -560,7 +564,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.7.5";
+  var VERSION = "4.8.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -655,7 +659,10 @@ try{
     var d = document.createElement("div");
     d.className = "msg " + (role==="user" ? "user" : "bot");
     if(role==="user"){
-      d.innerHTML = '<div class="body"><div class="bubble">'+fmt(text)+'</div></div>';
+      d.innerHTML = '<div class="body"><div class="bubble">'+fmt(text)+'</div>'+
+        '<div class="actions"><button class="mini" data-edit>Editar</button></div></div>';
+      var edb = d.querySelector("[data-edit]");
+      if(edb) edb.addEventListener("click", function(){ editaMensaje(d); });
     }else if(img){
       d.innerHTML = '<div class="body"><p class="who">Kraken IA</p><div class="bubble"></div></div>';
       var bb = d.querySelector(".bubble");
@@ -684,6 +691,35 @@ try{
   function marcaUltimo(){
     var ms = msgsEl.querySelectorAll(".msg.bot");
     for(var i=0;i<ms.length;i++) ms[i].classList.toggle("last", i === ms.length - 1);
+  }
+  function editaMensaje(el){
+    var all = [].slice.call(msgsEl.querySelectorAll(".msg"));
+    var i = all.indexOf(el);
+    if(i < 0 || !S.msgs[i] || S.msgs[i].r !== "user") return;
+    if(el.querySelector(".editbox")) return;
+    var bubble = el.querySelector(".bubble");
+    if(!bubble) return;
+    var box = document.createElement("div"); box.className = "editbox";
+    var ta = document.createElement("textarea"); ta.className = "editta"; ta.value = S.msgs[i].t || "";
+    var row = document.createElement("div"); row.className = "editrow";
+    var ok = document.createElement("button"); ok.className = "mini"; ok.textContent = "Guardar";
+    var no = document.createElement("button"); no.className = "mini"; no.textContent = "Cancelar";
+    row.appendChild(ok); row.appendChild(no); box.appendChild(ta); box.appendChild(row);
+    bubble.style.display = "none";
+    bubble.parentNode.appendChild(box);
+    no.addEventListener("click", function(){ box.remove(); bubble.style.display = ""; });
+    ok.addEventListener("click", function(){
+      var v = ta.value.trim();
+      if(!v) return;
+      S.msgs = S.msgs.slice(0, i + 1);
+      S.msgs[i] = {r:"user", t:v};
+      save();
+      var todos = [].slice.call(msgsEl.querySelectorAll(".msg"));
+      for(var k=todos.length-1;k>i;k--) todos[k].remove();
+      bubble.innerHTML = fmt(v); bubble.style.display = ""; box.remove();
+      marcaUltimo();
+      send(v, true);
+    });
   }
   function regenerar(){
     if(busy) return;
