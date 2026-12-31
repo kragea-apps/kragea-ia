@@ -621,7 +621,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.15.1";
+  var VERSION = "4.15.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1034,7 +1034,8 @@ try{
   var RE_NO_IMG = /\b(texto|redacci[oó]n|tabla|csv|json|c[oó]digo|programa|script|plan|lista|correo|email|e-mail|informe|resumen|explicaci[oó]n|poema|canci[oó]n|historia|cuento|guion|esquema|apuntes|ejercicio|problema|traduce|traducci[oó]n|presupuesto|carta|mensaje)\b/i;
   var RE_NOMBRE_IMG = /\b(imagen|im[aá]gen|foto|ilustraci[oó]n|dibujo|logo|logotipo|cartel|p[oó]ster|avatar|icono|portada|fondo de pantalla|wallpaper|boceto|render)\b/i;
   var RE_ACLARA = /\b(qu[eé] es|qu[eé] significa|explica|expl[ií]came|diferencia|c[oó]mo funciona|para qu[eé] sirve)\b/i;
-  var RE_PIDE_OTRA = /^(s[íi][, ]*)?(hazla|hazlo|h[áa]zmela|h[áa]zmel[oa]|gen[ée]rala|generala|dib[úu]jala|hazla ya|ahora|venga)\b/i;
+  var RE_PIDE_OTRA = /^(s[íi][, ]*)?(hazla|hazlo|h[áa]zmela|h[áa]zmel[oa]|gen[ée]rala|generala|dib[úu]jala|hazla ya|otra vez|venga)(\s+(otra vez|ya|pues|mismo|igual))?[.!]?$/i;
+  var RE_IMG_NUEVA = /^(vale[, ]+|y )?(ahora|otra|otro|mejor|y ahora)[, ]+(.{6,})$/i;
   var ultimaImagen = "";
   function pideImagen(t){
     var q = String(t || "").trim();
@@ -1473,8 +1474,11 @@ try{
 
     var promptImg = "";
     if(!imgs.length && !archivos.length){
+      var mNueva = String(text).match(RE_IMG_NUEVA);
       if(pideImagen(text)) promptImg = text;
       else if(RE_PIDE_OTRA.test(text) && ultimaImagen) promptImg = ultimaImagen;
+      /* "ahora un gato negro..." = imagen NUEVA de eso, no repetir la anterior */
+      else if(ultimaImagen && mNueva && mNueva[3]) promptImg = mNueva[3];
     }
     if(promptImg){
       ponEstado(bubble, "Dibujando…");
