@@ -455,7 +455,7 @@
         <button class="attach" id="attach" aria-label="Adjuntar archivo" title="Adjuntar archivo (texto o PDF)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>
         </button>
-                <input type="file" id="fileInp" multiple hidden accept="image/*,.txt,.md,.csv,.json,.html,.css,.js,.py,.log,.xml,.yml,.yaml,.pdf,application/pdf,text/plain">
+                <input type="file" id="fileInp" multiple hidden accept="image/*,audio/*,.mp3,.m4a,.ogg,.wav,.webm,.opus,.txt,.md,.csv,.tsv,.json,.html,.css,.js,.py,.log,.xml,.yml,.yaml,.sql,.sh,.rb,.go,.rs,.java,.c,.cpp,.php,.kt,.swift,.rtf,.srt,.vtt,.pdf,application/pdf,text/plain">
         <textarea id="inp" rows="1" placeholder="Escríbeme lo que quieras…" aria-label="Mensaje"></textarea>
         <button class="stop" id="stop" aria-label="Detener" title="Detener la respuesta"><span></span></button>
         <button class="send" id="send" aria-label="Enviar">
@@ -576,7 +576,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.9.0";
+  var VERSION = "4.10.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1317,6 +1317,22 @@ try{
     var imgs = adjuntos.filter(function(a){ return a.image; });
     var archivos = adjuntos.filter(function(a){ return !a.image; });
 
+    var audios = adjuntos.filter(function(a){ return a.audio; });
+    if(audios.length && !esRegen){
+      var avisoAudio = document.createElement("div");
+      avisoAudio.className = "msg bot";
+      avisoAudio.innerHTML = '<div class="body"><p class="who">Kraken IA</p><p class="hint" style="margin:0">Escuchando el audio…</p></div>';
+      msgsEl.appendChild(avisoAudio); scrollDown();
+      var partes = [];
+      for(var ai=0; ai<audios.length; ai++){
+        try{ partes.push(await transcribe(audios[ai])); }catch(err){ partes.push(""); }
+      }
+      adjuntos = adjuntos.filter(function(a){ return !a.audio; });
+      var tr = partes.filter(Boolean).join("\n\n");
+      if(tr){ text = (text ? text + "\n\n" : "") + tr; }
+      if(avisoAudio) avisoAudio.remove();
+      pintaAdjuntos();
+    }
     if(esRegen){
       adjuntos = []; pintaAdjuntos();
     }else if(imgs.length){
@@ -1506,6 +1522,23 @@ try{
     }
     return partes.join("\n\n").slice(0, 20000);
   }
+  function base64Crudo(file){
+    return new Promise(function(res, rej){
+      var fr = new FileReader();
+      fr.onload = function(){ var s = String(fr.result || ""); res(s.slice(s.indexOf(",") + 1)); };
+      fr.onerror = function(){ rej(new Error("no se pudo leer el audio")); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function transcribe(audio){
+    return fetch(WORKER, {
+      method: "POST", headers: cab(),
+      body: JSON.stringify({audio: audio.audio, mime: audio.mime || "audio/m4a"})
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if(!j || !j.text) throw new Error("no se pudo transcribir");
+      return String(j.text).trim();
+    });
+  }
   function imagenA64(file){
     return new Promise(function(res, rej){
       var url = URL.createObjectURL(file);
@@ -1529,6 +1562,10 @@ try{
   async function leerArchivo(file){
     var nombre = file.name || "archivo";
     if((file.type||"").indexOf("image/") === 0) return {name: nombre, image: await imagenA64(file), text: ""};
+    if((file.type||"").indexOf("audio/") === 0 || /\.(mp3|m4a|ogg|wav|webm|opus|aac|flac)$/i.test(nombre)){
+      if(file.size > 20 * 1024 * 1024) throw new Error("audio demasiado grande");
+      return {name: nombre, audio: await base64Crudo(file), mime: file.type || "audio/m4a", text: ""};
+    }
     var esPdf = /\.pdf$/i.test(nombre) || file.type === "application/pdf";
     if(esPdf) return {name: nombre, text: await pdfText(file)};
     if(file.size > 2 * 1024 * 1024) throw new Error("demasiado grande");
