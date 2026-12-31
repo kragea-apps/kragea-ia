@@ -139,6 +139,10 @@
   .attach:hover{background:var(--wash);color:var(--ink)}
   .attach svg{width:17px;height:17px}
   .adjuntos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  .genimg{max-width:100%;width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:2px 0 10px;background:var(--wash)}
+  .dl{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--paper);color:var(--ink);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:500;cursor:pointer;margin:2px 0 4px}
+  .dl:hover{background:var(--wash)}
+  .dl svg{width:14px;height:14px;opacity:.7}
   .fuentes{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
   .fuentes b{color:var(--ink);font-weight:500;font-size:11px;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:6px}
   .fuentes a{color:var(--soft);text-decoration:none;display:block;margin:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid transparent}
@@ -362,7 +366,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "3.5.0";
+  var VERSION = "3.6.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -645,6 +649,51 @@
     throw lastErr || new Error("sin respuesta");
   }
 
+  /* ---------- generar imagen y entregar archivos ---------- */
+  var RE_PIDE_IMG = /(dibuja|dib[úu]jame|genera|gen[ée]rame|crea|cr[ée]ame|haz|hazme|pinta|p[íi]ntame|dise[ñn]a|dise[ñn]ame|ilustra)[^.]{0,60}(imagen|foto|ilustraci[oó]n|dibujo|logo|cartel|p[oó]ster|avatar|fondo de pantalla)|^(una |un )?(imagen|foto|ilustraci[oó]n|logo) de /i;
+  var RE_PIDE_ARCHIVO = /(m[áa]ndame|env[íi]ame|p[áa]same|genera|cr[ée]a|hazme|descarga)[^.]{0,50}(archivo|documento|csv|txt|texto plano|tabla|informe|lista)/i;
+
+  async function generaImagenApp(prompt){
+    if(!WORKER) return null;
+    try{
+      var r = await fetch(WORKER, {method:"POST", headers:cab(), body: JSON.stringify({imagen: prompt})});
+      if(!r.ok) return null;
+      var j = await r.json();
+      if(j && j.ok && j.b64) return j.b64;
+    }catch(e){}
+    return null;
+  }
+  function botonDescarga(nombre, contenido, mime){
+    var b = document.createElement("button");
+    b.className = "dl";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11.5 12 16l4.5-4.5"/><path d="M5 19h14"/></svg>Descargar ' + nombre;
+    b.addEventListener("click", function(){
+      try{
+        var blob = new Blob([contenido], {type: mime || "text/plain;charset=utf-8"});
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = nombre;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      }catch(e){}
+    });
+    return b;
+  }
+  function botonDescargaImagen(b64, nombre){
+    var b = document.createElement("button");
+    b.className = "dl";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11.5 12 16l4.5-4.5"/><path d="M5 19h14"/></svg>Descargar imagen';
+    b.addEventListener("click", function(){
+      try{
+        var bin = atob(b64), arr = new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([arr], {type:"image/jpeg"})); a.download = nombre || "kraken-ia.jpg";
+        document.body.appendChild(a); a.click(); a.remove();
+      }catch(e){}
+    });
+    return b;
+  }
+
   /* ---------- búsqueda web (siempre disponible; decide sola) ---------- */
   var RE_PIDE = /(busca|b[úu]scame|buscar en|en internet|en la web|googlea|mira en|consulta (la )?(web|internet|p[aá]gina)|actualidad)/i;
   var RE_DATO = /(precio|precios|cu[aá]nto (cuesta|vale|sale|cobra)|tarifa|coste|horario|abierto|cerrado|disponibilidad|disponible|stock|noticias?|[úu]ltima hora|[úu]ltim[oa]s? (noticias|datos|cifras)|hoy|ayer|anoche|esta (semana|noche|tarde|ma[ñn]ana)|este (mes|a[ñn]o)|ahora mismo|actualmente|en estos momentos|clima|tiempo (en|de)|temperatura|llueve|nieva|partido|resultados?|clasificaci[oó]n|marcador|estreno|taquilla|cotizaci[oó]n|bolsa|d[oó]lar|euro|elecciones|presidente|ministro|alcalde|gobierno|qui[eé]n (es|fue|gan[oó]|juega)|cu[aá]ndo (es|ser[aá]|juega|sale|empieza|termina)|d[oó]nde (est[aá]|puedo|queda)|cu[aá]ntos (a[ñn]os|habitantes|kil[oó]metros)|edad|2025|2026|2027|versi[oó]n|modelo m[aá]s|mejor (m[oó]vil|port[aá]til|coche|tv)|merece la pena|opiniones|rese[ñn]as)/i;
@@ -742,6 +791,23 @@
       contexto = archivos.map(function(a){ return "[Archivo: " + a.name + "]\n" + a.text; }).join("\n\n") + "\n\n";
     }
 
+    if(!imgs.length && !archivos.length && RE_PIDE_IMG.test(text)){
+      ponEstado(bubble, "Dibujando…");
+      var b64 = await generaImagenApp(text);
+      if(b64){
+        bubble.innerHTML = "";
+        var gim = document.createElement("img");
+        gim.className = "genimg"; gim.alt = "Imagen creada por Kraken IA";
+        gim.src = "data:image/jpeg;base64," + b64;
+        bubble.appendChild(gim);
+        bubble.appendChild(botonDescargaImagen(b64, "kraken-ia.jpg"));
+        S.msgs.push({r:"bot", t:"[imagen] " + text}); save();
+        scrollDown();
+        busy = false; sendBtn.disabled = false;
+        return;
+      }
+    }
+
     var messages = [{role:"system", content:buildPrompt(text)}].concat(historyForModel());
     var fuentes = [];
     if(debeBuscar(text)){
@@ -801,7 +867,13 @@
       cp.addEventListener("click", function(){
         try{ navigator.clipboard.writeText(answer); cp.textContent="Copiado"; setTimeout(function(){cp.textContent="Copiar";},1400);}catch(e){}
       });
-      act.appendChild(cp); holder.querySelector(".body").appendChild(act);
+      act.appendChild(cp);
+      if(RE_PIDE_ARCHIVO.test(text)){
+        var ext = /\.csv|csv\b|tabla/i.test(text) ? "csv" : "txt";
+        var nombre = "kraken-ia." + ext;
+        act.appendChild(botonDescarga(nombre, answer, ext === "csv" ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8"));
+      }
+      holder.querySelector(".body").appendChild(act);
       S.msgs.push({r:"bot", t:answer}); save();
     }catch(e){
       if(e && String(e.message||"").indexOf("sin_acceso") >= 0){
