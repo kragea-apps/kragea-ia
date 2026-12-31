@@ -61,7 +61,7 @@
   .wrap{max-width:660px;margin:0 auto}
   .welcome{padding:8px 0 4px; text-align:left}
   .welcome .big{display:none}
-  .welcome h2{margin:0 0 6px;font-size:27px;letter-spacing:-.035em;font-weight:600;line-height:1.18}
+  .welcome h2,.welcome .h{margin:0 0 10px;font-size:28px;letter-spacing:-.035em;font-weight:600;line-height:1.15}
   .welcome .sub{margin:0 0 18px;color:var(--muted);font-size:13.5px}
   .welcome .lead{margin:0 0 22px;font-size:15px;color:var(--soft);max-width:54ch;line-height:1.6}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
@@ -254,8 +254,9 @@
             <p class="sub" id="sub2">Asistente de IA</p>
           </div>
         </div>
-        <p class="lead">Pregúntame lo que quieras: escribir, explicar, resumir, ideas, dudas del día a día. Cuanto más me enseñes en Memoria, mejor te respondo.</p>
-        <p class="lead" style="font-size:13px;color:#8b93a1;margin-top:-6px">Aviso: puedo equivocarme. Comprueba lo importante antes de fiarte.</p>
+        <h2 class="h">¿En qué te ayudo?</h2>
+        <p class="lead">Escribo, explico, resumo y te doy ideas. Puedo leer tus archivos y fotos, y buscar en la web cuando hace falta.</p>
+        <p class="lead" style="font-size:12px;color:#a3a5a9;margin-top:-10px">Puedo equivocarme. Comprueba lo importante antes de fiarte.</p>
         <div class="chips" id="chips">
           <button class="chip">¿Qué puedes hacer?</button>
           <button class="chip">Escríbeme un mensaje</button>
@@ -348,7 +349,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "3.2.0";
+  var VERSION = "3.2.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
