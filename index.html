@@ -295,6 +295,10 @@
   .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
   .setrow:last-of-type{border-bottom:0}
   .setrow select{font:inherit;font-size:13.5px;padding:7px 10px;border-radius:9px;border:1px solid var(--line2);background:#fff;color:var(--ink);max-width:52%}
+  .mods{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .mods h4{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
+  .mods li{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;color:var(--ink)}
+  .mods li span{color:var(--ink2);font-size:12.5px;text-align:right}
   .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line2);box-shadow:none}
   .sheet .hint{margin:0 0 16px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
   .sheet .row{display:flex;gap:8px;margin:0 0 16px}
@@ -533,6 +537,7 @@
   <div class="row" style="margin-top:14px">
     <button class="btn ghost" id="setExport">Descargar mis conversaciones</button>
   </div>
+  <div class="mods" id="listaModelos"></div>
   <p class="hint" style="margin-top:12px">Versión <b id="setVer">4</b> · Kraken IA por Kragea</p>
 </div>
 
@@ -624,7 +629,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.17.1";
+  var VERSION = "4.18.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1876,11 +1881,26 @@ try{
   var AJ = {modo:"auto", largo:"normal", buscar:"auto"};
   try{ var aj = JSON.parse(localStorage.getItem("krageaia.ajustes") || "null"); if(aj) AJ = {modo:aj.modo||"auto", largo:aj.largo||"normal", buscar:aj.buscar||"auto"}; }catch(e){}
   function guardaAjustes(){ try{ localStorage.setItem("krageaia.ajustes", JSON.stringify(AJ)); }catch(e){} }
+  function pintaModelos(){
+    var box = $("listaModelos"); if(!box) return;
+    var filas = [
+      ["Kraken Nexo", "otros idiomas"],
+      ["Kraken Rayo", "el día a día, rápido"],
+      ["Kraken Titán", "razonar y lo difícil"],
+      ["Kraken Alpha", "varios a la vez, una respuesta"],
+      ["Kraken Vista", "entiende imágenes"],
+      ["Kraken Lienzo", "crea imágenes"],
+      ["Kraken Oído", "entiende audio"]
+    ];
+    box.innerHTML = "<h4>Modelos de Kragea</h4><ul style=\"list-style:none;margin:0;padding:0\">" +
+      filas.map(function(f){ return "<li><b>" + f[0] + "</b><span>" + f[1] + "</span></li>"; }).join("") + "</ul>";
+  }
   function pintaAjustes(){
     if($("setModo")) $("setModo").value = AJ.modo;
     if($("setLargo")) $("setLargo").value = AJ.largo;
     if($("setBuscar")) $("setBuscar").value = AJ.buscar;
     if($("setVer")) $("setVer").textContent = VERSION;
+    pintaModelos();
   }
   if($("setModo")) $("setModo").addEventListener("change", function(){ AJ.modo = this.value; guardaAjustes(); });
   if($("setLargo")) $("setLargo").addEventListener("change", function(){ AJ.largo = this.value; guardaAjustes(); });
