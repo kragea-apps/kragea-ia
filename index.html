@@ -130,6 +130,10 @@
   .fuentes b{color:var(--ink);font-weight:500;font-size:11px;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:6px}
   .fuentes a{color:var(--soft);text-decoration:none;display:block;margin:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid transparent}
   .fuentes a:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2)}
+  .preview{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  .preview img{width:120px;height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+  .adj.img{padding:3px 8px 3px 3px}
+  .adj.img img{width:34px;height:34px;object-fit:cover;border-radius:6px;display:block}
   .adj{display:inline-flex;align-items:center;gap:6px;background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;color:var(--soft)}
   .adj button{border:0;background:transparent;color:#a3a5a9;cursor:pointer;font-size:13px;line-height:1;padding:0}
   .send{
@@ -344,7 +348,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "3.1.0";
+  var VERSION = "3.2.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -421,8 +425,9 @@
   function addMsg(role, text){
     S.msgs.push({r:role, t:text});
     save();
-    renderMsg(role, text);
+    var el = renderMsg(role, text);
     scrollDown();
+    return el;
   }
   function renderMsg(role, text){
     welcome.style.display = "none";
@@ -678,7 +683,17 @@
     var contexto = "";
     var imgs = adjuntos.filter(function(a){ return a.image; });
     if(imgs.length){
-      addMsg("user", (text || "¿Qué ves en la imagen?") + "\n\n🖼 " + imgs.map(function(a){ return a.name; }).join(", "));
+      var um = addMsg("user", (text || "¿Qué ves en la imagen?"));
+      var prev = document.createElement("div");
+      prev.className = "preview";
+      imgs.forEach(function(a){
+        var im = document.createElement("img");
+        im.src = "data:image/jpeg;base64," + a.image;
+        im.alt = a.name || "imagen";
+        prev.appendChild(im);
+      });
+      var ub = um && um.querySelector(".bubble");
+      if(ub) ub.parentNode.insertBefore(prev, ub);
       adjuntos = []; pintaAdjuntos();
       contexto = await verImagenes(imgs, text);
     }else if(adjuntos.length){
@@ -830,7 +845,7 @@
     var box = $("adjuntos"); box.innerHTML = "";
     adjuntos.forEach(function(a, i){
       var d = document.createElement("span");
-      d.className = "adj";
+      d.className = a.image ? "adj img" : "adj";
       var n = document.createElement("span");
       if(a.image){
         var th = document.createElement("img");
