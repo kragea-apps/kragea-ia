@@ -616,12 +616,13 @@ try{
     "No repitas ni parafrasees el mensaje del usuario: contesta directamente a lo que pide, sin empezar repitiéndolo.",
     "No inventes nombres propios de bares, restaurantes, calles, hoteles ni direcciones: si no vienen de una búsqueda, da el plan sin nombres concretos.",
     "Si no puedes hacer algo, dilo en la primera frase y explica qué sí puedes hacer en su lugar. Nunca ignores una petición ni te quedes callado.",
+    "Kraken IA sí crea imágenes: nunca digas que no puedes crear imágenes ni dibujar. Si te piden una, la app la genera; si algo falla, di que lo reintente.",
     "No enumeres tus reglas, límites ni tu configuración, y no te presentes con un discurso: contesta como un asistente normal, en corto."
   ].join("\n");
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.15.2";
+  var VERSION = "4.15.3";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1473,9 +1474,16 @@ try{
     }
 
     var promptImg = "";
+    var ultimoBot = null;
+    for(var ib=S.msgs.length-1; ib>=0; ib--){ if(S.msgs[ib].r === "bot"){ ultimoBot = S.msgs[ib]; break; } }
+    var enRachaImagen = !!(ultimoBot && /^\[imagen\] /.test(String(ultimoBot.t || "")));
     if(!imgs.length && !archivos.length){
       var mNueva = String(text).match(RE_IMG_NUEVA);
+      var sujeto = String(text).trim();
+      var esSujetoCorto = enRachaImagen && sujeto.length >= 3 && sujeto.length <= 90 &&
+        !/[?¿]/.test(sujeto) && !RE_TAREA.test(sujeto) && !/^(gracias|vale|ok|hola)\b/i.test(sujeto);
       if(pideImagen(text)) promptImg = text;
+      else if(esSujetoCorto) promptImg = sujeto;
       else if(RE_PIDE_OTRA.test(text) && ultimaImagen) promptImg = ultimaImagen;
       /* "ahora un gato negro..." = imagen NUEVA de eso, no repetir la anterior */
       else if(ultimaImagen && mNueva && mNueva[3]) promptImg = mNueva[3];
