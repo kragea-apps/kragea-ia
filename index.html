@@ -81,7 +81,7 @@
 
   .msg{display:flex;margin:0 0 30px;align-items:flex-start;animation:rise .3s var(--ease) both}
   .msg .av{display:none}
-  .msg .body{min-width:0;max-width:100%}
+  .msg .body{min-width:0;max-width:100%;flex:1 1 auto}
   .msg.bot .body{max-width:100%}
   .msg .who{display:none}
   .msg.bot .who{
@@ -110,7 +110,7 @@
   .msg.bot .bubble th{background:var(--wash);font-weight:600}
   .msg.bot .bubble blockquote{margin:12px 0;padding:0 0 0 14px;border-left:2px solid var(--line2);color:var(--ink2)}
   .msg.user{justify-content:flex-end}
-  .msg.user .body{max-width:min(100%,78%)}
+  .msg.user .body{flex:0 1 auto;max-width:min(100%,78%)}
   .msg.user .bubble{
     background:#f2f2f4;color:var(--ink);border-radius:22px;padding:11px 17px;
     font-size:15.5px;line-height:1.55;
@@ -419,7 +419,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.0.1";
+  var VERSION = "4.0.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
