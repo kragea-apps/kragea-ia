@@ -622,7 +622,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.16.1";
+  var VERSION = "4.16.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -883,9 +883,6 @@ try{
     ingles:    {modelo:"qwen/qwen3.8-27b",    tope:800,  nombre:"Kraken Lingua", papel:"ingles y otros idiomas"},
     arabe:     {modelo:"allam-2-7b",          tope:600,  nombre:"Kraken Lingua", papel:"arabe"},
     coro:      {nombre:"Kraken Coro", papel:"varios modelos a la vez + sintesis"},
-    vision:    {nombre:"Kraken Vision", papel:"entender imagenes"},
-    lienzo:    {nombre:"Kraken Lienzo", papel:"crear imagenes"},
-    oido:      {nombre:"Kraken Oido", papel:"entender audio"},
     mezcla:    ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
     respaldo:  ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "aihorde:anonimo"],
     vision:    ["@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.2-11b-vision-instruct", "@cf/google/gemma-3-12b-it"],
@@ -893,6 +890,8 @@ try{
     audio:     ["whisper-large-v3-turbo"],
     busqueda:  ["tavily", "bing", "noticias", "wikipedia"]
   };
+  /* nombres visibles de las otras familias (los modelos reales no se muestran) */
+  var NOMBRES = {vision:"Kraken Visión", lienzo:"Kraken Lienzo", oido:"Kraken Oído", coro:"Kraken Coro"};
   function eligeModelo(texto){
     var t = texto || "";
     if(/[\u0600-\u06FF]/.test(t)) return ROUTER.arabe.modelo;
