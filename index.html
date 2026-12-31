@@ -565,7 +565,7 @@
     <li><b>Qué es.</b> Un asistente de inteligencia artificial generalista, construido sobre un modelo de lenguaje abierto. Sirve para todo: escribir, explicar, resumir, ideas y dudas del día a día.</li>
     <li><b>Cómo aprende.</b> Con lo que le enseñas en Memoria y con las rondas de entrenamiento. Poco a poco sabe más y responde mejor.</li>
     <li><b>Qué hace sola.</b> Busca en internet cuando la pregunta lo necesita y cita de dónde lo saca. Lee los archivos y las fotos que le pasas. Y si le pides una imagen, la crea.</li>
-    <li><b>Motor.</b> Varios cerebros trabajando en equipo: <b>Kraken Prime</b> para razonar, <b>Kraken Base</b> para lo del día a día, <b>Kraken Lingua</b> para otros idiomas y <b>Kraken Coro</b> cuando varios contestan a la vez y se juntan en una sola respuesta. Todo a través de un proxy propio, sin credenciales en el navegador.</li>
+    <li><b>Motor.</b> Varios cerebros trabajando en equipo: <b>Kraken Titán</b> para razonar, <b>Kraken Rayo</b> para lo del día a día, <b>Kraken Nexo</b> para otros idiomas y <b>Kraken Alpha</b> cuando varios contestan a la vez y se juntan en una sola respuesta. Todo a través de un proxy propio, sin credenciales en el navegador.</li>
     <li><b>Qué no hace.</b> No edita fotos que ya existen (las describe y crea una nueva) y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
     <li><b>Privacidad.</b> Si entras con tu cuenta de Kragea, tus conversaciones se guardan en tu cuenta; si no entras, se borran al cerrar la pestaña. Lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
     
@@ -622,7 +622,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.16.2";
+  var VERSION = "4.17.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -878,11 +878,11 @@ try{
   }
   /* ---------- plantilla de modelos: un sitio, con funcion y respaldo claros ---------- */
   var ROUTER = {
-    razonar:   {modelo:"openai/gpt-oss-120b", tope:1000, nombre:"Kraken Prime",  papel:"razonar, explicar, comparar, codigo"},
-    rapido:    {modelo:"openai/gpt-oss-20b",  tope:700,  nombre:"Kraken Base",   papel:"charla, dudas cortas"},
-    ingles:    {modelo:"qwen/qwen3.8-27b",    tope:800,  nombre:"Kraken Lingua", papel:"ingles y otros idiomas"},
-    arabe:     {modelo:"allam-2-7b",          tope:600,  nombre:"Kraken Lingua", papel:"arabe"},
-    coro:      {nombre:"Kraken Coro", papel:"varios modelos a la vez + sintesis"},
+    razonar:   {modelo:"openai/gpt-oss-120b", tope:1000, nombre:"Kraken Titán",  papel:"razonar, explicar, comparar, codigo"},
+    rapido:    {modelo:"openai/gpt-oss-20b",  tope:700,  nombre:"Kraken Rayo",   papel:"charla, dudas cortas"},
+    ingles:    {modelo:"qwen/qwen3.8-27b",    tope:800,  nombre:"Kraken Nexo", papel:"ingles y otros idiomas"},
+    arabe:     {modelo:"allam-2-7b",          tope:600,  nombre:"Kraken Nexo", papel:"arabe"},
+    coro:      {nombre:"Kraken Alpha", papel:"varios modelos a la vez + sintesis"},
     mezcla:    ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
     respaldo:  ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "aihorde:anonimo"],
     vision:    ["@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.2-11b-vision-instruct", "@cf/google/gemma-3-12b-it"],
@@ -891,7 +891,7 @@ try{
     busqueda:  ["tavily", "bing", "noticias", "wikipedia"]
   };
   /* nombres visibles de las otras familias (los modelos reales no se muestran) */
-  var NOMBRES = {vision:"Kraken Visión", lienzo:"Kraken Lienzo", oido:"Kraken Oído", coro:"Kraken Coro"};
+  var NOMBRES = {vision:"Kraken Vista", lienzo:"Kraken Lienzo", oido:"Kraken Oído", coro:"Kraken Alpha"};
   function eligeModelo(texto){
     var t = texto || "";
     if(/[\u0600-\u06FF]/.test(t)) return ROUTER.arabe.modelo;
