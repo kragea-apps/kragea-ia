@@ -445,7 +445,7 @@
     <div class="tmark"><img src="icon.svg?v=4.4.0" alt="" style="width:40px;height:40px;border-radius:50%;display:block"></div>
     <h2>Antes de empezar</h2>
     <p>Kraken IA puede equivocarse. Comprueba lo importante antes de fiarte, sobre todo en salud, dinero o temas legales.</p>
-    <p>No escribas datos personales, ni tuyos ni de otras personas. Lo que escribes en el chat se envía a un servicio externo para generar la respuesta; la conversación se borra al cerrar la pestaña y lo que enseñas en Memoria se queda en este navegador.</p>
+    <p>No escribas datos personales, ni tuyos ni de otras personas. Lo que escribes en el chat se envía a un servicio externo para generar la respuesta; si entras con tu cuenta de Kragea la conversación se guarda en tu cuenta, y si no entras se borra al cerrar la pestaña. Lo que enseñas en Memoria se queda en este navegador.</p>
     <p>Úsala de forma legal y bajo tu responsabilidad. No vale para suplantar a nadie, acosar ni generar contenido ilegal o dañino, y no sustituye a un profesional. Kragea no se hace responsable de los problemas o daños derivados del uso de Kraken IA ni del contenido de sus respuestas.</p>
     <p>Se ofrece tal cual, sin garantías: puede cambiar, limitarse o dejar de funcionar en cualquier momento, y no se garantiza su disponibilidad ni que las respuestas sean correctas.</p>
     <p>Edad recomendada: 14 años o más. Si eres menor, úsala con permiso de un adulto.</p>
@@ -499,8 +499,8 @@
     <li><b>Cómo aprende.</b> Con lo que le enseñas en Memoria y con las rondas de entrenamiento. Poco a poco sabe más y responde mejor.</li>
     <li><b>Qué hace sola.</b> Busca en internet cuando la pregunta lo necesita y cita de dónde lo saca. Lee los archivos y las fotos que le pasas. Y si le pides una imagen, la crea.</li>
     <li><b>Motor.</b> Varios modelos abiertos en equipo, con un enrutador: uno rápido para lo corto, GPT-OSS 120B para razonar y Qwen para otros idiomas. Todo a través de un proxy propio, sin credenciales en el navegador.</li>
-    <li><b>Qué no hace.</b> No edita fotos que ya existen (las describe y crea una nueva), no guarda la conversación al cerrar la pestaña y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
-    <li><b>Privacidad.</b> La conversación se borra al cerrar la pestaña; lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
+    <li><b>Qué no hace.</b> No edita fotos que ya existen (las describe y crea una nueva) y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
+    <li><b>Privacidad.</b> Si entras con tu cuenta de Kragea, tus conversaciones se guardan en tu cuenta; si no entras, se borran al cerrar la pestaña. Lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
     
   </ul>
   <p class="kv" id="kv">Kraken IA · 2026</p>
@@ -509,7 +509,9 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-         signInWithPopup, GoogleAuthProvider, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+         signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut,
+         sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, setDoc, deleteDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 try{
   const app = initializeApp({
     apiKey: 'AIzaSyBuAfgB3XDu3CvC1AsbZj3DVXtXtdMFbq0',
@@ -520,8 +522,10 @@ try{
     appId: '1:192009822607:web:2fbe429a817a44cc74ebfa'
   });
   const auth = getAuth(app);
-  window.KAUTH = { auth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-                   signInWithPopup, GoogleAuthProvider, signOut, sendPasswordResetEmail, listo:true };
+  const db = getFirestore(app);
+  window.KAUTH = { auth, db, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+                   signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut,
+                   sendPasswordResetEmail, doc, setDoc, deleteDoc, collection, getDocs, listo:true };
 }catch(e){ window.KAUTH = { listo:false, error:String(e) }; }
 </script>
 <script>
@@ -547,7 +551,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.5.1";
+  var VERSION = "4.6.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1001,6 +1005,50 @@ try{
   function storeKey(){ return "krageaia.chats.v1." + (AUTH.user ? AUTH.user.uid : "local"); }
   function cargaChats(){ try{ CHATS = JSON.parse(localStorage.getItem(storeKey()) || "[]") || []; }catch(e){ CHATS = []; } }
   function guardaChats(){ try{ localStorage.setItem(storeKey(), JSON.stringify(CHATS.slice(0,120))); }catch(e){} }
+
+  /* ---------- historial en la nube (solo con cuenta) ---------- */
+  function nubeOn(){ return !!(AUTH.user && window.KAUTH && KAUTH.listo && KAUTH.db); }
+  function limpiaParaNube(msgs){
+    var out = [];
+    for(var i=0;i<msgs.length;i++){
+      var m = msgs[i] || {}, o = {r:m.r, t:String(m.t||"").slice(0,4000)};
+      if(m.img && String(m.img).length < 120000) o.img = m.img;
+      out.push(o);
+    }
+    var txt = JSON.stringify(out);
+    while(out.length > 8 && txt.length > 700000){ out = out.slice(Math.ceil(out.length/3)); txt = JSON.stringify(out); }
+    return out;
+  }
+  function subeChat(c){
+    if(!nubeOn() || !c) return;
+    try{
+      var K = KAUTH;
+      K.setDoc(K.doc(K.db, "kraken_chats", AUTH.user.uid, "chats", c.id),
+        {title:String(c.title||"Conversación").slice(0,120), msgs:limpiaParaNube(c.msgs||[]), updatedAt:Number(c.updatedAt||Date.now())}
+      ).catch(function(){});
+    }catch(e){}
+  }
+  function borraChatNube(id){
+    if(!nubeOn() || !id) return;
+    try{ KAUTH.deleteDoc(KAUTH.doc(KAUTH.db, "kraken_chats", AUTH.user.uid, "chats", id)).catch(function(){}); }catch(e){}
+  }
+  function bajaChats(){
+    if(!nubeOn()) return;
+    var K = KAUTH;
+    try{
+      K.getDocs(K.collection(K.db, "kraken_chats", AUTH.user.uid, "chats")).then(function(snap){
+        var porId = {}; CHATS.forEach(function(c){ porId[c.id] = c; });
+        snap.forEach(function(d){
+          var v = d.data() || {};
+          var c = {id:d.id, title:v.title||"Conversación", msgs:v.msgs||[], updatedAt:Number(v.updatedAt||0)};
+          if(!porId[c.id] || (porId[c.id].updatedAt||0) < c.updatedAt) porId[c.id] = c;
+        });
+        CHATS = Object.keys(porId).map(function(k){ return porId[k]; });
+        CHATS.sort(function(a,b){ return (b.updatedAt||0) - (a.updatedAt||0); });
+        guardaChats(); pintaLista();
+      }).catch(function(){});
+    }catch(e){}
+  }
   function idNuevo(){ return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
   function tituloDe(msgs){
     var u = null;
@@ -1017,7 +1065,7 @@ try{
     var obj = {id:chatId, title:tituloDe(S.msgs), msgs:S.msgs.slice(-60), updatedAt:Date.now()};
     if(i >= 0) CHATS[i] = obj; else CHATS.unshift(obj);
     CHATS.sort(function(a,b){ return b.updatedAt - a.updatedAt; });
-    guardaChats(); pintaLista();
+    guardaChats(); pintaLista(); subeChat(obj);
   }
   function abreChat(id){
     var c = null;
@@ -1035,7 +1083,7 @@ try{
   function borraChat(id, ev){
     if(ev) ev.stopPropagation();
     CHATS = CHATS.filter(function(c){ return c.id !== id; });
-    guardaChats();
+    guardaChats(); borraChatNube(id);
     if(id === chatId) nuevoChat(); else pintaLista();
   }
   function pintaLista(){
@@ -1118,9 +1166,9 @@ try{
     msgCuenta("Abriendo Google…");
     conAuth(function(K){
       var prov = new K.GoogleAuthProvider();
-      K.signInWithPopup(K.auth, prov)
-        .then(function(){ msgCuenta(""); closeSheets(); })
-        .catch(function(e){ msgCuenta(errCuenta(e)); });
+      prov.setCustomParameters({prompt:"select_account"});
+      /* En movil el popup se bloquea: redireccion, que vuelve a la app ya con la sesion. */
+      K.signInWithRedirect(K.auth, prov).catch(function(e){ msgCuenta(errCuenta(e)); });
     });
   }
   function salirCuenta(){
@@ -1145,6 +1193,7 @@ try{
     cargaChats();
     if(!chatId && S.msgs.length && CHATS.length){ chatId = CHATS[0].id; }
     pintaLista(); pintaCuenta();
+    if(u) bajaChats();
   }
 
   /* ---------- flujo de chat ---------- */
@@ -1469,6 +1518,9 @@ try{
   renderNotes();
   cargaChats(); pintaLista(); pintaCuenta();
   conAuth(function(K){
+    if(K.getRedirectResult){
+      K.getRedirectResult(K.auth).catch(function(e){ if(e && e.code) msgCuenta(errCuenta(e)); });
+    }
     K.onAuthStateChanged(K.auth, function(u){ alEntrar(u || null); });
   });
   autoGrow();
