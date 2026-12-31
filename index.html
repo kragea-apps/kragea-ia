@@ -290,6 +290,10 @@
   }
   .sheet.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
   .sheet h3{margin:0 0 8px;font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .setrow:last-of-type{border-bottom:0}
+  .setrow select{font:inherit;font-size:13.5px;padding:7px 10px;border-radius:9px;border:1px solid var(--line2);background:#fff;color:var(--ink);max-width:52%}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line2);box-shadow:none}
   .sheet .hint{margin:0 0 16px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
   .sheet .row{display:flex;gap:8px;margin:0 0 16px}
   .sheet .row input{flex:1;border:1px solid var(--line2);border-radius:11px;padding:11px 13px;font-size:14.5px;outline:0;transition:border-color .16s}
@@ -406,6 +410,7 @@
         <span class="av" id="cuentaAv">?</span>
         <span style="min-width:0"><b id="cuentaName" style="font-weight:500;font-size:13px">Entrar en Kragea</b><small id="cuentaSub">Guarda tu historial</small></span>
       </button>
+      <button class="side-link" id="btnAjustes">Ajustes</button>
       <button class="side-link" id="btnInfo">Acerca de Kraken IA</button>
     </div>
   </aside>
@@ -499,6 +504,36 @@
   <div id="noteEmpty" class="empty">Todavía no me has enseñado nada.</div>
 </div>
 
+<div class="sheet" id="sheetAjustes" role="dialog" aria-label="Ajustes">
+  <h3>Ajustes</h3>
+  <p class="hint">Así funciona Kraken IA para ti. Se guarda en este dispositivo.</p>
+  <label class="setrow"><span>Modo de respuesta</span>
+    <select id="setModo">
+      <option value="auto">Automático (recomendado)</option>
+      <option value="rapido">Rápido</option>
+      <option value="afondo">A fondo</option>
+    </select>
+  </label>
+  <label class="setrow"><span>Largo de las respuestas</span>
+    <select id="setLargo">
+      <option value="breve">Breves</option>
+      <option value="normal" selected>Normales</option>
+      <option value="detalle">Con detalle</option>
+    </select>
+  </label>
+  <label class="setrow"><span>Buscar en internet</span>
+    <select id="setBuscar">
+      <option value="auto" selected>Cuando haga falta</option>
+      <option value="siempre">Siempre</option>
+      <option value="nunca">Nunca</option>
+    </select>
+  </label>
+  <div class="row" style="margin-top:14px">
+    <button class="btn ghost" id="setExport">Descargar mis conversaciones</button>
+  </div>
+  <p class="hint" style="margin-top:12px">Versión <b id="setVer">4</b> · Kraken IA por Kragea</p>
+</div>
+
 <div class="sheet" id="sheetCuenta" role="dialog" aria-label="Cuenta Kragea">
   <h3>Cuenta Kragea</h3>
   <p class="hint" id="cuentaHint">Entra con tu cuenta de Kragea para guardar tus conversaciones y seguir donde lo dejaste. Es la misma cuenta de las demás webs y apps.</p>
@@ -584,7 +619,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.13.1";
+  var VERSION = "4.14.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -868,6 +903,31 @@ try{
     var txt = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
     if(!txt || !txt.trim()) throw new Error("vacío");
     return txt.trim();
+  }
+
+  async function respuestasMezcla(messages, tope){
+    var modelos = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
+    var salidas = await Promise.all(modelos.map(function(m){
+      return askProxy(messages, Math.min(tope, 900), m).catch(function(){ return ""; });
+    }));
+    var validas = salidas.filter(function(t){ return t && t.trim().length > 40; });
+    if(!validas.length) return "";
+    if(validas.length === 1) return validas[0];
+    var pide = "Estas son dos respuestas a la misma pregunta.\n\nA) " + validas[0] +
+      "\n\nB) " + validas[1] +
+      "\n\nEscribe UNA sola respuesta mejor que las dos: junta lo correcto, quita lo repetido, no menciones que había dos y no repitas la pregunta.";
+    try{
+      var junta = await askProxy([
+        {role:"system", content:"Eres Kraken IA, por Kragea. Español de España, claro y breve."},
+        {role:"user", content: pide}
+      ], Math.min(tope, 900), "openai/gpt-oss-120b");
+      return (junta && junta.trim().length > 30) ? junta : validas[0];
+    }catch(e){ return validas[0]; }
+  }
+  function quiereMezcla(t){
+    if(AJ.modo === "afondo") return true;
+    if(AJ.modo !== "auto") return false;
+    return /explica|analiza|compara|razona|demuestra|calcula|c[oó]digo|programa|paso a paso|por qu[eé]|conviene|merece la pena/i.test(t) && String(t).length > 60;
   }
 
   async function askWorker(messages, maxTokens, modelo, onDelta){
@@ -1427,7 +1487,8 @@ try{
 
     var messages = [{role:"system", content:buildPrompt(text)}].concat(historyForModel());
     var fuentes = [];
-    if(debeBuscar(text)){
+    var buscarAqui = AJ.buscar === "siempre" ? true : (AJ.buscar === "nunca" ? false : debeBuscar(text));
+    if(buscarAqui){
       ponEstado(bubble, "Buscando en la web…");
       iconosCargando(bubble);
       var res = await buscaWebApp(text);
@@ -1451,8 +1512,18 @@ try{
       var answer;
       try{
         var modelo = eligeModelo(text);
+        if(quiereMezcla(text) && !fuentes.length){
+          ponEstado(bubble, "Pensando a fondo…");
+          var mezcla = await respuestasMezcla(messages, topeModelo(MODELO));
+          if(mezcla){ answer = mezcla; bubble.innerHTML = fmt(answer); scrollDown(); }
+        }
+        if(AJ.modo === "rapido") modelo = MODELO_RAPIDO;
+        else if(AJ.modo === "afondo") modelo = MODELO;
         var tope = topeModelo(modelo);
-        if(WORKER){
+        if(AJ.largo === "breve") tope = Math.min(tope, 380);
+        else if(AJ.largo === "detalle") tope = Math.max(tope, 1200);
+        if(answer) { /* ya contestado con mezcla */ }
+        else if(WORKER){
           try{
             answer = await askWorker(messages, tope, modelo, function(partial){
               if(!bubble.classList.contains("stream")) bubble.classList.add("stream");
@@ -1748,6 +1819,30 @@ try{
     else { if($("side").classList.contains("on")) cierraSide(); else abreSide(); }
   });
   $("sideBg").addEventListener("click", cierraSide);
+  /* ---------- ajustes ---------- */
+  var AJ = {modo:"auto", largo:"normal", buscar:"auto"};
+  try{ var aj = JSON.parse(localStorage.getItem("krageaia.ajustes") || "null"); if(aj) AJ = {modo:aj.modo||"auto", largo:aj.largo||"normal", buscar:aj.buscar||"auto"}; }catch(e){}
+  function guardaAjustes(){ try{ localStorage.setItem("krageaia.ajustes", JSON.stringify(AJ)); }catch(e){} }
+  function pintaAjustes(){
+    if($("setModo")) $("setModo").value = AJ.modo;
+    if($("setLargo")) $("setLargo").value = AJ.largo;
+    if($("setBuscar")) $("setBuscar").value = AJ.buscar;
+    if($("setVer")) $("setVer").textContent = VERSION;
+  }
+  if($("setModo")) $("setModo").addEventListener("change", function(){ AJ.modo = this.value; guardaAjustes(); });
+  if($("setLargo")) $("setLargo").addEventListener("change", function(){ AJ.largo = this.value; guardaAjustes(); });
+  if($("setBuscar")) $("setBuscar").addEventListener("change", function(){ AJ.buscar = this.value; guardaAjustes(); });
+  if($("btnAjustes")) $("btnAjustes").addEventListener("click", function(){ pintaAjustes(); openSheet("sheetAjustes"); });
+  if($("setExport")) $("setExport").addEventListener("click", function(){
+    try{
+      var datos = {app:"Kraken IA", version:VERSION, exportado:new Date().toISOString(), conversaciones:CHATS};
+      var a2 = document.createElement("a");
+      a2.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], {type:"application/json"}));
+      a2.download = "kraken-ia-conversaciones.json";
+      document.body.appendChild(a2); a2.click(); a2.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a2.href); }, 4000);
+    }catch(e){}
+  });
   $("cuentaBtn").addEventListener("click", function(){ pintaCuenta(); openSheet("sheetCuenta"); });
   $("btnCuenta").addEventListener("click", function(){ pintaCuenta(); openSheet("sheetCuenta"); });
   $("tabIn").addEventListener("click", function(){ ponModo("in"); });
