@@ -73,6 +73,18 @@
   .actions .regen{display:none}
   .attach.rec{background:#fdecec;color:#c0261a;border-color:#f6c9c5;animation:pulse 1.4s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  /* pulido de interfaz: foco suave, chips con vida, compositor mas amplio */
+  .composer textarea:focus{outline:0}
+  .composer:focus-within{border-color:#d9e3fb;box-shadow:0 6px 24px rgba(15,98,254,.10)}
+  .chip{transition:transform .16s var(--ease),border-color .16s,box-shadow .16s}
+  .chip:hover{transform:translateY(-1px);border-color:#d9e3fb;box-shadow:0 4px 14px rgba(13,13,16,.06)}
+  .chip:active{transform:translateY(0)}
+  .msg .bubble{transition:box-shadow .18s}
+  .side-item{transition:background .14s,color .14s,transform .14s}
+  .side-item:hover{transform:translateX(1px)}
+  @media (max-width:560px){
+    .composer{margin-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  }
   .modelpill{font:inherit;font-size:12.5px;color:var(--ink2);background:#fff;border:1px solid var(--line2);border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap;margin-right:6px}
   .modelpill:hover{color:var(--ink);border-color:#d5d5dd}
   .modelmenu{position:absolute;bottom:64px;left:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(13,13,16,.12);padding:6px;display:none;z-index:35;min-width:190px}
@@ -638,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.19.0";
+  var VERSION = "4.20.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
