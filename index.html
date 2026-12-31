@@ -619,7 +619,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.14.1";
+  var VERSION = "4.15.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -873,15 +873,28 @@ try{
     calentado = true;
     try{ if(WORKER) fetch(WORKER + "?w=" + Date.now(), {cache:"no-store"}).catch(function(){}); fetch(PROXY + "?w=" + Date.now(), {cache:"no-store", mode:"cors"}).catch(function(){}); }catch(e){}
   }
+  /* ---------- plantilla de modelos: un sitio, con funcion y respaldo claros ---------- */
+  var ROUTER = {
+    razonar:   {modelo:"openai/gpt-oss-120b", tope:1000, papel:"razonar, explicar, comparar, codigo"},
+    rapido:    {modelo:"openai/gpt-oss-20b",  tope:700,  papel:"charla, dudas cortas"},
+    ingles:    {modelo:"qwen/qwen3.8-27b",    tope:800,  papel:"ingles y otros idiomas"},
+    arabe:     {modelo:"allam-2-7b",          tope:600,  papel:"arabe"},
+    mezcla:    ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+    respaldo:  ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "aihorde:anonimo"],
+    vision:    ["@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.2-11b-vision-instruct", "@cf/google/gemma-3-12b-it"],
+    imagen:    ["@cf/black-forest-labs/flux-1-schnell", "@cf/stabilityai/stable-diffusion-xl-base-1.0"],
+    audio:     ["whisper-large-v3-turbo"],
+    busqueda:  ["tavily", "bing", "noticias", "wikipedia"]
+  };
   function eligeModelo(texto){
     var t = texto || "";
-    if(/[\u0600-\u06FF]/.test(t)) return "allam-2-7b";
+    if(/[\u0600-\u06FF]/.test(t)) return ROUTER.arabe.modelo;
     var ingles = /\b(the|and|what|how|why|please|write|explain|hello|thanks|this|that|with|from)\b/i.test(t);
     var espanol = /[\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1\u00bf\u00a1]|\b(que|de|la|el|los|las|por|para|como|qu[e\u00e9]|c[o\u00f3]mo|hola|gracias|dame|haz)\b/i.test(t);
-    if(ingles && !espanol) return "qwen/qwen3.8-27b";
+    if(ingles && !espanol) return ROUTER.ingles.modelo;
     var compleja = /explica|analiza|compara|razona|demuestra|calcula|c[o\u00f3]digo|programa|por qu[e\u00e9]|paso a paso|resume|redacta/i.test(t);
-    if(compleja || t.length > 90) return "openai/gpt-oss-120b";
-    return "openai/gpt-oss-20b";
+    if(compleja || t.length > 90) return ROUTER.razonar.modelo;
+    return ROUTER.rapido.modelo;
   }
   function topeModelo(m){
     if(m === "openai/gpt-oss-120b") return 1000;
@@ -906,7 +919,7 @@ try{
   }
 
   async function respuestasMezcla(messages, tope){
-    var modelos = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
+    var modelos = ROUTER.mezcla.slice();
     var salidas = await Promise.all(modelos.map(function(m){
       return askProxy(messages, Math.min(tope, 900), m).catch(function(){ return ""; });
     }));
