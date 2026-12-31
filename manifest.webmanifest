@@ -1,7 +1,7 @@
 {
-  "name": "Kragea IA",
-  "short_name": "Kragea IA",
-  "description": "La IA propia de Kragea. Versión 1, y creciendo.",
+  "name": "Kraken IA",
+  "short_name": "Kraken IA",
+  "description": "Kraken IA, la inteligencia artificial de Kragea.",
   "start_url": "/kragea-ia/",
   "scope": "/kragea-ia/",
   "display": "standalone",
