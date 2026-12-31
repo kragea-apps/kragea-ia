@@ -69,7 +69,7 @@
   .side-foot{border-top:1px solid var(--line);padding:10px}
   .side-link{display:block;width:100%;background:none;border:0;color:var(--mut);font:inherit;font-size:12.5px;text-align:left;padding:8px 10px;border-radius:9px;cursor:pointer}
   .side-link:hover{background:#f1f1f4;color:var(--ink)}
-  .av-top{width:26px;height:26px;font-size:12px;display:grid;place-items:center;border-radius:50%;background:var(--brand);color:#fff;font-weight:600;letter-spacing:0}
+  .av-top{flex:0 0 26px;width:26px;height:26px;font-size:12px;display:grid;place-items:center;border-radius:50%;background:var(--brand);color:#fff;font-weight:600;letter-spacing:0}
   .actions .regen{display:none}
   .msg.bot.last .regen{display:inline-flex}
   .cuenta-btn{
@@ -335,6 +335,8 @@
   }
   @media (max-width:560px){
     .wrap{padding:18px 16px 28px}
+    #btnCuenta{padding:0 5px}
+    .top{background:rgba(255,255,255,.985)}
     .icon-btn span{display:none}
     .icon-btn{padding:0 8px}
     .chips{grid-template-columns:1fr}
@@ -557,7 +559,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.7.3";
+  var VERSION = "4.7.4";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
