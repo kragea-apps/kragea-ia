@@ -432,7 +432,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.3.2";
+  var VERSION = "4.3.3";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -573,8 +573,19 @@
   }
 
   /* ---------- modelo ---------- */
+  function hoyTexto(){
+    try{
+      var d = new Date();
+      var t = d.toLocaleDateString("es-ES", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    }catch(e){ return ""; }
+  }
   function buildPrompt(userText){
     var parts = [PERSONA, CORE];
+    var h = hoyTexto();
+    if(h){
+      parts.push("Fecha de hoy: " + h + ". Úsala como referencia: no des por actual un dato de un año o un mes anterior, y si un resultado de búsqueda es viejo, dilo o no lo uses. No escribas fechas que no aparezcan en las fuentes.");
+    }
     var rel = retrieve(userText, 1);
     if(rel.length){
       parts.push("Conocimiento que encaja con esta pregunta:\n" + rel.map(function(e){return "- "+e.x;}).join("\n"));
@@ -938,8 +949,14 @@
       iconosCargando(bubble);
       var res = await buscaWebApp(text);
       if(res){
-        fuentes = res.slice(0,5);
-        iconosFuentes(bubble, res.map(function(r){ return r.url; }));
+        var vistos = {};
+        fuentes = res.filter(function(r){
+          var h = "";
+          try{ h = new URL(r.url).hostname.replace(/^www\./,""); }catch(e){ h = String(r.url||""); }
+          if(!h || vistos[h]) return false;
+          vistos[h] = 1; return true;
+        }).slice(0,5);
+        iconosFuentes(bubble, fuentes.map(function(r){ return r.url; }));
         contexto += "[Resultados de búsqueda web para: " + text + "]\n" +
           res.map(function(r,i){ return (i+1) + ". " + r.titulo + " (" + r.url + ")\n" + (r.texto||""); }).join("\n") +
           "\n\nUsa estos resultados como fuente principal, di la fecha si aparece y menciona de dónde sale. Si no bastan, dilo.\n\n";
