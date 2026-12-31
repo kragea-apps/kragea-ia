@@ -576,7 +576,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.10.0";
+  var VERSION = "4.10.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1596,7 +1596,7 @@ try{
     for(var i=0;i<files.length;i++){
       try{
         var a = await leerArchivo(files[i]);
-        if((a.text && a.text.trim()) || a.image) adjuntos.push(a);
+        if((a.text && a.text.trim()) || a.image || a.audio) adjuntos.push(a);
       }catch(err){
         var d = document.createElement("div");
         d.className = "fine";
