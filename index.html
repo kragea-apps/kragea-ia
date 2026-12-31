@@ -622,7 +622,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.15.3";
+  var VERSION = "4.16.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -922,6 +922,16 @@ try{
   }
 
   async function respuestasMezcla(messages, tope){
+    /* primero el proxy: mezcla en paralelo a todos los proveedores conectados */
+    if(WORKER){
+      try{
+        var rw = await fetch(WORKER, {method:"POST", headers:cab(), body: JSON.stringify({mezclar:true, messages:messages, max_tokens:tope})});
+        if(rw.ok){
+          var jw = await rw.json();
+          if(jw && jw.texto && String(jw.texto).trim().length > 30) return String(jw.texto).trim();
+        }
+      }catch(e){}
+    }
     var modelos = ROUTER.mezcla.slice();
     var salidas = await Promise.all(modelos.map(function(m){
       return askProxy(messages, Math.min(tope, 900), m).catch(function(){ return ""; });
