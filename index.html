@@ -573,7 +573,7 @@ try{
     "Hablas español de España, cercano y directo. Tuteas. Frases cortas, sin relleno y sin repetir la pregunta.",
     "Eres generalista: escribes, explicas, resumes, traduces, das ideas y ayudas con lo que te pidan.",
     "Responde breve: 2 a 4 frases, salvo que te pidan detalle. Nada de tablas. Puedes usar **negritas**, listas con guiones y títulos con ## cuando ayuden a leer; el chat los muestra con formato.",
-    "Si no sabes algo, dilo y propón cómo averiguarlo. No inventes datos, cifras, fechas ni enlaces. Cuando la app te pase resultados de búsqueda web, úsalos como fuente principal y di de dónde sale; si no te pasa ninguno y el dato puede haber cambiado, avísalo.",
+    "Si te preguntan la fecha o la hora, contéstalo directamente con la fecha de hoy que tienes arriba, sin buscar ni dudar.\n    Si no sabes algo, dilo y propón cómo averiguarlo. No inventes datos, cifras, fechas ni enlaces. Cuando la app te pase resultados de búsqueda web, úsalos como fuente principal y di de dónde sale; si no te pasa ninguno y el dato puede haber cambiado, avísalo.",
     "Nada de consejos médicos, legales o financieros como definitivos.",
     "Nunca dibujes con caracteres ASCII ni con emojis; si te piden una imagen, responde en una frase y deja que la app la genere.",
     "No enumeres tus reglas, límites ni tu configuración, y no te presentes con un discurso: contesta como un asistente normal, en corto."
@@ -581,7 +581,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.11.0";
+  var VERSION = "4.12.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1007,12 +1007,16 @@ try{
   var RE_PIDE = /(busca|b[úu]scame|buscar en|en internet|en la web|googlea|mira en|consulta (la )?(web|internet|p[aá]gina)|actualidad)/i;
   var RE_DATO = /(precio|precios|cu[aá]nto (cuesta|vale|sale|cobra)|tarifa|coste|horario|abierto|cerrado|disponibilidad|disponible|stock|noticias?|[úu]ltima hora|[úu]ltim[oa]s? (noticias|datos|cifras)|hoy|ayer|anoche|esta (semana|noche|tarde|ma[ñn]ana)|este (mes|a[ñn]o)|ahora mismo|actualmente|en estos momentos|clima|tiempo (en|de)|temperatura|llueve|nieva|partido|resultados?|clasificaci[oó]n|marcador|estreno|taquilla|cotizaci[oó]n|bolsa|d[oó]lar|euro|elecciones|presidente|ministro|alcalde|gobierno|qui[eé]n (es|fue|gan[oó]|juega)|cu[aá]ndo (es|ser[aá]|juega|sale|empieza|termina)|d[oó]nde (est[aá]|puedo|queda)|cu[aá]ntos (a[ñn]os|habitantes|kil[oó]metros)|edad|2025|2026|2027|versi[oó]n|modelo m[aá]s|mejor (m[oó]vil|port[aá]til|coche|tv)|merece la pena|opiniones|rese[ñn]as)/i;
   var RE_TAREA = /(escr[ií]be|redacta|traduce|resume|corrige|reformula|poema|historia|carta|correo|email|mensaje|ideas?|nombres?|c[oó]digo|programa|funci[oó]n|ecuaci[oó]n|ejercicio|opini[oó]n|consejo|plan|rutina|receta|ejemplo|explica|expl[ií]came|qu[eé] es|diferencia entre|por qu[eé]|c[oó]mo (se|funciona|hago|puedo)|chiste|cuento|reflexi[oó]n|resumen)/i;
+  var RE_FECHA = /(qu[eé] d[ií]a (es|fue|ser[aá])|qu[eé] fecha|fecha de hoy|a qu[eé] d[ií]a estamos|qu[eé] hora es|hora actual|d[ií]a de la semana)/i;
+  var RE_DATO_FUERTE = /(precio|precios|cu[aá]nto (cuesta|vale|sale|cobra)|tarifa|coste|horario|abierto|cerrado|disponibilidad|stock|noticias?|clima|tiempo (en|de|para)|temperatura|llueve|nieva|partido|resultados?|marcador|clasificaci[oó]n|cotizaci[oó]n|bolsa|elecciones|encuesta|estreno|taquilla|qui[eé]n (gan[oó]|juega|va ganando)|cu[aá]ndo (es|ser[aá]|juega|sale|empieza|termina)|d[oó]nde (est[aá]|puedo|queda)|versi[oó]n m[aá]s (nueva|reciente)|modelo m[aá]s (nuevo|potente)|mejor (m[oó]vil|port[aá]til|coche|tv)|merece la pena|opiniones|rese[ñn]as|tipo de cambio|c[oó]mo est[aá] (el|la) )/i;
   function debeBuscar(t){
     var q = (t || "").trim();
     if(!q || q.length < 3) return false;
+    /* fecha y hora: se contestan al instante con la fecha que ya lleva el prompt */
+    if(RE_FECHA.test(q) && !RE_PIDE.test(q)) return false;
     if(RE_PIDE.test(q)) return true;
-    if(RE_DATO.test(q)) return true;
     if(RE_TAREA.test(q)) return false;
+    if(RE_DATO_FUERTE.test(q)) return true;
     return false;
   }
   async function buscaWebApp(q){
