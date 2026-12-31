@@ -35,6 +35,48 @@
   ::selection{background:rgba(15,98,254,.14)}
   .app{height:100dvh;display:flex;flex-direction:column;background:var(--paper)}
 
+  /* ---------- panel lateral ---------- */
+  .app{display:flex;height:100dvh;overflow:hidden}
+  .col{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;height:100%}
+  .side{
+    flex:0 0 268px;width:268px;display:flex;flex-direction:column;
+    border-right:1px solid var(--line);background:#fbfbfc;
+    transition:margin-left .22s var(--ease),transform .22s var(--ease);
+  }
+  .side-top{display:flex;align-items:center;gap:8px;padding:14px 12px 10px}
+  .side-top .mark{width:24px;height:24px}
+  .side-top b{font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+  .side-new{
+    display:flex;align-items:center;gap:8px;margin:2px 10px 10px;padding:9px 11px;
+    border:1px solid var(--line2);border-radius:11px;background:#fff;color:var(--ink);
+    font-size:13.5px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s;
+  }
+  .side-new:hover{background:#f6f6f8;border-color:#d6d6de}
+  .side-new svg{width:15px;height:15px;opacity:.7}
+  .side-list{flex:1 1 auto;overflow-y:auto;padding:2px 8px 10px;scrollbar-width:thin}
+  .side-group{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);padding:10px 8px 6px}
+  .side-item{
+    display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;cursor:pointer;
+    font-size:13.5px;color:var(--ink2);transition:background .14s,color .14s;
+  }
+  .side-item:hover{background:#f1f1f4;color:var(--ink)}
+  .side-item.on{background:#eceef4;color:var(--ink);font-weight:500}
+  .side-item span{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .side-item .x{opacity:0;border:0;background:transparent;color:var(--ink3);cursor:pointer;font-size:15px;line-height:1;padding:2px 4px;border-radius:6px}
+  .side-item:hover .x{opacity:1}
+  .side-item .x:hover{background:#e4e4ea;color:var(--ink)}
+  .side-empty{font-size:12.5px;color:var(--ink3);padding:10px;line-height:1.5}
+  .side-foot{border-top:1px solid var(--line);padding:10px}
+  .cuenta-btn{
+    display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;border-radius:10px;
+    background:transparent;cursor:pointer;color:var(--ink);font-size:13px;text-align:left;transition:background .15s;
+  }
+  .cuenta-btn:hover{background:#f1f1f4}
+  .cuenta-btn .av{width:24px;height:24px;border-radius:50%;background:#e8eaf0;display:grid;place-items:center;flex:0 0 auto;font-size:11px;font-weight:600;color:#5b6472}
+  .cuenta-btn small{display:block;font-size:11px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .side-bg{position:fixed;inset:0;background:rgba(13,13,16,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:35}
+  .side-bg.on{opacity:1;pointer-events:auto}
+
   /* ---------- barra superior ---------- */
   .top{
     display:flex;align-items:center;gap:4px;flex:0 0 auto;
@@ -237,6 +279,11 @@
   .btn:hover{opacity:.9}
   .btn:active{transform:scale(.98)}
   .btn:disabled{opacity:.4;cursor:default}
+  .btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line2)}
+  .btn.alt:hover{background:#f7f7f9}
+  .tabs{display:flex;gap:6px;margin:0 0 12px}
+  .tab{border:0;background:transparent;color:var(--ink3);font-size:13px;font-weight:500;padding:7px 11px;border-radius:9px;cursor:pointer}
+  .tab.on{background:var(--wash);color:var(--ink)}
   .notes{list-style:none;margin:0;padding:0}
   .notes li{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55}
   .notes li button{border:0;background:transparent;color:var(--ink3);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px;border-radius:6px}
@@ -272,6 +319,14 @@
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
     .chat{scroll-behavior:auto}
+  }
+  @media (max-width:1023px){
+    .side{position:fixed;left:0;top:0;bottom:0;z-index:36;transform:translateX(-100%);box-shadow:0 0 40px rgba(13,13,16,.12)}
+    .side.on{transform:translateX(0)}
+  }
+  @media (min-width:1024px){
+    .side-bg{display:none}
+    .side.oculto{margin-left:-268px}
   }
   @media (max-width:560px){
     .wrap{padding:18px 16px 28px}
@@ -317,7 +372,23 @@
   })();
   </script>
 <div class="app">
+  <aside class="side" id="side">
+    <div class="side-top"><div class="mark" aria-hidden="true"><img src="icon.svg?v=4.4.0" alt=""></div><b>Kraken IA</b></div>
+    <button class="side-new" id="sideNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Conversación nueva</button>
+    <div class="side-list" id="sideList"></div>
+    <div class="side-foot">
+      <button class="cuenta-btn" id="cuentaBtn">
+        <span class="av" id="cuentaAv">?</span>
+        <span style="min-width:0"><b id="cuentaName" style="font-weight:500;font-size:13px">Entrar en Kragea</b><small id="cuentaSub">Guarda tu historial</small></span>
+      </button>
+    </div>
+  </aside>
+  <div class="side-bg" id="sideBg"></div>
+  <div class="col">
   <header class="top">
+    <button class="icon-btn" id="btnSide" title="Conversaciones" aria-label="Conversaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
     <div class="mark" aria-hidden="true"><img src="icon.svg?v=4.4.0" alt=""></div>
     <div class="titles">
       <h1>Kraken IA <sup>™</sup></h1>
@@ -369,6 +440,7 @@
       <p class="fine"><b>Aviso:</b> Kraken IA puede equivocarse. Comprueba lo importante.</p>
     </div>
   </div>
+  </div>
   <div class="terms" id="terms">
     <div class="tmark"><img src="icon.svg?v=4.4.0" alt="" style="width:40px;height:40px;border-radius:50%;display:block"></div>
     <h2>Antes de empezar</h2>
@@ -397,6 +469,28 @@
   <div id="noteEmpty" class="empty">Todavía no me has enseñado nada.</div>
 </div>
 
+<div class="sheet" id="sheetCuenta" role="dialog" aria-label="Cuenta Kragea">
+  <h3>Cuenta Kragea</h3>
+  <p class="hint" id="cuentaHint">Entra con tu cuenta de Kragea para guardar tus conversaciones y seguir donde lo dejaste. Es la misma cuenta de las demás webs y apps.</p>
+  <div id="cuentaForm">
+    <div class="tabs">
+      <button class="tab on" id="tabIn">Entrar</button>
+      <button class="tab" id="tabUp">Crear cuenta</button>
+    </div>
+    <div class="row" style="flex-direction:column;gap:8px">
+      <input id="cuentaMail" type="email" placeholder="Correo" autocomplete="email" aria-label="Correo">
+      <input id="cuentaPass" type="password" placeholder="Contraseña" autocomplete="current-password" aria-label="Contraseña">
+    </div>
+    <button class="btn" id="cuentaGo" style="width:100%">Entrar</button>
+    <button class="btn alt" id="cuentaGoogle" style="width:100%;margin-top:8px">Continuar con Google</button>
+    <p class="hint" id="cuentaMsg" style="margin:12px 0 0;min-height:18px"></p>
+  </div>
+  <div id="cuentaOut" style="display:none">
+    <p class="hint" style="margin:0 0 14px">Sesión iniciada como <b id="cuentaMailOut"></b>. Tus conversaciones se guardan en este dispositivo con tu cuenta.</p>
+    <button class="btn alt" id="cuentaExit" style="width:100%">Cerrar sesión</button>
+  </div>
+</div>
+
 <div class="sheet" id="sheetInfo" role="dialog" aria-label="Qué es Kraken IA">
   <h3>Qué es Kraken IA</h3>
   <p class="hint">Asistente de inteligencia artificial.</p>
@@ -412,6 +506,24 @@
   <p class="kv" id="kv">Kraken IA · 2026</p>
 </div>
 
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+         signInWithPopup, GoogleAuthProvider, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+try{
+  const app = initializeApp({
+    apiKey: 'AIzaSyBuAfgB3XDu3CvC1AsbZj3DVXtXtdMFbq0',
+    authDomain: 'kragea-noticias.firebaseapp.com',
+    projectId: 'kragea-noticias',
+    storageBucket: 'kragea-noticias.firebasestorage.app',
+    messagingSenderId: '192009822607',
+    appId: '1:192009822607:web:2fbe429a817a44cc74ebfa'
+  });
+  const auth = getAuth(app);
+  window.KAUTH = { auth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+                   signInWithPopup, GoogleAuthProvider, signOut, sendPasswordResetEmail, listo:true };
+}catch(e){ window.KAUTH = { listo:false, error:String(e) }; }
+</script>
 <script>
 (function(){
   "use strict";
@@ -435,7 +547,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.4.0";
+  var VERSION = "4.5.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -882,6 +994,157 @@
     if(el) el.innerHTML = estado(txt);
   }
 
+  /* ---------- cuenta Kragea y conversaciones guardadas ---------- */
+  var AUTH = {user:null, listo:false};
+  var CHATS = [], chatId = null;
+
+  function storeKey(){ return "krageaia.chats.v1." + (AUTH.user ? AUTH.user.uid : "local"); }
+  function cargaChats(){ try{ CHATS = JSON.parse(localStorage.getItem(storeKey()) || "[]") || []; }catch(e){ CHATS = []; } }
+  function guardaChats(){ try{ localStorage.setItem(storeKey(), JSON.stringify(CHATS.slice(0,120))); }catch(e){} }
+  function idNuevo(){ return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function tituloDe(msgs){
+    var u = null;
+    for(var i=0;i<msgs.length;i++){ if(msgs[i].r === "user"){ u = msgs[i]; break; } }
+    var t = u ? String(u.t || "").replace(/^\[imagen\] /, "").replace(/\s+/g, " ").trim() : "";
+    if(!t) return "Conversación";
+    return t.length > 44 ? t.slice(0,44) + "…" : t;
+  }
+  function guardaActual(){
+    if(!S.msgs.length) return;
+    if(!chatId) chatId = idNuevo();
+    var i = -1;
+    for(var k=0;k<CHATS.length;k++){ if(CHATS[k].id === chatId){ i = k; break; } }
+    var obj = {id:chatId, title:tituloDe(S.msgs), msgs:S.msgs.slice(-60), updatedAt:Date.now()};
+    if(i >= 0) CHATS[i] = obj; else CHATS.unshift(obj);
+    CHATS.sort(function(a,b){ return b.updatedAt - a.updatedAt; });
+    guardaChats(); pintaLista();
+  }
+  function abreChat(id){
+    var c = null;
+    for(var i=0;i<CHATS.length;i++){ if(CHATS[i].id === id){ c = CHATS[i]; break; } }
+    if(!c) return;
+    chatId = id; S.msgs = JSON.parse(JSON.stringify(c.msgs || [])); S.started = true;
+    msgsEl.innerHTML = ""; welcome.style.display = "none"; restore(); save();
+    pintaLista(); cierraSide();
+  }
+  function nuevoChat(){
+    chatId = null; S.msgs = []; S.started = false; save();
+    msgsEl.innerHTML = ""; welcome.style.display = ""; chatEl.scrollTop = 0;
+    pintaLista(); cierraSide();
+  }
+  function borraChat(id, ev){
+    if(ev) ev.stopPropagation();
+    CHATS = CHATS.filter(function(c){ return c.id !== id; });
+    guardaChats();
+    if(id === chatId) nuevoChat(); else pintaLista();
+  }
+  function pintaLista(){
+    var box = $("sideList"); if(!box) return;
+    box.innerHTML = "";
+    if(!CHATS.length){
+      box.innerHTML = '<div class="side-empty">Aquí aparecerán tus conversaciones. ' +
+        (AUTH.user ? "Se guardan con tu cuenta de Kragea." : "Entra en Kragea para no perderlas.") + '</div>';
+      return;
+    }
+    var g = document.createElement("div"); g.className = "side-group"; g.textContent = "Recientes";
+    box.appendChild(g);
+    CHATS.forEach(function(c){
+      var d = document.createElement("div");
+      d.className = "side-item" + (c.id === chatId ? " on" : "");
+      var sp = document.createElement("span"); sp.textContent = c.title;
+      var x = document.createElement("button"); x.className = "x"; x.textContent = "×"; x.title = "Borrar conversación";
+      x.addEventListener("click", function(ev){ borraChat(c.id, ev); });
+      d.appendChild(sp); d.appendChild(x);
+      d.addEventListener("click", function(){ abreChat(c.id); });
+      box.appendChild(d);
+    });
+  }
+  function abreSide(){ $("side").classList.add("on"); $("sideBg").classList.add("on"); }
+  function cierraSide(){ $("side").classList.remove("on"); $("sideBg").classList.remove("on"); }
+
+  function pintaCuenta(){
+    var u = AUTH.user;
+    var mail = u ? (u.email || u.displayName || "Cuenta Kragea") : "";
+    if($("cuentaAv")) $("cuentaAv").textContent = u ? mail.charAt(0).toUpperCase() : "?";
+    if($("cuentaName")) $("cuentaName").textContent = u ? mail : "Entrar en Kragea";
+    if($("cuentaSub")) $("cuentaSub").textContent = u ? "Historial guardado" : "Guarda tu historial";
+    if($("cuentaForm")) $("cuentaForm").style.display = u ? "none" : "";
+    if($("cuentaOut")) $("cuentaOut").style.display = u ? "" : "none";
+    if($("cuentaMailOut")) $("cuentaMailOut").textContent = mail;
+  }
+  function msgCuenta(t){ if($("cuentaMsg")) $("cuentaMsg").textContent = t || ""; }
+  function errCuenta(e){
+    var c = String((e && e.code) || "");
+    if(c.indexOf("invalid-credential") >= 0 || c.indexOf("wrong-password") >= 0 || c.indexOf("user-not-found") >= 0) return "Correo o contraseña incorrectos.";
+    if(c.indexOf("email-already-in-use") >= 0) return "Ese correo ya tiene cuenta. Prueba a entrar.";
+    if(c.indexOf("weak-password") >= 0) return "La contraseña necesita al menos 6 caracteres.";
+    if(c.indexOf("invalid-email") >= 0) return "Ese correo no parece válido.";
+    if(c.indexOf("popup-closed") >= 0 || c.indexOf("cancelled") >= 0) return "Has cerrado la ventana de Google.";
+    if(c.indexOf("unauthorized-domain") >= 0) return "Falta autorizar este dominio en Firebase (aviso interno).";
+    if(c.indexOf("operation-not-allowed") >= 0) return "Ese método de acceso no está activado (aviso interno).";
+    if(c.indexOf("network") >= 0) return "Sin conexión. Prueba otra vez.";
+    return "No se ha podido completar. Prueba otra vez.";
+  }
+  function conAuth(cb){
+    if(window.KAUTH && window.KAUTH.listo) return cb(window.KAUTH);
+    var n = 0;
+    var iv = setInterval(function(){
+      if(window.KAUTH && window.KAUTH.listo){ clearInterval(iv); cb(window.KAUTH); }
+      else if(++n > 50){ clearInterval(iv); msgCuenta("No se ha podido cargar el acceso. Recarga la página."); }
+    }, 100);
+  }
+  var modoCuenta = "in";
+  function ponModo(m){
+    modoCuenta = m;
+    $("tabIn").classList.toggle("on", m === "in");
+    $("tabUp").classList.toggle("on", m === "up");
+    $("cuentaGo").textContent = m === "in" ? "Entrar" : "Crear cuenta";
+    $("cuentaPass").autocomplete = m === "in" ? "current-password" : "new-password";
+    msgCuenta("");
+  }
+  function entraConCredenciales(){
+    var mail = ($("cuentaMail").value || "").trim();
+    var pass = $("cuentaPass").value || "";
+    if(!mail || !pass){ msgCuenta("Escribe correo y contraseña."); return; }
+    $("cuentaGo").disabled = true; msgCuenta("Un momento…");
+    conAuth(function(K){
+      var f = modoCuenta === "in" ? K.signInWithEmailAndPassword(K.auth, mail, pass)
+                                  : K.createUserWithEmailAndPassword(K.auth, mail, pass);
+      f.then(function(){ msgCuenta(""); $("cuentaPass").value = ""; $("cuentaGo").disabled = false; closeSheets(); })
+       .catch(function(e){ msgCuenta(errCuenta(e)); $("cuentaGo").disabled = false; });
+    });
+  }
+  function entraConGoogle(){
+    msgCuenta("Abriendo Google…");
+    conAuth(function(K){
+      var prov = new K.GoogleAuthProvider();
+      K.signInWithPopup(K.auth, prov)
+        .then(function(){ msgCuenta(""); closeSheets(); })
+        .catch(function(e){ msgCuenta(errCuenta(e)); });
+    });
+  }
+  function salirCuenta(){
+    conAuth(function(K){ K.signOut(K.auth).then(function(){ msgCuenta(""); closeSheets(); }); });
+  }
+  function alEntrar(u){
+    var antes = AUTH.user ? AUTH.user.uid : null;
+    AUTH.user = u;
+    if(u && antes !== u.uid){
+      var previos = [];
+      try{ previos = JSON.parse(localStorage.getItem("krageaia.chats.v1.local") || "[]") || []; }catch(e){}
+      cargaChats();
+      if(previos.length){
+        var ids = {};
+        CHATS.forEach(function(c){ ids[c.id] = 1; });
+        previos.forEach(function(c){ if(!ids[c.id]) CHATS.push(c); });
+        CHATS.sort(function(a,b){ return (b.updatedAt||0) - (a.updatedAt||0); });
+        guardaChats();
+        try{ localStorage.removeItem("krageaia.chats.v1.local"); }catch(e){}
+      }
+    }
+    cargaChats(); pintaLista(); pintaCuenta();
+  }
+
   /* ---------- flujo de chat ---------- */
   var busy = false;
   async function send(text){
@@ -911,7 +1174,7 @@
     }else{
       addMsg("user", text);
     }
-    adjuntos = []; pintaAdjuntos();
+    adjuntos = []; pintaAdjuntos(); guardaActual();
 
     var holder = document.createElement("div");
     holder.className = "msg bot";
@@ -938,7 +1201,7 @@
         gim.src = "data:image/jpeg;base64," + b64;
         bubble.appendChild(gim);
         bubble.appendChild(botonDescargaImagen(b64, "kraken-ia.jpg"));
-        S.msgs.push({r:"bot", t:"[imagen] " + text, img:b64}); save();
+        S.msgs.push({r:"bot", t:"[imagen] " + text, img:b64}); save(); guardaActual();
         scrollDown();
         busy = false; sendBtn.disabled = false;
         return;
@@ -1023,7 +1286,7 @@
         act.appendChild(botonDescarga(nombre, answer, ext === "csv" ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8"));
       }
       holder.querySelector(".body").appendChild(act);
-      S.msgs.push({r:"bot", t:answer}); save();
+      S.msgs.push({r:"bot", t:answer}); save(); guardaActual();
     }catch(e){
       if(e && String(e.message||"").indexOf("sin_acceso") >= 0){
         var lk = document.getElementById("lock");
@@ -1150,15 +1413,25 @@
     $("bg").classList.remove("on");
     $("sheetMem").classList.remove("on");
     $("sheetInfo").classList.remove("on");
+    $("sheetCuenta").classList.remove("on");
   }
   $("bg").addEventListener("click", closeSheets);
   $("btnMem").addEventListener("click", function(){ renderNotes(); openSheet("sheetMem"); });
   $("btnInfo").addEventListener("click", function(){ openSheet("sheetInfo"); });
-  $("btnNew").addEventListener("click", function(){
-    S.msgs = []; S.started = false; save();
-    msgsEl.innerHTML = ""; welcome.style.display = "";
-    chatEl.scrollTop = 0;
+  $("btnNew").addEventListener("click", function(){ nuevoChat(); });
+  $("sideNew").addEventListener("click", function(){ nuevoChat(); });
+  $("btnSide").addEventListener("click", function(){
+    if(window.innerWidth >= 1024){ $("side").classList.toggle("oculto"); }
+    else { if($("side").classList.contains("on")) cierraSide(); else abreSide(); }
   });
+  $("sideBg").addEventListener("click", cierraSide);
+  $("cuentaBtn").addEventListener("click", function(){ pintaCuenta(); openSheet("sheetCuenta"); });
+  $("tabIn").addEventListener("click", function(){ ponModo("in"); });
+  $("tabUp").addEventListener("click", function(){ ponModo("up"); });
+  $("cuentaGo").addEventListener("click", entraConCredenciales);
+  $("cuentaGoogle").addEventListener("click", entraConGoogle);
+  $("cuentaExit").addEventListener("click", salirCuenta);
+  $("cuentaPass").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); entraConCredenciales(); } });
   $("noteAdd").addEventListener("click", function(){
     var v = $("noteInp").value.trim(); if(!v) return;
     S.notes.push(v); $("noteInp").value=""; save(); renderNotes();
@@ -1192,6 +1465,10 @@
   if($("kv")) $("kv").textContent = "Kraken IA por Kragea · v" + VERSION + " · 2026";
   restore();
   renderNotes();
+  cargaChats(); pintaLista(); pintaCuenta();
+  conAuth(function(K){
+    K.onAuthStateChanged(K.auth, function(u){ alEntrar(u || null); });
+  });
   autoGrow();
   window.KRAGEA_IA = {version:VERSION, kb:KB.length};
 })();
