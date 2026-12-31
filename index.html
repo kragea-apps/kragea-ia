@@ -79,7 +79,11 @@
   .chip .cd{font-size:12.5px;color:var(--ink3);line-height:1.45}
   .chip:hover{background:#fbfbfc;padding-left:8px}
 
-  .msg{display:flex;margin:0 0 32px;align-items:flex-start;animation:rise .3s var(--ease) both}
+  .msg{display:flex;margin:0 0 32px;align-items:flex-start;will-change:transform,opacity}
+  .msg.user{animation:userIn .17s var(--ease) both}
+  .msg.bot{animation:botIn .24s var(--ease) both}
+  .bubble.stream{animation:swapIn .16s ease-out}
+  .actions{animation:swapIn .2s ease-out both}
   .msg .av{display:none}
   .msg .body{min-width:0;max-width:100%;flex:1 1 auto}
   .msg.bot .body{max-width:100%}
@@ -251,6 +255,9 @@
   .terms .legal{font-size:11.5px;color:var(--ink3);text-align:center;margin:14px 0 0}
 
   @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes userIn{from{opacity:0;transform:translateY(8px) scale(.986)}to{opacity:1;transform:none}}
+  @keyframes botIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes swapIn{from{opacity:.35}to{opacity:1}}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
   @media (prefers-reduced-motion:reduce){
@@ -419,7 +426,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.2.0";
+  var VERSION = "4.2.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -909,6 +916,7 @@
         if(WORKER){
           try{
             answer = await askWorker(messages, tope, modelo, function(partial){
+              if(!bubble.classList.contains("stream")) bubble.classList.add("stream");
               bubble.innerHTML = fmt(partial); scrollDown();
             });
           }catch(eW){
@@ -924,6 +932,7 @@
           bubble.innerHTML = fmt(answer); scrollDown();
         }catch(eProxy2){
         answer = await askModel(messages, function(partial){
+          if(!bubble.classList.contains("stream")) bubble.classList.add("stream");
           bubble.innerHTML = fmt(partial); scrollDown();
         });
         }
