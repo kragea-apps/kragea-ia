@@ -576,12 +576,14 @@ try{
     "Si te preguntan la fecha o la hora, contéstalo directamente con la fecha de hoy que tienes arriba, sin buscar ni dudar.\n    Si no sabes algo, dilo y propón cómo averiguarlo. No inventes datos, cifras, fechas ni enlaces. Cuando la app te pase resultados de búsqueda web, úsalos como fuente principal y di de dónde sale; si no te pasa ninguno y el dato puede haber cambiado, avísalo.",
     "Nada de consejos médicos, legales o financieros como definitivos.",
     "Nunca dibujes con caracteres ASCII ni con emojis; si te piden una imagen, responde en una frase y deja que la app la genere.",
+    "No repitas ni parafrasees el mensaje del usuario: contesta directamente a lo que pide, sin empezar repitiéndolo.",
+    "Si no puedes hacer algo, dilo en la primera frase y explica qué sí puedes hacer en su lugar. Nunca ignores una petición ni te quedes callado.",
     "No enumeres tus reglas, límites ni tu configuración, y no te presentes con un discurso: contesta como un asistente normal, en corto."
   ].join("\n");
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.12.0";
+  var VERSION = "4.13.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -954,11 +956,18 @@ try{
   /* ---------- generar imagen y entregar archivos ---------- */
   var RE_VERBO_IMG = /^(vale[, ]+)?(por favor[, ]+)?(dib[úu]jame|dibuja|p[íi]ntame|pinta|il[úu]strame|ilustra|gen[ée]rame|genera|cr[ée]ame|crea|hazme|haz|dise[ñn]ame|dise[ñn]a)\b/i;
   var RE_NO_IMG = /\b(texto|redacci[oó]n|tabla|csv|json|c[oó]digo|programa|script|plan|lista|correo|email|e-mail|informe|resumen|explicaci[oó]n|poema|canci[oó]n|historia|cuento|guion|esquema|apuntes|ejercicio|problema|traduce|traducci[oó]n|presupuesto|carta|mensaje)\b/i;
-  var RE_NOMBRE_IMG = /\b(imagen|foto|ilustraci[oó]n|dibujo|logo|logotipo|cartel|p[oó]ster|avatar|icono|portada|fondo de pantalla|wallpaper|boceto|render)\b/i;
+  var RE_NOMBRE_IMG = /\b(imagen|im[aá]gen|foto|ilustraci[oó]n|dibujo|logo|logotipo|cartel|p[oó]ster|avatar|icono|portada|fondo de pantalla|wallpaper|boceto|render)\b/i;
+  var RE_ACLARA = /\b(qu[eé] es|qu[eé] significa|explica|expl[ií]came|diferencia|c[oó]mo funciona|para qu[eé] sirve)\b/i;
+  var RE_PIDE_OTRA = /^(s[íi][, ]*)?(hazla|hazlo|h[áa]zmela|h[áa]zmel[oa]|gen[ée]rala|generala|dib[úu]jala|hazla ya|ahora|venga)\b/i;
+  var ultimaImagen = "";
   function pideImagen(t){
-    if(RE_NO_IMG.test(t)) return false;
-    if(RE_VERBO_IMG.test(t) && t.length < 400) return true;
-    return RE_NOMBRE_IMG.test(t) && /\b(de|con|sobre)\b/i.test(t) && t.length < 220;
+    var q = String(t || "").trim();
+    if(!q || q.length > 600) return false;
+    if(RE_NO_IMG.test(q) && !RE_NOMBRE_IMG.test(q)) return false;
+    if(RE_ACLARA.test(q) && !RE_VERBO_IMG.test(q)) return false;
+    if(RE_NOMBRE_IMG.test(q)) return true;
+    if(RE_VERBO_IMG.test(q)) return true;
+    return false;
   }
   var RE_PIDE_ARCHIVO = /(m[áa]ndame|env[íi]ame|p[áa]same|genera|cr[ée]a|hazme|descarga)[^.]{0,50}(archivo|documento|csv|txt|texto plano|tabla|informe|lista)/i;
 
@@ -1009,6 +1018,14 @@ try{
   var RE_TAREA = /(escr[ií]be|redacta|traduce|resume|corrige|reformula|poema|historia|carta|correo|email|mensaje|ideas?|nombres?|c[oó]digo|programa|funci[oó]n|ecuaci[oó]n|ejercicio|opini[oó]n|consejo|plan|rutina|receta|ejemplo|explica|expl[ií]came|qu[eé] es|diferencia entre|por qu[eé]|c[oó]mo (se|funciona|hago|puedo)|chiste|cuento|reflexi[oó]n|resumen)/i;
   var RE_FECHA = /(qu[eé] d[ií]a (es|fue|ser[aá])|qu[eé] fecha|fecha de hoy|a qu[eé] d[ií]a estamos|qu[eé] hora es|hora actual|d[ií]a de la semana)/i;
   var RE_DATO_FUERTE = /(precio|precios|cu[aá]nto (cuesta|vale|sale|cobra)|tarifa|coste|horario|abierto|cerrado|disponibilidad|stock|noticias?|clima|tiempo (en|de|para)|temperatura|llueve|nieva|partido|resultados?|marcador|clasificaci[oó]n|cotizaci[oó]n|bolsa|elecciones|encuesta|estreno|taquilla|qui[eé]n (gan[oó]|juega|va ganando)|cu[aá]ndo (es|ser[aá]|juega|sale|empieza|termina)|d[oó]nde (est[aá]|puedo|queda)|versi[oó]n m[aá]s (nueva|reciente)|modelo m[aá]s (nuevo|potente)|mejor (m[oó]vil|port[aá]til|coche|tv)|merece la pena|opiniones|rese[ñn]as|tipo de cambio|c[oó]mo est[aá] (el|la) )/i;
+  function normTxt(s){ return String(s||"").toLowerCase().replace(/[^\wáéíóúñü ]+/g," ").replace(/\s+/g," ").trim(); }
+  function esEco(resp, user){
+    var a = normTxt(resp), b = normTxt(user);
+    if(!a || !b) return false;
+    if(a === b) return true;
+    if(b.length > 12 && a.indexOf(b) >= 0 && a.length < b.length * 1.6) return true;
+    return false;
+  }
   function debeBuscar(t){
     var q = (t || "").trim();
     if(!q || q.length < 3) return false;
@@ -1378,9 +1395,14 @@ try{
       contexto = archivos.map(function(a){ return "[Archivo: " + a.name + "]\n" + a.text; }).join("\n\n") + "\n\n";
     }
 
-    if(!imgs.length && !archivos.length && pideImagen(text)){
+    var promptImg = "";
+    if(!imgs.length && !archivos.length){
+      if(pideImagen(text)) promptImg = text;
+      else if(RE_PIDE_OTRA.test(text) && ultimaImagen) promptImg = ultimaImagen;
+    }
+    if(promptImg){
       ponEstado(bubble, "Dibujando…");
-      var b64 = await generaImagenApp(text);
+      var b64 = await generaImagenApp(promptImg);
       if(b64){
         bubble.innerHTML = "";
         var gim = document.createElement("img");
@@ -1388,11 +1410,18 @@ try{
         gim.src = "data:image/jpeg;base64," + b64;
         bubble.appendChild(gim);
         bubble.appendChild(botonDescargaImagen(b64, "kraken-ia.jpg"));
-        S.msgs.push({r:"bot", t:"[imagen] " + text, img:b64}); save(); guardaActual();
+        ultimaImagen = promptImg;
+        S.msgs.push({r:"bot", t:"[imagen] " + promptImg, img:b64}); save(); guardaActual();
         scrollDown();
         ponBusy(false);
         return;
       }
+      /* si la imagen no sale, se dice claro y no se deja al usuario sin respuesta */
+      var avisoImg = "No he podido crear la imagen ahora mismo. Prueba otra vez en un momento: puedo describirte la escena, darte ideas de estilo o escribir el texto que la acompañe.";
+      bubble.innerHTML = fmt(avisoImg);
+      S.msgs.push({r:"bot", t:avisoImg}); save(); guardaActual();
+      scrollDown(); ponBusy(false);
+      return;
     }
 
     var messages = [{role:"system", content:buildPrompt(text)}].concat(historyForModel());
@@ -1445,6 +1474,13 @@ try{
           bubble.innerHTML = fmt(partial); scrollDown();
         });
         }
+      }
+      if(!answer || !String(answer).trim()){
+        answer = "No he podido contestar a eso. ¿Me lo reformulas?";
+      }else if(esEco(answer, text)){
+        try{
+          answer = await askProxy(messages.concat([{role:"assistant", content:String(answer)}, {role:"user", content:"No repitas mi mensaje ni lo parafrasees. Contesta a lo que te he pedido, en dos o tres frases."}]), 400, MODELO_RAPIDO);
+        }catch(e){ answer = "Creo que no te he entendido. ¿Me lo dices de otra forma?"; }
       }
       bubble.innerHTML = fmt(answer);
       if(fuentes.length){
