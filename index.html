@@ -71,6 +71,8 @@
   .side-link:hover{background:#f1f1f4;color:var(--ink)}
   .av-top{flex:0 0 26px;width:26px;height:26px;font-size:12px;display:grid;place-items:center;border-radius:50%;background:var(--brand);color:#fff;font-weight:600;letter-spacing:0}
   .actions .regen{display:none}
+  .attach.rec{background:#fdecec;color:#c0261a;border-color:#f6c9c5;animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
   .stop{display:none;width:34px;height:34px;border-radius:50%;border:0;background:#0d0d10;color:#fff;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
   .stop.on{display:flex}
   .stop span{width:10px;height:10px;border-radius:2px;background:#fff;display:block}
@@ -452,6 +454,9 @@
     <div class="cwrap">
       <div class="adjuntos" id="adjuntos"></div>
       <div class="box">
+        <button class="attach" id="mic" aria-label="Grabar nota de voz" title="Grabar una nota de voz">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
         <button class="attach" id="attach" aria-label="Adjuntar archivo" title="Adjuntar archivo (texto o PDF)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>
         </button>
@@ -576,7 +581,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.10.2";
+  var VERSION = "4.11.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1590,6 +1595,58 @@ try{
       d.appendChild(n); d.appendChild(x); box.appendChild(d);
     });
   }
+  var rec = null, recChunks = [], recStream = null;
+  function microUI(on){
+    var b = $("mic"); if(!b) return;
+    b.classList.toggle("rec", !!on);
+    b.title = on ? "Detener y enviar la nota de voz" : "Grabar una nota de voz";
+  }
+  function microParar(){
+    try{ if(rec && rec.state !== "inactive") rec.stop(); }catch(e){}
+    microUI(false);
+  }
+  function microEmpezar(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+      aviso("Este navegador no deja grabar audio. Adjunta el archivo de voz con el clip.");
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+      recStream = st;
+      var mime = "";
+      try{ if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) mime = "audio/webm;codecs=opus"; else if(MediaRecorder.isTypeSupported("audio/mp4")) mime = "audio/mp4"; }catch(e){}
+      rec = mime ? new MediaRecorder(st, {mimeType:mime}) : new MediaRecorder(st);
+      recChunks = [];
+      rec.ondataavailable = function(ev){ if(ev.data && ev.data.size) recChunks.push(ev.data); };
+      rec.onstop = function(){
+        try{ st.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+        var blob = new Blob(recChunks, {type: (rec && rec.mimeType) || "audio/webm"});
+        if(!blob.size){ aviso("La nota de voz ha salido vacia."); return; }
+        var fr = new FileReader();
+        fr.onload = function(){
+          var s = String(fr.result || "");
+          adjuntos.push({name:"Nota de voz", audio:s.slice(s.indexOf(",") + 1), mime: blob.type || "audio/webm", text:""});
+          pintaAdjuntos();
+          send(inp.value);
+        };
+        fr.onerror = function(){ aviso("No he podido preparar el audio."); };
+        fr.readAsDataURL(blob);
+      };
+      rec.start();
+      microUI(true);
+    }).catch(function(){
+      aviso("No he podido usar el microfono. Revisa los permisos del navegador o adjunta el audio con el clip.");
+    });
+  }
+  function aviso(txt){
+    var d = document.createElement("div");
+    d.className = "fine";
+    d.textContent = txt;
+    $("adjuntos").appendChild(d);
+    setTimeout(function(){ d.remove(); }, 6000);
+  }
+  if($("mic")) $("mic").addEventListener("click", function(){
+    if(rec && rec.state === "recording") microParar(); else microEmpezar();
+  });
   $("attach").addEventListener("click", function(){ $("fileInp").click(); });
   $("fileInp").addEventListener("change", async function(e){
     var files = Array.prototype.slice.call(e.target.files || []);
