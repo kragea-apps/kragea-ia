@@ -557,7 +557,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.7.0";
+  var VERSION = "4.7.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1359,12 +1359,18 @@ try{
         try{ navigator.clipboard.writeText(answer); cp.textContent="Copiado"; setTimeout(function(){cp.textContent="Copiar";},1400);}catch(e){}
       });
       act.appendChild(cp);
+      var rg = document.createElement("button");
+      rg.className = "mini regen"; rg.textContent = "Regenerar";
+      rg.addEventListener("click", function(){ regenerar(); });
+      act.appendChild(rg);
       if(RE_PIDE_ARCHIVO.test(text)){
         var ext = /\.csv|csv\b|tabla/i.test(text) ? "csv" : "txt";
         var nombre = "kraken-ia." + ext;
         act.appendChild(botonDescarga(nombre, answer, ext === "csv" ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8"));
       }
       holder.querySelector(".body").appendChild(act);
+      holder.classList.add("bot");
+      marcaUltimo();
       S.msgs.push({r:"bot", t:answer}); save(); guardaActual();
     }catch(e){
       if(e && String(e.message||"").indexOf("sin_acceso") >= 0){
