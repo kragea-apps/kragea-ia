@@ -285,10 +285,7 @@
         <button class="attach" id="attach" aria-label="Adjuntar archivo" title="Adjuntar archivo (texto o PDF)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>
         </button>
-        <button class="attach" id="webBtn" aria-label="Buscar en la web" title="Buscar en la web" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg>
-        </button>
-        <input type="file" id="fileInp" multiple hidden accept="image/*,.txt,.md,.csv,.json,.html,.css,.js,.py,.log,.xml,.yml,.yaml,.pdf,application/pdf,text/plain">
+                <input type="file" id="fileInp" multiple hidden accept="image/*,.txt,.md,.csv,.json,.html,.css,.js,.py,.log,.xml,.yml,.yaml,.pdf,application/pdf,text/plain">
         <textarea id="inp" rows="1" placeholder="Escríbeme lo que quieras…" aria-label="Mensaje"></textarea>
         <button class="send" id="send" aria-label="Enviar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
@@ -361,7 +358,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "2.9.0";
+  var VERSION = "3.0.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -643,12 +640,17 @@
     throw lastErr || new Error("sin respuesta");
   }
 
-  /* ---------- búsqueda web ---------- */
-  var webOn = false;
-  function pideWeb(t){
-    if(webOn) return true;
-    var q = (t||"").toLowerCase();
-    return /(precio|cu[aá]nto cuesta|cu[aá]nto vale|noticias|última hora|ultima hora|hoy|ahora mismo|clima|tiempo en|horario|partido|resultado|2026|2027|qui[eé]n es|qu[eé] es|d[oó]nde est[aá]|abierto|c[oó]mo est[aá])/.test(q);
+  /* ---------- búsqueda web (siempre disponible; decide sola) ---------- */
+  var RE_PIDE = /(busca|b[úu]scame|buscar en|en internet|en la web|googlea|mira en|consulta (la )?(web|internet|p[aá]gina)|actualidad)/i;
+  var RE_DATO = /(precio|precios|cu[aá]nto (cuesta|vale|sale|cobra)|tarifa|coste|horario|abierto|cerrado|disponibilidad|disponible|stock|noticias?|[úu]ltima hora|[úu]ltim[oa]s? (noticias|datos|cifras)|hoy|ayer|anoche|esta (semana|noche|tarde|ma[ñn]ana)|este (mes|a[ñn]o)|ahora mismo|actualmente|en estos momentos|clima|tiempo (en|de)|temperatura|llueve|nieva|partido|resultados?|clasificaci[oó]n|marcador|estreno|taquilla|cotizaci[oó]n|bolsa|d[oó]lar|euro|elecciones|presidente|ministro|alcalde|gobierno|qui[eé]n (es|fue|gan[oó]|juega)|cu[aá]ndo (es|ser[aá]|juega|sale|empieza|termina)|d[oó]nde (est[aá]|puedo|queda)|cu[aá]ntos (a[ñn]os|habitantes|kil[oó]metros)|edad|2025|2026|2027|versi[oó]n|modelo m[aá]s|mejor (m[oó]vil|port[aá]til|coche|tv)|merece la pena|opiniones|rese[ñn]as)/i;
+  var RE_TAREA = /(escr[ií]be|redacta|traduce|resume|corrige|reformula|poema|historia|carta|correo|email|mensaje|ideas?|nombres?|c[oó]digo|programa|funci[oó]n|ecuaci[oó]n|ejercicio|opini[oó]n|consejo|plan|rutina|receta|ejemplo|explica|expl[ií]came|qu[eé] es|diferencia entre|por qu[eé]|c[oó]mo (se|funciona|hago|puedo)|chiste|cuento|reflexi[oó]n|resumen)/i;
+  function debeBuscar(t){
+    var q = (t || "").trim();
+    if(!q || q.length < 3) return false;
+    if(RE_PIDE.test(q)) return true;
+    if(RE_DATO.test(q)) return true;
+    if(RE_TAREA.test(q)) return false;
+    return false;
   }
   async function buscaWebApp(q){
     if(!WORKER) return null;
@@ -711,7 +713,7 @@
 
     var messages = [{role:"system", content:buildPrompt(text)}].concat(historyForModel());
     var fuentes = [];
-    if(pideWeb(text) && text){
+    if(debeBuscar(text)){
       bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span><div class="fine" style="margin-top:6px">Buscando en la web…</div>';
       var res = await buscaWebApp(text);
       if(res){
@@ -856,11 +858,6 @@
       d.appendChild(n); d.appendChild(x); box.appendChild(d);
     });
   }
-  $("webBtn").addEventListener("click", function(){
-    webOn = !webOn;
-    this.classList.toggle("on", webOn);
-    this.setAttribute("aria-pressed", webOn ? "true" : "false");
-  });
   $("attach").addEventListener("click", function(){ $("fileInp").click(); });
   $("fileInp").addEventListener("change", async function(e){
     var files = Array.prototype.slice.call(e.target.files || []);
