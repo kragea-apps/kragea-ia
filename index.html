@@ -73,6 +73,13 @@
   .actions .regen{display:none}
   .attach.rec{background:#fdecec;color:#c0261a;border-color:#f6c9c5;animation:pulse 1.4s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .modelpill{font:inherit;font-size:12.5px;color:var(--ink2);background:#fff;border:1px solid var(--line2);border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap;margin-right:6px}
+  .modelpill:hover{color:var(--ink);border-color:#d5d5dd}
+  .modelmenu{position:absolute;bottom:64px;left:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(13,13,16,.12);padding:6px;display:none;z-index:35;min-width:190px}
+  .modelmenu.on{display:block}
+  .modelmenu button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:13.5px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--ink)}
+  .modelmenu button:hover{background:#f1f1f4}
+  .modelmenu button.on{background:#eef4ff;color:var(--brand);font-weight:500}
   .stop{display:none;width:34px;height:34px;border-radius:50%;border:0;background:#0d0d10;color:#fff;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
   .stop.on{display:flex}
   .stop span{width:10px;height:10px;border-radius:2px;background:#fff;display:block}
@@ -473,11 +480,13 @@
         </button>
                 <input type="file" id="fileInp" multiple hidden accept="image/*,audio/*,.mp3,.m4a,.ogg,.wav,.webm,.opus,.txt,.md,.csv,.tsv,.json,.html,.css,.js,.py,.log,.xml,.yml,.yaml,.sql,.sh,.rb,.go,.rs,.java,.c,.cpp,.php,.kt,.swift,.rtf,.srt,.vtt,.pdf,application/pdf,text/plain">
         <textarea id="inp" rows="1" placeholder="Escríbeme lo que quieras…" aria-label="Mensaje"></textarea>
+        <button class="modelpill" id="btnModelo" type="button" aria-haspopup="listbox" aria-label="Modelo">Kraken Rayo ▾</button>
         <button class="stop" id="stop" aria-label="Detener" title="Detener la respuesta"><span></span></button>
         <button class="send" id="send" aria-label="Enviar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
         </button>
       </div>
+      <div class="modelmenu" id="menuModelo" role="listbox"></div>
       <p class="fine"><b>Aviso:</b> Kraken IA puede equivocarse. Comprueba lo importante.</p>
     </div>
   </div>
@@ -629,7 +638,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.18.0";
+  var VERSION = "4.19.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -961,6 +970,7 @@ try{
     }catch(e){ return validas[0]; }
   }
   function quiereMezcla(t){
+    if(AJ.modelo === "coro") return true;
     if(AJ.modo === "afondo") return true;
     if(AJ.modo !== "auto") return false;
     return /explica|analiza|compara|razona|demuestra|calcula|c[oó]digo|programa|paso a paso|por qu[eé]|conviene|merece la pena/i.test(t) && String(t).length > 60;
@@ -1564,6 +1574,9 @@ try{
           var mezcla = await respuestasMezcla(messages, topeModelo(MODELO));
           if(mezcla){ answer = mezcla; bubble.innerHTML = fmt(answer); scrollDown(); }
         }
+        if(AJ.modelo === "razonar") modelo = ROUTER.razonar.modelo;
+        else if(AJ.modelo === "rapido") modelo = ROUTER.rapido.modelo;
+        else if(AJ.modelo === "ingles") modelo = ROUTER.ingles.modelo;
         if(AJ.modo === "rapido") modelo = MODELO_RAPIDO;
         else if(AJ.modo === "afondo") modelo = MODELO;
         var tope = topeModelo(modelo);
@@ -1878,8 +1891,8 @@ try{
   });
   $("sideBg").addEventListener("click", cierraSide);
   /* ---------- ajustes ---------- */
-  var AJ = {modo:"auto", largo:"normal", buscar:"auto"};
-  try{ var aj = JSON.parse(localStorage.getItem("krageaia.ajustes") || "null"); if(aj) AJ = {modo:aj.modo||"auto", largo:aj.largo||"normal", buscar:aj.buscar||"auto"}; }catch(e){}
+  var AJ = {modo:"auto", largo:"normal", buscar:"auto", modelo:"auto"};
+  try{ var aj = JSON.parse(localStorage.getItem("krageaia.ajustes") || "null"); if(aj) AJ = {modo:aj.modo||"auto", largo:aj.largo||"normal", buscar:aj.buscar||"auto", modelo:aj.modelo||"auto"}; }catch(e){}
   function guardaAjustes(){ try{ localStorage.setItem("krageaia.ajustes", JSON.stringify(AJ)); }catch(e){} }
   function pintaModelos(){
     var box = $("listaModelos"); if(!box) return;
@@ -1905,6 +1918,31 @@ try{
   if($("setModo")) $("setModo").addEventListener("change", function(){ AJ.modo = this.value; guardaAjustes(); });
   if($("setLargo")) $("setLargo").addEventListener("change", function(){ AJ.largo = this.value; guardaAjustes(); });
   if($("setBuscar")) $("setBuscar").addEventListener("change", function(){ AJ.buscar = this.value; guardaAjustes(); });
+  /* selector de modelo junto al cuadro de texto */
+  var MODELOS_UI = [["auto","Automático"],["razonar","Kraken Titán"],["rapido","Kraken Rayo"],["ingles","Kraken Nexo"],["coro","Kraken Alpha"]];
+  function nombreModeloUI(){
+    for(var i=0;i<MODELOS_UI.length;i++){ if(MODELOS_UI[i][0] === (AJ.modelo||"auto")) return MODELOS_UI[i][1]; }
+    return "Automático";
+  }
+  function pintaModelo(){
+    if($("btnModelo")) $("btnModelo").textContent = nombreModeloUI() + " ▾";
+    var m = $("menuModelo"); if(!m) return;
+    m.innerHTML = "";
+    MODELOS_UI.forEach(function(op){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = op[1];
+      if((AJ.modelo||"auto") === op[0]) b.className = "on";
+      b.addEventListener("click", function(){ AJ.modelo = op[0]; guardaAjustes(); pintaModelo(); m.classList.remove("on"); });
+      m.appendChild(b);
+    });
+  }
+  if($("btnModelo")) $("btnModelo").addEventListener("click", function(ev){
+    ev.stopPropagation(); pintaModelo(); $("menuModelo").classList.toggle("on");
+  });
+  document.addEventListener("click", function(ev){
+    var m = $("menuModelo");
+    if(m && m.classList.contains("on") && !m.contains(ev.target) && ev.target.id !== "btnModelo") m.classList.remove("on");
+  });
   if($("btnAjustes")) $("btnAjustes").addEventListener("click", function(){ pintaAjustes(); openSheet("sheetAjustes"); });
   if($("setExport")) $("setExport").addEventListener("click", function(){
     try{
@@ -1957,7 +1995,7 @@ try{
   if($("kv")) $("kv").textContent = "Kraken IA por Kragea · v" + VERSION + " · 2026";
   restore();
   renderNotes();
-  cargaChats(); pintaLista(); pintaCuenta();
+  cargaChats(); pintaLista(); pintaCuenta(); pintaModelo();
   conAuth(function(K){
     if(K.getRedirectResult){
       K.getRedirectResult(K.auth).catch(function(e){ if(e && e.code) msgCuenta(errCuenta(e)); });
