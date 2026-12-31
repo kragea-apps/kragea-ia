@@ -289,6 +289,8 @@
     transition:opacity .22s var(--ease),transform .22s var(--ease);z-index:41;
   }
   .sheet.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+  .xsheet{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:#f1f1f4;color:var(--ink2);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+  .xsheet:hover{background:#e6e6ec;color:var(--ink)}
   .sheet h3{margin:0 0 8px;font-size:18px;font-weight:600;letter-spacing:-.02em}
   .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
   .setrow:last-of-type{border-bottom:0}
@@ -619,7 +621,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.15.0";
+  var VERSION = "4.15.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1817,12 +1819,23 @@ try{
     $(id).classList.add("on");
   }
   function closeSheets(){
-    $("bg").classList.remove("on");
-    $("sheetMem").classList.remove("on");
-    $("sheetInfo").classList.remove("on");
-    $("sheetCuenta").classList.remove("on");
+    if($("bg")) $("bg").classList.remove("on");
+    var abiertas = document.querySelectorAll(".sheet.on");
+    for(var i=0;i<abiertas.length;i++) abiertas[i].classList.remove("on");
   }
   $("bg").addEventListener("click", closeSheets);
+  /* boton de cerrar visible en todas las hojas */
+  (function(){
+    var hojas = document.querySelectorAll(".sheet");
+    for(var i=0;i<hojas.length;i++){
+      var b = document.createElement("button");
+      b.className = "xsheet"; b.type = "button";
+      b.setAttribute("aria-label", "Cerrar");
+      b.textContent = "×";
+      b.addEventListener("click", closeSheets);
+      hojas[i].appendChild(b);
+    }
+  })();
   $("btnMem").addEventListener("click", function(){ renderNotes(); openSheet("sheetMem"); });
   $("btnInfo").addEventListener("click", function(){ openSheet("sheetInfo"); });
   $("btnNew").addEventListener("click", function(){ nuevoChat(); });
