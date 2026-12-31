@@ -141,6 +141,12 @@
     mask:radial-gradient(farthest-side,transparent calc(100% - 2.2px),#000 calc(100% - 1.8px));
     animation:spin 1.1s linear infinite;
   }
+  .iconos{display:inline-flex;align-items:center;gap:5px;margin-right:2px}
+  .iconos img{width:16px;height:16px;border-radius:5px;background:#fff;box-shadow:0 0 0 1px var(--line);display:block;animation:spinIn .42s var(--ease) both}
+  .iconos .ph{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--line2);border-top-color:#c2c2cc;display:block;animation:spin .9s linear infinite}
+  .iconos .ph:nth-child(2){animation-delay:.15s}
+  .iconos .ph:nth-child(3){animation-delay:.3s}
+  @keyframes spinIn{from{opacity:0;transform:rotate(-90deg) scale(.55)}to{opacity:1;transform:none}}
   .thinking .txt{
     font-size:14.5px;font-weight:500;
     background:linear-gradient(90deg,#a5a5ae 0%,#3a3a42 35%,#0d0d10 50%,#3a3a42 65%,#a5a5ae 100%);
@@ -426,7 +432,7 @@
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.2.1";
+  var VERSION = "4.3.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -825,6 +831,32 @@
   function estado(txt){
     return '<div class="thinking"><span class="orbit"><span class="core"></span></span><span class="txt">' + txt + '</span></div>';
   }
+  function iconosCargando(el){
+    var t = el && el.querySelector(".thinking");
+    if(!t || t.querySelector(".iconos")) return;
+    var box = document.createElement("span");
+    box.className = "iconos";
+    box.innerHTML = '<i class="ph"></i><i class="ph"></i><i class="ph"></i>';
+    t.insertBefore(box, t.firstChild);
+  }
+  function iconosFuentes(el, urls){
+    var t = el && el.querySelector(".thinking");
+    if(!t) return;
+    var box = t.querySelector(".iconos");
+    if(!box){ box = document.createElement("span"); box.className = "iconos"; t.insertBefore(box, t.firstChild); }
+    box.innerHTML = "";
+    (urls || []).slice(0,4).forEach(function(u, i){
+      var host = "";
+      try{ host = new URL(u).hostname; }catch(e){ return; }
+      if(!host) return;
+      var im = document.createElement("img");
+      im.src = "https://www.google.com/s2/favicons?sz=64&domain=" + encodeURIComponent(host);
+      im.alt = "";
+      im.referrerPolicy = "no-referrer";
+      im.style.animationDelay = (i * 70) + "ms";
+      box.appendChild(im);
+    });
+  }
   function ponEstado(el, txt){
     var t = el && el.querySelector(".thinking .txt");
     if(t){ t.textContent = txt; return; }
@@ -898,9 +930,11 @@
     var fuentes = [];
     if(debeBuscar(text)){
       ponEstado(bubble, "Buscando en la web…");
+      iconosCargando(bubble);
       var res = await buscaWebApp(text);
       if(res){
         fuentes = res.slice(0,5);
+        iconosFuentes(bubble, res.map(function(r){ return r.url; }));
         contexto += "[Resultados de búsqueda web para: " + text + "]\n" +
           res.map(function(r,i){ return (i+1) + ". " + r.titulo + " (" + r.url + ")\n" + (r.texto||""); }).join("\n") +
           "\n\nUsa estos resultados como fuente principal, di la fecha si aparece y menciona de dónde sale. Si no bastan, dilo.\n\n";
