@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.26.0";
+  var VERSION = "4.26.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1075,7 +1075,7 @@ try{
 
   /* ---------- generar imagen y entregar archivos ---------- */
   var RE_VERBO_IMG = /^(vale[, ]+)?(por favor[, ]+)?(dib[úu]jame|dibuja|p[íi]ntame|pinta|il[úu]strame|ilustra|gen[ée]rame|genera|cr[ée]ame|crea|hazme|haz|dise[ñn]ame|dise[ñn]a)\b/i;
-  var RE_NO_IMG = /\b(texto|redacci[oó]n|tabla|csv|json|c[oó]digo|programa|script|plan|lista|correo|email|e-mail|informe|resumen|explicaci[oó]n|poema|canci[oó]n|historia|cuento|guion|esquema|apuntes|ejercicio|problema|traduce|traducci[oó]n|presupuesto|carta|mensaje)\b/i;
+  var RE_NO_IMG = /\b(texto|redacci[oó]n|tabla|csv|json|c[oó]digo|programa|script|plan|lista|correo|email|e-mail|informe|documento|archivo|pdf|word|docx|excel|powerpoint|pptx|diapositivas|presentaci[oó]n|resumen|explicaci[oó]n|poema|canci[oó]n|historia|cuento|guion|esquema|apuntes|ejercicio|problema|traduce|traducci[oó]n|presupuesto|carta|mensaje)\b/i;
   var RE_NOMBRE_IMG = /\b(imagen|im[aá]gen|foto|ilustraci[oó]n|dibujo|logo|logotipo|cartel|p[oó]ster|avatar|icono|portada|fondo de pantalla|wallpaper|boceto|render)\b/i;
   var RE_ACLARA = /\b(qu[eé] es|qu[eé] significa|explica|expl[ií]came|diferencia|c[oó]mo funciona|para qu[eé] sirve)\b/i;
   var RE_PIDE_OTRA = /^(s[íi][, ]*)?(hazla|hazlo|h[áa]zmela|h[áa]zmel[oa]|gen[ée]rala|generala|dib[úu]jala|hazla ya|otra vez|venga)(\s+(otra vez|ya|pues|mismo|igual))?[.!]?$/i;
