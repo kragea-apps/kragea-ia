@@ -132,3 +132,10 @@ Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo q
 ## 23:05 — los respaldos ya están haciendo su trabajo
 - Ahora mismo OpenRouter tiene la cuota diaria de modelos gratis agotada (`429 free-models-per-day`) y las dos patas principales de Groq devuelven vacío. Aun así la mezcla contesta bien: **12/12** en la batería general, con la respuesta saliendo de Workers/mistral, Gemini, Cohere, UnoRouter y la tanda nueva de Groq.
 - Barrido de OpenRouter (18 modelos gratis): **bloqueado hoy por cuota**. Candidatos apuntados para la ronda de las 9:30: gemma-4-26b, gemma-4-31b, lfm-3-1.7b, particle-1, intellect-4, flint-v1.1. `scaledown/toolcall` no sirve (exige herramientas). Los de lyria son de música.
+
+
+## Ciclo automatico 2027-01-01T23:19:39
+- Cadena: workers:@cf/qwen/qwen2.5-coder-32b-instruct → workers:@cf/mistralai/mistral-small-3.1-24b-instruct → groq:qwen/qwen3.8-27b → groq:allam-2-7b → unorouter:allam-2-7b:free → unorouter:agnes-3.0-flash:free → groq:openai/gpt-oss-safeguard-20b → unorouter:solar-mini-4.5:free → unorouter:qwen4-35b-a3b:free
+- Bateria: 8/8 (100.0%, medio 6.60s)
+- App viva: http 200, contesta=True
+- Propuestas de ascenso: workers:@cf/qwen/qwen2.5-coder-32b-instruct
