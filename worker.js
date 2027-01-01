@@ -769,6 +769,35 @@ export default {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
       }
+      /* Generacion de texto para las rondas de entrenamiento. La clave de Cohere se queda
+         en el worker: el script de entrenamiento nunca la ve. */
+      if (body.solo === "genera") {
+        const tema = String(body.tema || "").slice(0, 400);
+        const n = Math.max(1, Math.min(12, Number(body.n) || 6));
+        const pideGen = "Genera " + n + " ejemplos de entrenamiento sobre: " + tema + ".\n" +
+          "Formato: una linea JSON por ejemplo, sin numerar y sin texto alrededor, con esta forma exacta:\n" +
+          '{"messages":[{"role":"user","content":"pregunta del usuario"},{"role":"assistant","content":"respuesta clara y util, en espanol de Espana, entre 60 y 700 caracteres"}]}\n' +
+          "Sin datos personales, sin la palabra gratis ni gratuito, sin emojis.";
+        const intentos = [];
+        let texto = "";
+        for (const m of ["command-a-03-2025", "command-r-plus-08-2024"]) {
+          try {
+            const r = await fetch("https://api.cohere.com/v2/chat", {
+              method: "POST",
+              headers: { "Authorization": "Bearer " + (env.COHERE_KEY || ""), "Content-Type": "application/json" },
+              body: JSON.stringify({ model: m, messages: [{ role: "user", content: pideGen }], max_tokens: 2000 }),
+            });
+            if (!r.ok) { intentos.push(m + " " + r.status); continue; }
+            const j = await r.json();
+            const t = String((j.message && j.message.content && j.message.content.map(function (c) { return c.text || ""; }).join("")) || "").trim();
+            if (t) { texto = t; intentos.push(m + " OK"); break; }
+            intentos.push(m + " vacio");
+          } catch (e) { intentos.push(m + " " + String(e).slice(0, 60)); }
+        }
+        return new Response(JSON.stringify({ ok: !!texto, texto: texto, intentos: intentos }), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
       if (body.solo === "groq-modelos") {
         try {
           const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { "Authorization": "Bearer " + (env.GROQ_KEY || "") } });
@@ -866,6 +895,9 @@ export default {
         conLimite(pideOpenRouter(), 3500, ""),
         conLimite(pideGemini(), 3500, ""),
         conLimite(pideCohere(), 3500, ""),
+        /* Ascendido a la mezcla clasica (100 % y 0,57 s en la muestra). Solo entra en preguntas
+           que huelen a codigo: asi no gasta neuronas de Workers AI en charla normal. */
+        conLimite((/c[oó]digo|funci[oó]n|programa|script|python|javascript|typescript|\bjava\b|\bsql\b|\bbug\b|bucle|\bclase\b|\bdef\b|\breturn\b|variable|\bhtml\b|\bcss\b|\bjson\b|\bapi\b|compila|depura|error de sintaxis/i.test(String(((body.messages || []).filter(function (m) { return m.role === "user"; }).pop() || {}).content || ""))) ? pideWorkers("@cf/qwen/qwen2.5-coder-32b-instruct") : Promise.resolve(""), 6000, ""),
         conLimite(pideRespaldo(), 14000, ""),
       ]);
       /* Una respuesta corta y correcta (por ejemplo "391") también vale: antes se tiraban las de menos de 40 caracteres y la mezcla se quedaba vacía. */
@@ -873,7 +905,12 @@ export default {
          y no se pasa por la síntesis, que tiende a envolver el código en prosa y a romperlo. */
       const esCodigo = /c[oó]digo|funci[oó]n|programa|script|python|javascript|typescript|\bjava\b|\bsql\b|\bbug\b|bucle|\bclase\b|\bdef\b|\breturn\b|variable|\bhtml\b|\bcss\b|\bjson\b|\bapi\b|compila|depura|error de sintaxis/i.test(ultimoTexto);
       const conIndice = partes.map(function (t, i) { return { t: t, i: i }; });
-      if (esCodigo) conIndice.sort(function (a, b) { return (a.i === 7 ? -1 : 0) - (b.i === 7 ? -1 : 0); });
+      /* En codigo manda el que mejor programa: primero el coder de Workers AI, luego Cohere
+         (8/8 medido en la bateria de codigo) y despues el resto. */
+      if (esCodigo) {
+        const pref = function (i) { return i === 9 ? 0 : (i === 8 ? 1 : (i === 7 ? 2 : 3)); };
+        conIndice.sort(function (a, b) { return pref(a.i) - pref(b.i); });
+      }
       const validas = conIndice.filter(function (x) { return x.t && String(x.t).trim().length > 0; }).map(function (x) { return x.t; });
       let texto = validas[0] || "";
       let sintetizado = false;
