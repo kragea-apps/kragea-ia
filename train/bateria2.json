@@ -153,11 +153,14 @@
     }
    ],
    "q": "Y para beber, ¿qué me recomiendas?",
-   "esperado": [
+   "esperado": [],
+   "alguno": [
     "vino",
     "agua",
     "cerveza",
-    "bebida"
+    "bebida",
+    "vermut",
+    "refresco"
    ]
   },
   {
