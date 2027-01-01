@@ -405,6 +405,10 @@
     /* Menú de modelos: en pantalla estrecha ocupa el ancho y nunca se sale por arriba */
     .modelmenu{left:12px;right:12px;min-width:0;bottom:104px;max-height:50vh;overflow-y:auto;overscroll-behavior:contain}
     .modelmenu button{padding:10px 12px}
+    /* Ajustes: la etiqueta encima y el desplegable a lo ancho, para que no se corte el texto */
+    .setrow{flex-direction:column;align-items:stretch;gap:6px}
+    .setrow select{max-width:100%;width:100%}
+    #listaModelos li{font-size:13.5px}
   }
 </style>
 </head>
@@ -661,7 +665,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.37.1";
+  var VERSION = "4.37.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -2402,10 +2406,14 @@ function pptxDesdeTexto(titulo, texto, pedido){
     var box = $("listaModelos"); if(!box) return;
     var filas = [
       ["Kraken Mini 3.5", "otros idiomas"],
-      ["Kraken Turbo 4.5", "el día a día, rápido"],
-      ["Kraken Flash 4", "refuerzo rápido en la mezcla"],
       ["Kraken Lite 4", "refuerzo en la mezcla"],
+      ["Kraken Flash 4", "refuerzo rápido en la mezcla"],
+      ["Kraken Pro 4", "textos largos y bien escritos"],
+      ["Kraken Turbo 4.5", "el día a día, rápido"],
+      ["Kraken Max 5", "rápido y con fuelle"],
       ["Kraken Ultra 5", "razonar y lo difícil"],
+      ["Kraken Ultra 6", "cuentas y paso a paso"],
+      ["Kraken Ultra 7", "lo más potente"],
       ["Kraken Alpha 5", "varios a la vez, una respuesta"],
       ["Kraken Vista", "entiende imágenes"],
       ["Kraken Lienzo", "crea imágenes"],
