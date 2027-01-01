@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.25.2";
+  var VERSION = "4.25.3";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1107,7 +1107,16 @@ try{
     var esc = function(s){ return String(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)").replace(/[\r\n\t]+/g," "); };
     var limpiaMd = function(s){ return String(s||"").replace(/\*\*/g,"").replace(/^#+\s*/,"").replace(/`/g,"").replace(/^[-*]\s+/,"- "); };
     var anchoMax = 88, lineas = [];
-    var parrafos = String(texto||"").replace(/\r/g,"").split("\n");
+    var cuerpo = String(texto||"").replace(/\r/g,"");
+    var prim = cuerpo.split("\n").filter(function(l){ return String(l).replace(/[*_`#>]/g,"").trim(); })[0] || "";
+    if(prim.replace(/[*_`#>]/g,"").trim() === String(titulo||"").replace(/[*_`#>]/g,"").trim()){
+      var yaQuitada = false;
+      cuerpo = cuerpo.split("\n").filter(function(l){
+        if(!yaQuitada && String(l).replace(/[*_`#>]/g,"").trim() === prim.replace(/[*_`#>]/g,"").trim()){ yaQuitada = true; return false; }
+        return true;
+      }).join("\n");
+    }
+    var parrafos = cuerpo.split("\n");
     for (var i=0;i<parrafos.length;i++){
       var p = limpiaMd(parrafos[i]).replace(/[ \t]+/g," ").trim();
       if(!p){ lineas.push(""); continue; }
@@ -1163,6 +1172,18 @@ try{
     var bytes = new Uint8Array(out.length);
     for (var b=0;b<out.length;b++) bytes[b] = out.charCodeAt(b) & 0xFF;
     return bytes;
+  }
+  function quitaAvisosArchivo(t){
+    var mal = /(copiar? (este|el|mi) texto|exporta(r|rlo)? (este|el|mi) texto|en tu (procesador|editor)|guardar(lo)? como pdf|convi[eé]rtelo a pdf|exporta(r)? a pdf|puedes copiar)/i;
+    var ls = String(t||"").split("\n"), out = [];
+    for (var i=0;i<ls.length;i++){
+      var l = ls[i];
+      var limpia = l.replace(/[*_`#>]/g,"").trim();
+      if(limpia && mal.test(limpia)) continue;
+      out.push(l);
+    }
+    var res = out.join("\n").replace(/\n{3,}/g,"\n\n").trim();
+    return res || String(t||"").trim();
   }
   function tituloDoc(texto, pedido){
     var l = String(texto||"").replace(/\r/g,"").split("\n");
@@ -1724,6 +1745,7 @@ try{
           answer = await askProxy(messages.concat([{role:"assistant", content:String(answer)}, {role:"user", content:"No repitas mi mensaje ni lo parafrasees. Contesta a lo que te he pedido, en dos o tres frases."}]), 400, MODELO_RAPIDO);
         }catch(e){ answer = "Creo que no te he entendido. ¿Me lo dices de otra forma?"; }
       }
+      answer = quitaAvisosArchivo(answer);
       bubble.innerHTML = fmt(answer);
       if(fuentes.length){
         var fdiv = document.createElement("div");
