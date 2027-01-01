@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.25.0";
+  var VERSION = "4.25.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1597,7 +1597,7 @@ try{
       var mNueva = String(text).match(RE_IMG_NUEVA);
       var sujeto = String(text).trim();
       var esSujetoCorto = enRachaImagen && sujeto.length >= 3 && sujeto.length <= 90 &&
-        !/[?¿]/.test(sujeto) && !RE_TAREA.test(sujeto) && !/^(gracias|vale|ok|hola)\b/i.test(sujeto);
+        !/[?¿]/.test(sujeto) && !RE_TAREA.test(sujeto) && !RE_PIDE_ARCHIVO.test(sujeto) && !RE_PIDE_PDF.test(sujeto) && !/^(gracias|vale|ok|hola)\b/i.test(sujeto);
       if(pideImagen(text)) promptImg = text;
       else if(esSujetoCorto) promptImg = sujeto;
       else if(RE_PIDE_OTRA.test(text) && ultimaImagen) promptImg = ultimaImagen;
