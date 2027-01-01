@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.28.5";
+  var VERSION = "4.29.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -868,6 +868,7 @@ try{
     if(S.notes.length){
       parts.push("Cosas que el usuario te ha enseñado y debes tener siempre en cuenta:\n" + S.notes.map(function(n){return "- "+n;}).join("\n"));
     }
+    parts.push("Si te piden una presentación, diapositivas o slides: responde solo con las diapositivas, sin introducción ni cierre. Cada diapositiva empieza por una línea 'Diapositiva k – Título' y debajo lleva entre 2 y 4 puntos que empiecen por '- '. Devuelve exactamente el número de diapositivas que te piden; si no dan número, seis. No repitas el título del documento en la primera diapositiva: esa primera también es un apartado con sus puntos.");
     parts.push("Si te piden un documento, informe, carta, memoria o archivo, entrega el contenido directamente y sin avisos: nunca digas que no puedes crear un PDF ni le pidas al usuario que copie, pegue o exporte nada. La app le da el archivo con un botón de descarga.");
     parts.push("Responde ahora a su último mensaje.");
     return parts.join("\n\n");
@@ -1383,7 +1384,9 @@ function pptxDesdeTexto(titulo, texto, pedido){
   if(nPed > 0){
     while(slides.length < nPed){
       var idx = -1, maxL = 1;
-      for(var z=0; z<slides.length; z++){ if(slides[z].lineas.length > maxL){ maxL = slides[z].lineas.length; idx = z; } }
+      // primero se parte un apartado con 3 o más puntos, para que la continuación no quede con una sola viñeta
+      for(var z=0; z<slides.length; z++){ if(slides[z].lineas.length >= 3 && slides[z].lineas.length > maxL){ maxL = slides[z].lineas.length; idx = z; } }
+      if(idx < 0){ maxL = 1; for(var z2=0; z2<slides.length; z2++){ if(slides[z2].lineas.length > maxL){ maxL = slides[z2].lineas.length; idx = z2; } } }
       if(idx < 0) break;
       var sl = slides[idx], mitad = Math.ceil(sl.lineas.length/2);
       slides.splice(idx, 1, {titulo: sl.titulo, lineas: sl.lineas.slice(0,mitad)}, {titulo: sl.titulo + " (cont.)", lineas: sl.lineas.slice(mitad)});
