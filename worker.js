@@ -438,12 +438,12 @@ export default {
     if (body.mezclar) {
       const msgs = body.messages || [];
       const tope = Math.min(body.max_tokens || 800, 1200);
-      const pideGroq = async (modelo) => {
+      const pideGroq = async (modelo, mensajes) => {
         try {
           const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
             method: "POST",
             headers: { "Authorization": "Bearer " + env.GROQ_KEY || "", "Content-Type": "application/json" },
-            body: JSON.stringify({ model: modelo, messages: msgs, max_tokens: tope, temperature: 0.6, reasoning_effort: "low" }),
+            body: JSON.stringify({ model: modelo, messages: mensajes || msgs, max_tokens: tope, temperature: 0.6, reasoning_effort: "low" }),
           });
           if (!r.ok) return "";
           const j = await r.json();
@@ -703,7 +703,7 @@ export default {
         const etiquetas = ["A", "B", "C"];
         const bloque = tres.map(function (t, i) { return etiquetas[i] + ") " + t; }).join("\n\n");
         const pide = "Varias respuestas a la misma pregunta, escritas por modelos distintos.\n\n" + bloque +
-          "\n\nEscribe UNA sola respuesta final mejor que todas ellas: quédate con los datos correctos de cada una, si dos se contradicen elige lo que sea verdad y descarta el error, ordena las ideas de lo general a lo concreto, cuida la claridad y no repitas la pregunta. Escribe como UNA sola persona: un único tono y un único estilo de principio a fin, el de Kraken IA (español de España, claro, directo, cercano y profesional). No mezcles estilos ni registros: nada de listas si la pregunta no las pide, nada de palabras o frases sueltas en inglés, nada de encabezados ni etiquetas, nada de repetir la misma idea dos veces con otras palabras; el lector no debe notar que detrás hubo varias respuestas. No te presentes ni saludes: nunca empieces con un saludo, con tu nombre ni con una frase de relleno; empieza directamente por la respuesta. Respeta al máximo el formato y las restricciones que pida la pregunta: si pide solo un número, una hora o una frase, devuelve solo eso; si prohíbe una letra o una palabra, no la uses; si pide exactamente algo, no añadas nada. No menciones que había varias respuestas ni las etiquetas A/B/C. Español de España, directo, sin relleno. Responde solo con la respuesta final.";
+          "\n\nEscribe UNA sola respuesta final mejor que todas ellas: quédate con los datos correctos de cada una, si dos se contradicen elige lo que sea verdad y descarta el error, ordena las ideas de lo general a lo concreto, cuida la claridad y no repitas la pregunta. Escribe como UNA sola persona: un único tono y un único estilo de principio a fin, el de Kraken IA (español de España, claro, directo, cercano y profesional). No mezcles estilos ni registros: nada de listas si la pregunta no las pide, nada de palabras o frases sueltas en inglés, nada de encabezados ni etiquetas, nada de repetir la misma idea dos veces con otras palabras; el lector no debe notar que detrás hubo varias respuestas. No te presentes ni saludes: nunca empieces con un saludo, con tu nombre ni con una frase de relleno; empieza directamente por la respuesta. Respeta al máximo el formato y las restricciones que pida la pregunta: si pide solo un número, una hora o una frase, devuelve solo eso; si prohíbe una letra o una palabra, no la uses; si pide exactamente algo, no añadas nada; si pide un número concreto de frases o de palabras, cuéntalas una a una antes de responder y ajusta para dar exactamente esa cantidad. No menciones que había varias respuestas ni las etiquetas A/B/C. Español de España, directo, sin relleno. Responde solo con la respuesta final.";
         const j = await conLimite(sintetiza(pide, tope), 9000, "");
         if (j && j.length > 30) { texto = j; sintetizado = true; }
       }
@@ -722,7 +722,8 @@ export default {
       if (letraProhibida && texto) {
         for (let k = 0; k < 2; k++) {
           if (!new RegExp(letraProhibida, "i").test(texto)) break;
-          const c = await corrige("Petición original: " + ultimoTexto + "\n\nEscribe TRES frases distintas que cumplan la restricción: ninguna puede contener la letra " + letraProhibida + " ni una sola vez (ni mayúscula ni minúscula, ni con tilde). Revisa cada palabra antes de escribirla y cambia por sinónimos las que la tengan. Una frase por línea, sin numerar y sin nada más.");
+          const pedido = "Petición original: " + ultimoTexto + "\n\nEscribe CINCO frases distintas que cumplan la restricción: ninguna puede contener la letra " + letraProhibida + " ni una sola vez (ni mayúscula ni minúscula, ni con tilde). Revisa cada palabra antes de escribirla y cambia por sinónimos las que la tengan. Una frase por línea, sin numerar y sin nada más.";
+          const c = (k === 0) ? await corrige(pedido) : ((await conLimite(pideGroq("openai/gpt-oss-120b", [{ role: "user", content: pedido }]), 8000, "")) || await corrige(pedido));
           if (c) {
             const cands = c.split(/\n+/).map(function (x) { return x.replace(/^[-\d.)\s]+/, "").trim(); }).filter(function (x) { return x.length > 3; });
             const buena = cands.filter(function (t) { return !new RegExp(letraProhibida, "i").test(t); })[0];
@@ -736,6 +737,25 @@ export default {
       if (pideExacto && texto && texto.length > 60) {
         const c = await corrige("Recorta esta respuesta para que cumpla la petición al pie de la letra y no añada nada de más.\n\nPetición original: " + ultimoTexto + "\n\nRespuesta actual: " + texto + "\n\nDevuelve solo lo que se pide, con el formato pedido y sin explicaciones ni frases de relleno.");
         if (c) texto = c;
+      }
+      /* Numero exacto de palabras o de frases: se cuenta y se corrige con el dato delante. */
+      const numEs = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
+      const N = "(\\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)";
+      const mPal = ultimoTexto.match(new RegExp("(?:exactamente\\s+)?\\b" + N + "\\s+palabras\\b", "i"));
+      const mFra = ultimoTexto.match(new RegExp("\\b" + N + "\\s+frases\\b", "i"));
+      if ((mPal || mFra) && texto) {
+        const tipo = mPal ? "palabras" : "frases";
+        const crudo = String((mPal ? mPal[1] : mFra[1]) || "").toLowerCase();
+        const objetivo = parseInt(/^\d+$/.test(crudo) ? crudo : (numEs[crudo] || 0), 10);
+        const cuenta = (t) => tipo === "palabras"
+          ? String(t).trim().split(/\s+/).filter(Boolean).length
+          : (String(t).match(/[.!?…]+/g) || []).length;
+        for (let k = 0; k < 2; k++) {
+          const n = cuenta(texto);
+          if (n === objetivo) break;
+          const c = await corrige("Petición original: " + ultimoTexto + "\n\nRespuesta actual (" + n + " " + tipo + "): " + texto + "\n\nReescríbela para que tenga EXACTAMENTE " + objetivo + " " + tipo + ". Cuenta una a una antes de responder. Responde solo con la respuesta final, sin comentarios.");
+          if (c) texto = c;
+        }
       }
       if (esMate && texto) {
         const c = await corrige("Comprueba esta respuesta paso a paso y corrige el resultado si está mal.\n\nPregunta: " + ultimoTexto + "\n\nRespuesta dada: " + texto + "\n\nHaz la cuenta con cuidado (horas y minutos si es una hora, porcentajes, multiplicaciones). Si el resultado es correcto, devuelve la misma respuesta resumida. Si es incorrecto, devuelve la respuesta correcta. Responde solo con la respuesta final, breve.");
