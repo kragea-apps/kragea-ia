@@ -607,13 +607,29 @@ export default {
         }
         return "";
       };
-      /* Segunda tanda de respaldos: modelos gratis de Groq que responden y no son los de la mezcla.
-         Medidos el 01/01 23:03: qwen3.8-27b 429 ms, gpt-oss-safeguard-20b 143 ms, allam-2-7b con reintento. */
-      const pideGroqResp = async () => {
-        const lista = ["qwen/qwen3.8-27b", "openai/gpt-oss-safeguard-20b", "allam-2-7b"];
-        for (const m of lista) {
-          const t = await pideGroq(m);
-          if (t && String(t).trim()) return String(t).trim();
+      /* RESPALDOS-INICIO (bloque generado por train/ciclo.py: no editar a mano) */
+      const RESPALDOS = [
+        { via: "workers", modelo: "@cf/qwen/qwen2.5-coder-32b-instruct" },
+        { via: "workers", modelo: "@cf/mistralai/mistral-small-3.1-24b-instruct" },
+        { via: "groq", modelo: "qwen/qwen3.8-27b" },
+        { via: "groq", modelo: "allam-2-7b" },
+        { via: "unorouter", modelo: "allam-2-7b:free" },
+        { via: "unorouter", modelo: "agnes-3.0-flash:free" },
+        { via: "groq", modelo: "openai/gpt-oss-safeguard-20b" },
+        { via: "unorouter", modelo: "solar-mini-4.5:free" },
+        { via: "unorouter", modelo: "qwen4-35b-a3b:free" }
+      ];
+      /* RESPALDOS-FIN */
+      const pideRespaldo = async () => {
+        for (const r of RESPALDOS) {
+          try {
+            let t = "";
+            if (r.via === "unorouter") t = await pideUnoRouter(r.modelo);
+            else if (r.via === "groq") t = await pideGroq(r.modelo);
+            else if (r.via === "openrouter") t = await pideOpenRouter(r.modelo);
+            else if (r.via === "workers") t = await pideWorkers(r.modelo);
+            if (t && String(t).trim()) return String(t).trim();
+          } catch (e) {}
         }
         return "";
       };
@@ -768,12 +784,20 @@ export default {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
       }
-      if (body.solo === "groqresp") {
+      if (body.solo === "respaldos" || body.solo === "groqresp") {
         const t0 = Date.now();
-        const t = await conLimite(pideGroqResp(), 25000, "");
-        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, diagGQ: diagGQ }), {
+        const t = await conLimite(pideRespaldo(), 40000, "");
+        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, cadena: RESPALDOS.map(function (r) { return r.via + ":" + r.modelo; }), diagGQ: diagGQ, diagUR: diagUR }), {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
+      }
+      if (body.solo === "unorouter-modelos") {
+        try {
+          const r = await fetch("https://api.unorouter.com/v1/models", { headers: { "Authorization": "Bearer " + (env.UNOROUTER_KEY || "") } });
+          const j = await r.json();
+          const ids = ((j.data || j.models || [])).map(function (m) { return typeof m === "string" ? m : (m.id || m.name || ""); }).filter(Boolean);
+          return new Response(JSON.stringify({ status: r.status, total: ids.length, ids: ids }), { headers: { ...CORS, "Content-Type": "application/json" } });
+        } catch (e) { return new Response(JSON.stringify({ error: String(e) }), { headers: { ...CORS, "Content-Type": "application/json" } }); }
       }
       if (body.solo === "mistral") {
         const t0 = Date.now();
@@ -842,8 +866,7 @@ export default {
         conLimite(pideOpenRouter(), 3500, ""),
         conLimite(pideGemini(), 3500, ""),
         conLimite(pideCohere(), 3500, ""),
-        conLimite(pideUnoRouter(), 12000, ""),
-        conLimite(pideGroqResp(), 9000, ""),
+        conLimite(pideRespaldo(), 14000, ""),
       ]);
       /* Una respuesta corta y correcta (por ejemplo "391") también vale: antes se tiraban las de menos de 40 caracteres y la mezcla se quedaba vacía. */
       /* Preguntas de programación: manda la pata que mejor programa (Cohere, medida con la batería de código),
@@ -943,8 +966,7 @@ export default {
           async () => { const t = await pideGroq("openai/gpt-oss-120b"); return t; },
           async () => { const t = await pideGemini(["gemini-flash-latest", "gemini-flash-lite-latest"]); return t; },
           async () => { const t = await pideCohere(); return t; },
-          async () => { const t = await pideUnoRouter(); return t; },
-          async () => { const t = await pideGroqResp(); return t; },
+          async () => { const t = await pideRespaldo(); return t; },
         ];
         for (let vuelta = 0; vuelta < 2; vuelta++) {
           for (const intento of ultimoIntento) {
