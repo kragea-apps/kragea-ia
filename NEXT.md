@@ -39,5 +39,15 @@ Token limitado `kragea-ia-deploy` en la bóveda; despliega sin clave global. **F
 2. Kilo AI Gateway y Fireworks si no piden tarjeta.
 3. Rotar la clave global de Cloudflare: APARCADO por decisión de main. Bloqueado porque el diálogo de verificación de identidad deja el botón Verify deshabilitado al introducir el código de forma programática. No se le pide nada al usuario.
 
+
+## Programación y comprensión (01/01, tarde)
+- Baterías nuevas: `train/bateria2.json` + `train/evalua2.py` (el código se ejecuta de verdad con pruebas, no se lee a ojo).
+- Código: mezcla 7/8 → **8/8** y de 2,6 s a 0,8 s. Se consigue mandando las preguntas de código a la pata que mejor programa y saltándose la síntesis.
+- Medición por pata en código: **Cohere command-a 8/8 (0,67 s)**, Gemini 7/8, Groq no medible hoy (cuota).
+- Comprensión de instrucciones: **10/12**, con e7 (no hizo las preguntas que se le pedían) y e9 (contexto de la cena) como fallos, y e9 pasando en una repetición: hay variación entre pasadas.
+- Ejemplos de programación en entrenamiento: `data/rounds/2027-01-01-codigo.jsonl` (20 pares revisados a mano).
+- Candidata para mañana: `@cf/qwen/qwen2.5-coder-32b-instruct` en Workers AI (existe, hoy sin neuronas). Ya está como último recurso en preguntas de código.
+- Groq: se agota por rate limit con uso intenso y devuelve vacío; el respaldo lo tapa.
+
 ## Reglas del producto (no tocar)
 Sin datos personales · nunca "gratis/gratuito" · nunca "112" · sin emojis en la interfaz · azul #0f62fe solo acento · tiene que leerse como IA, nunca mar · publicar sin pedir permiso · nunca gastar dinero · comprobar cada cambio en la app viva antes de publicar.
