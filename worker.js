@@ -563,6 +563,29 @@ export default {
         }
         return "";
       };
+      /* Patas de respaldo: modelos gratis de UnoRouter, que entran al final de la cadena.
+         Orden por medida: primero el que responde mejor y más rápido; el de emojis, el último. */
+      const diagUR = [];
+      const pideUnoRouter = async (modeloUR) => {
+        const clave = env.UNOROUTER_KEY || "";
+        if (!clave) return "";
+        const modelos = modeloUR ? [String(modeloUR)] : ["solar-mini-4.5:free", "allam-2-7b:free", "qwen4-35b-a3b:free"];
+        for (const m of modelos) {
+          try {
+            const r = await conLimite(fetch("https://api.unorouter.com/v1/chat/completions", {
+              method: "POST",
+              headers: { "Authorization": "Bearer " + clave, "Content-Type": "application/json" },
+              body: JSON.stringify({ model: m, messages: msgs, max_tokens: tope }),
+            }), 12000, null);
+            if (!r || !r.ok) { diagUR.push(m + " " + (r ? r.status : "timeout")); continue; }
+            const j = await r.json();
+            const t = String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "").trim();
+            if (t) return t;
+            diagUR.push(m + " vacio");
+          } catch (e) { diagUR.push(m + " " + String(e).slice(0, 60)); }
+        }
+        return "";
+      };
       const sintetiza = async (instruccion, topeS) => {
         const topeS2 = topeS || 600;
         if (env.COHERE_KEY) {
@@ -707,6 +730,13 @@ export default {
           return new Response(JSON.stringify({ status: r.status, total: ids.length, ids: ids }), { headers: { ...CORS, "Content-Type": "application/json" } });
         } catch (e) { return new Response(JSON.stringify({ error: String(e) }), { headers: { ...CORS, "Content-Type": "application/json" } }); }
       }
+      if (body.solo === "unorouter") {
+        const t0 = Date.now();
+        const t = await conLimite(pideUnoRouter(body.modeloGH ? String(body.modeloGH) : null), 25000, "");
+        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, diagUR: diagUR }), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
       if (body.solo === "mistral") {
         const t0 = Date.now();
         const t = await conLimite(pideWorkers("@cf/mistralai/mistral-small-3.1-24b-instruct"), 20000, "");
@@ -774,6 +804,7 @@ export default {
         conLimite(pideOpenRouter(), 3500, ""),
         conLimite(pideGemini(), 3500, ""),
         conLimite(pideCohere(), 3500, ""),
+        conLimite(pideUnoRouter(), 12000, ""),
       ]);
       /* Una respuesta corta y correcta (por ejemplo "391") también vale: antes se tiraban las de menos de 40 caracteres y la mezcla se quedaba vacía. */
       /* Preguntas de programación: manda la pata que mejor programa (Cohere, medida con la batería de código),
@@ -873,6 +904,7 @@ export default {
           async () => { const t = await pideGroq("openai/gpt-oss-120b"); return t; },
           async () => { const t = await pideGemini(["gemini-flash-latest", "gemini-flash-lite-latest"]); return t; },
           async () => { const t = await pideCohere(); return t; },
+          async () => { const t = await pideUnoRouter(); return t; },
         ];
         for (let vuelta = 0; vuelta < 2; vuelta++) {
           for (const intento of ultimoIntento) {
