@@ -591,7 +591,7 @@
     <li><b>Qué es.</b> Un asistente de inteligencia artificial generalista, construido sobre un modelo de lenguaje abierto. Sirve para todo: escribir, explicar, resumir, ideas y dudas del día a día.</li>
     <li><b>Cómo aprende.</b> Con lo que le enseñas en Memoria y con las rondas de entrenamiento. Poco a poco sabe más y responde mejor.</li>
     <li><b>Qué hace sola.</b> Busca en internet cuando la pregunta lo necesita y cita de dónde lo saca. Lee los archivos y las fotos que le pasas. Y si le pides una imagen, la crea.</li>
-    <li><b>Motor.</b> Varios cerebros trabajando en equipo: <b>Kraken Ultra 5</b> para razonar, <b>Kraken Turbo 4.5</b> para lo del día a día, <b>Kraken Mini 3.5</b> para otros idiomas, <b>Kraken Pro 4</b> para textos largos y bien escritos, <b>Kraken Flash 4</b> y <b>Kraken Lite 4</b> como refuerzo en la mezcla y <b>Kraken Alpha 5</b> cuando varios contestan a la vez y se juntan en una sola respuesta. Todo a través de un proxy propio, sin credenciales en el navegador.</li>
+    <li><b>Motor.</b> Varios cerebros trabajando en equipo: <b>Kraken Ultra 7</b> y <b>Kraken Ultra 6</b> para razonar, <b>Kraken Turbo 4.5</b> para lo del día a día, <b>Kraken Mini 3.5</b> para otros idiomas, <b>Kraken Pro 4</b> para textos largos y bien escritos, <b>Kraken Flash 4</b> y <b>Kraken Lite 4</b> como refuerzo, y <b>Kraken Alpha 5</b> cuando varios contestan a la vez y se juntan en una sola respuesta con una sola voz. Todo a través de un proxy propio, sin credenciales en el navegador.</li>
     <li><b>Qué no hace.</b> No edita fotos que ya existen (las describe y crea una nueva) y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
     <li><b>Privacidad.</b> Si entras con tu cuenta de Kragea, tus conversaciones se guardan en tu cuenta y se sincronizan entre tus dispositivos; si no entras, se quedan solo en este navegador. Lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
     
@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.34.1";
+  var VERSION = "4.35.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -916,7 +916,7 @@ try{
     ultra6:    {modelo:"openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", tope:1200, nombre:"Kraken Ultra 6", papel:"cuentas y razonamiento paso a paso"},
     ultra7:    {modelo:"openrouter/nvidia/nemotron-3.5-super-vl:free", tope:1200, nombre:"Kraken Ultra 7", papel:"lo mas potente en abierto: razonamiento y vision"},
     coro:      {nombre:"Kraken Alpha 5", papel:"varios modelos a la vez + sintesis"},
-    mezcla:    ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+    mezcla:    ["openrouter/nvidia/nemotron-3.5-super-vl:free", "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "openai/gpt-oss-120b", "openai/gpt-oss-20b"],
     respaldo:  ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "aihorde:anonimo"],
     vision:    ["@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.2-11b-vision-instruct", "@cf/google/gemma-3-12b-it"],
     imagen:    ["@cf/black-forest-labs/flux-1-schnell", "@cf/stabilityai/stable-diffusion-xl-base-1.0"],
