@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.27.0";
+  var VERSION = "4.27.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1090,7 +1090,7 @@ try{
     if(RE_VERBO_IMG.test(q)) return true;
     return false;
   }
-  var RE_PIDE_ARCHIVO = /(m[áa]ndame|env[íi]ame|p[áa]same|genera|cr[ée]a|hazme|descarga)[^.]{0,50}(archivo|documento|csv|txt|pdf|texto plano|tabla|informe|lista)/i;
+  var RE_PIDE_ARCHIVO = /(m[áa]ndame|env[íi]ame|p[áa]same|genera|cr[ée]a|hazme|descarga)[^.]{0,50}(archivo|documento|csv|txt|pdf|texto plano|tabla|informe|lista|presentaci[oó]n|diapositivas|slides|pptx|powerpoint)/i;
   var RE_PIDE_PDF = /(pdf|documento|informe|carta|memoria|dossier|apuntes|gu[íi]a)/i;
 
   async function generaImagenApp(prompt){
