@@ -63,5 +63,24 @@ Token limitado `kragea-ia-deploy` en la bóveda; despliega sin clave global. **F
 - NVIDIA: cuenta bloqueada ("contact support"). Ticket APARCADO por decisión de main. Sus modelos ya se usan gratis por OpenRouter.
 - Pendiente mañana, por orden: medir Mistral Small y **Nemotron 3 Ultra 550B** (`nvidia/nemotron-3-ultra-550b-a55b:free`, el más grande disponible), y si rinden, nombre de Kraken y al selector.
 
+
+## Barrido de proveedores gratis (01/01, tarde) — DeepSeek
+Probados uno a uno, con prueba real. **Ninguno da DeepSeek gratis hoy sin dinero.**
+- Groq: 11 modelos, ninguno DeepSeek (retirados).
+- OpenRouter: 27 DeepSeek, ninguno gratis.
+- Workers AI: tiene deepseek-v4.1-flash-1214 pero "not available on the Workers Free plan".
+- Vaaya: nivel gratis cerrado; exige GitHub de +90 días (Kragea tiene 2 días) o 1 $.
+- Pollinations: DeepSeek de pago; los créditos de misiones no cubren modelos de pago.
+- LLM7: 74 modelos, ninguno gratis; sus DeepSeek son "pro".
+- OVHcloud: los modelos de chat son de pago (gratis solo no-chat).
+- Cerebras: los 5 $ de crédito gratis piden método de pago. Su gpt-oss-120b va a ~3.000 t/s (6x Groq): interesante si algún día hay tarjeta.
+- OpenCode Zen: DeepSeek a 0,12 $/M. De pago.
+- UnoRouter: cuenta y clave creadas y funcionando (241 modelos). Tiene `deepseek-v4.1-flash-1214:free`, pero con **2,7 % de éxito y 22,75 s** de latencia: inservible como pata. Sus otros :free (qwen4-35b, sensenova-6.9-flash, solar-mini-4.5) son cantera para otra ronda.
+- Sin probar: OrcaRouter, Openference.
+Bóveda: "UnoRouter API key (Kraken IA)" y "Vaaya API key (Kraken IA)".
+
+## Arreglo importante de fiabilidad (01/01)
+Las patas de Groq devolvían vacío no por límite de peticiones: **los modelos de razonamiento se gastan el presupuesto pensando**. Ahora, si vuelve vacío, se reintenta una vez con el triple de margen. Verificado: con 30 tokens antes vacío, ahora contesta.
+
 ## Reglas del producto (no tocar)
 Sin datos personales · nunca "gratis/gratuito" · nunca "112" · sin emojis en la interfaz · azul #0f62fe solo acento · tiene que leerse como IA, nunca mar · publicar sin pedir permiso · nunca gastar dinero · comprobar cada cambio en la app viva antes de publicar.
