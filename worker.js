@@ -219,12 +219,33 @@ async function buscaWeb1(q, env0) {
     }
   }
   finales.sort(function (a, b) { return b.puntos - a.puntos; });
+  /* Kraken Pro 4 ordena los resultados por relevancia real antes de quedarse con los seis primeros. */
+  let reordenado = false;
+  if (finales.length > 2 && env0 && env0.COHERE_KEY) {
+    try {
+      const docs = finales.slice(0, 8).map(function (it) { return String((it.titulo || "") + ". " + (it.texto || "")).slice(0, 800); });
+      const rr = await conLimite(fetch("https://api.cohere.com/v2/rerank", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + env0.COHERE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "rerank-v3.5", query: limpia, documents: docs, top_n: docs.length }),
+      }), 2200, null);
+      if (rr && rr.ok) {
+        const jr = await rr.json();
+        const orden = (jr.results || []).map(function (x) { return x.index; });
+        if (orden.length === finales.slice(0, 8).length) {
+          const reorden = orden.map(function (i) { return finales[i]; }).filter(Boolean);
+          finales = reorden.concat(finales.slice(8));
+          reordenado = true;
+        }
+      }
+    } catch (e) {}
+  }
   finales = finales.slice(0, 6);
   const paginas = await Promise.all(finales.slice(0, 2).map(function (it) { return conLimite(leePagina(it.url), 2600, ""); }));
   for (let i = 0; i < paginas.length; i++) {
     if (paginas[i]) finales[i].texto = (finales[i].texto || "") + " — " + paginas[i];
   }
-  return { ok: finales.length > 0, consulta: limpia, resultados: finales, fuentes: res.map(function (r) { return r.fuente + ":" + (r.resultados || []).length; }) };
+  return { ok: finales.length > 0, consulta: limpia, resultados: finales, reordenado: reordenado, fuentes: res.map(function (r) { return r.fuente + ":" + (r.resultados || []).length; }) };
 }
 
 function conLimite(promesa, ms, porDefecto) {
@@ -314,19 +335,33 @@ async function generaImagen(prompt, env, solo) {
     }
     return "";
   };
-  const nombres = ["gemini-2.5-flash-image", "@cf/black-forest-labs/flux-1-schnell", "@cf/stabilityai/stable-diffusion-xl-base-1.0"];
+  const pollinations = async () => {
+    try {
+      const u = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=768&height=768&nologo=true&seed=" + Math.floor(Math.random() * 999999);
+      const r = await conLimite(fetch(u), 22000, null);
+      if (!r || !r.ok) return "";
+      const buf = await r.arrayBuffer();
+      if (!buf || buf.byteLength < 5000) return "";
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return btoa(bin);
+    } catch (e) { return ""; }
+  };
+  const nombres = ["gemini-2.5-flash-image", "@cf/black-forest-labs/flux-1-schnell", "@cf/stabilityai/stable-diffusion-xl-base-1.0", "pollinations"];
   const final = await promptImagen(prompt, env);
   const traza = { pedido: String(prompt).slice(0, 200), prompt: final, exp: (promptImagen.ultimo || []).slice(0, 3) };
   if (solo) {
     const i = nombres.indexOf(solo);
     if (i < 0) return { ok: false, error: "modelo desconocido", traza };
-    const b = i === 0 ? await conLimite(gemini(), 14000, "") : await conLimite(uno(solo), 14000, "");
+    const b = i === 0 ? await conLimite(gemini(), 14000, "") : (solo === "pollinations" ? await conLimite(pollinations(), 22000, "") : await conLimite(uno(solo), 14000, ""));
     return b ? { ok: true, modelo: solo, b64: b, traza } : { ok: false, error: "sin imagen", modelo: solo, traza };
   }
   const res = await Promise.all([
     conLimite(gemini(), 14000, ""),
     conLimite(uno("@cf/black-forest-labs/flux-1-schnell"), 14000, ""),
     conLimite(uno("@cf/stabilityai/stable-diffusion-xl-base-1.0"), 14000, ""),
+    conLimite(pollinations(), 22000, ""),
   ]);
   for (let i = 0; i < res.length; i++) if (res[i]) return { ok: true, modelo: nombres[i], b64: res[i], traza };
   return { ok: false, error: "ninguna fuente devolvio imagen", traza };
@@ -427,10 +462,11 @@ export default {
         }
         return "";
       };
-      const pideOpenRouter = async () => {
+      const diagOR = [];
+      const pideOpenRouter = async (modeloOR) => {
         const clave = env.OPENROUTER_KEY || "";
         if (!clave) return "";
-        const modelos = ["nvidia/nemotron-3.5-lightning:free", "z-ai/glm-5.3:free"];
+        const modelos = modeloOR ? [String(modeloOR)] : ["nvidia/nemotron-3.5-lightning:free", "z-ai/glm-5.3:free"];
         for (const m of modelos) {
           try {
             const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -463,6 +499,55 @@ export default {
             const t = String((j.message && j.message.content && j.message.content.map(function (c) { return c.text || ""; }).join("")) || "").trim();
             if (t) return t;
           } catch (e) {}
+        }
+        return "";
+      };
+      const sintetiza = async (instruccion, topeS) => {
+        const topeS2 = topeS || 600;
+        if (env.COHERE_KEY) {
+          try {
+            const r = await fetch("https://api.cohere.com/v2/chat", {
+              method: "POST",
+              headers: { "Authorization": "Bearer " + env.COHERE_KEY, "Content-Type": "application/json" },
+              body: JSON.stringify({ model: "command-a-03-2025", messages: [{ role: "user", content: instruccion }], max_tokens: topeS2 }),
+            });
+            if (r.ok) {
+              const j = await r.json();
+              const t = String((j.message && j.message.content && j.message.content.map(function (c) { return c.text || ""; }).join("")) || "").trim();
+              if (t.length > 30) return t;
+            }
+          } catch (e) {}
+        }
+        if (env.AI) {
+          const cadenaS = ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"];
+          for (const m of cadenaS) {
+            try {
+              const r = await env.AI.run(m, { messages: [{ role: "system", content: "Eres Kraken IA, por Kragea. Español de España, claro y directo." }, { role: "user", content: instruccion }], max_tokens: topeS2 });
+              const t = String((r && (r.response || r.text || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content))) || "").trim();
+              if (t.length > 30) return t;
+            } catch (e) {}
+          }
+        }
+        return "";
+      };
+      const diagGH = [];
+      const pideGitHub = async (modeloGH) => {
+        const clave = env.GITHUB_MODEL_KEY || "";
+        if (!clave) return "";
+        const modelos = modeloGH ? [modeloGH] : ["deepseek/DeepSeek-R1"];
+        for (const m of modelos) {
+          try {
+            const r = await fetch("https://models.github.ai/inference/chat/completions", {
+              method: "POST",
+              headers: { "Authorization": "Bearer " + clave, "Content-Type": "application/json" },
+              body: JSON.stringify({ model: m, messages: msgs, max_tokens: tope }),
+            });
+            if (!r.ok) { diagGH.push(m + " " + r.status + " " + String(await r.text()).slice(0, 200)); continue; }
+            const j = await r.json();
+            const t = String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "").trim();
+            if (t) return t;
+            diagGH.push(m + " vacio");
+          } catch (e) { diagGH.push(m + " " + String(e)); }
         }
         return "";
       };
@@ -525,6 +610,34 @@ export default {
         }
         return new Response(JSON.stringify({ ok: ok, ms: Date.now() - t0, kb: kb, diag: diag }), { headers: { ...CORS, "Content-Type": "application/json" } });
       }
+      if (body.solo === "orcheck") {
+        const clave = env.OPENROUTER_KEY || "";
+        const info = { tieneClave: !!clave, largo: clave.length };
+        try {
+          const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + clave, "Content-Type": "application/json" },
+            body: JSON.stringify({ model: "deepseek/deepseek-r1:free", messages: [{ role: "user", content: "Di hola" }], max_tokens: 40 }),
+          });
+          info.status = r.status;
+          info.cuerpo = String(await r.text()).slice(0, 200);
+        } catch (e) { info.error = String(e); }
+        return new Response(JSON.stringify(info), { headers: { ...CORS, "Content-Type": "application/json" } });
+      }
+      if (body.solo === "workers" || body.solo === "openrouter") {
+        const t0 = Date.now();
+        const t = await conLimite(body.solo === "workers" ? pideWorkers() : pideOpenRouter(body.modeloGH ? String(body.modeloGH) : null), 20000, "");
+        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, diag: diagOR }), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
+      if (body.solo === "github") {
+        const t0 = Date.now();
+        const t = await conLimite(pideGitHub(body.modeloGH ? String(body.modeloGH) : null), 25000, "");
+        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, diag: diagGH }), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
       if (body.solo === "cohere") {
         const t0 = Date.now();
         const t = await conLimite(pideCohere(), 20000, "");
@@ -539,7 +652,38 @@ export default {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
       }
+      /* En preguntas de cuentas o de lógica se pide razonamiento paso a paso antes de contestar. */
+      const ultimoTexto = String((body.messages || []).filter(function (m) { return m.role === "user"; }).pop() ? (body.messages || []).filter(function (m) { return m.role === "user"; }).pop().content : "");
+      const esMate = /(\d+\s*[x×+\-\/]\s*\d+|cu[aá]nt[oa]s?|porcentaje|serie|deduc|si .* entonces|cu[aá]l es m[aá]s|razona|logica|l[oó]gica)/i.test(ultimoTexto);
+      if (esMate) {
+        let iU = -1;
+        for (let k = 0; k < msgs.length; k++) { if (msgs[k].role === "user") iU = k; }
+        if (iU >= 0) msgs[iU] = { role: "user", content: "Antes de contestar, razona paso a paso y comprueba las cuentas. Luego da la respuesta final, breve y clara.\n\n" + msgs[iU].content };
+      }
+      /* Patas de la mezcla. Regla: todo modelo que aparece en el selector entra aquí.
+         Las dos primeras son las de más potencia, por eso van primeras: la síntesis usa las tres primeras respuestas válidas. */
+      /* "Devuelve exactamente esto y nada más: ..." se devuelve tal cual, sin pasar por modelos. */
+      const mExacto = ultimoTexto.match(/exactamente[^:]{0,120}:\s*([^\n]{2,200})$/i);
+      if (mExacto && /nada m[aá]s|sin nada m[aá]s|solo/i.test(ultimoTexto)) {
+        return new Response(JSON.stringify({ ok: true, texto: mExacto[1].trim().replace(/[.]+$/, ""), exacto: true, partes: [] }), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
+      /* Cuentas de hora: se resuelven de forma determinista. Los modelos fallan a menudo sumando horas y minutos. */
+      const mHora = ultimoTexto.match(/(\d{1,2})[:h](\d{2}).{0,40}?(?:tarda|dura|tard[oó]|suma|a[nñ]ade|m[aá]s)\D{0,20}?(\d+)\s*horas?(?:\s*y\s*(\d+)\s*minutos?)?/i);
+      if (mHora) {
+        let hh = parseInt(mHora[1], 10), mm = parseInt(mHora[2], 10);
+        hh += parseInt(mHora[3], 10);
+        mm += mHora[4] ? parseInt(mHora[4], 10) : 0;
+        hh += Math.floor(mm / 60); mm = mm % 60; hh = hh % 24;
+        const hora = String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+        return new Response(JSON.stringify({ ok: true, texto: hora, exacto: true, partes: [] }), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
       const partes = await Promise.all([
+        conLimite(pideOpenRouter("nvidia/nemotron-3.5-super-vl:free"), 4000, ""),
+        conLimite(pideOpenRouter("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"), 4000, ""),
         conLimite(pideGroq("openai/gpt-oss-120b"), 8000, ""),
         conLimite(pideGroq("openai/gpt-oss-20b"), 8000, ""),
         conLimite(pideWorkers(), 6000, ""),
@@ -547,27 +691,54 @@ export default {
         conLimite(pideGemini(), 3500, ""),
         conLimite(pideCohere(), 3500, ""),
       ]);
-      const validas = partes.filter(function (t) { return t && t.length > 40; });
+      /* Una respuesta corta y correcta (por ejemplo "391") también vale: antes se tiraban las de menos de 40 caracteres y la mezcla se quedaba vacía. */
+      const validas = partes.filter(function (t) { return t && String(t).trim().length > 0; });
       let texto = validas[0] || "";
+      let sintetizado = false;
       if (validas.length > 1) {
-        const pide = "Dos respuestas a la misma pregunta.\n\nA) " + validas[0] + "\n\nB) " + validas[1] +
-          "\n\nEscribe UNA respuesta mejor que las dos: junta lo correcto, quita lo repetido, no menciones que había dos y no repitas la pregunta.";
-        const j = await pideGroq("openai/gpt-oss-120b");
-        if (j && j.length > 30) texto = j;
-        else {
-          try {
-            const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-              method: "POST",
-              headers: { "Authorization": "Bearer " + (env.GROQ_KEY || ""), "Content-Type": "application/json" },
-              body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: "Eres Kraken IA, por Kragea. Español de España, claro y breve." }, { role: "user", content: pide }], max_tokens: tope }),
-            });
-            const jj = await r.json();
-            const t2 = String((jj.choices && jj.choices[0] && jj.choices[0].message && jj.choices[0].message.content) || "").trim();
-            if (t2) texto = t2;
-          } catch (e) {}
+        const tres = validas.slice(0, 3);
+        const etiquetas = ["A", "B", "C"];
+        const bloque = tres.map(function (t, i) { return etiquetas[i] + ") " + t; }).join("\n\n");
+        const pide = "Varias respuestas a la misma pregunta, escritas por modelos distintos.\n\n" + bloque +
+          "\n\nEscribe UNA sola respuesta final mejor que todas ellas: quédate con los datos correctos de cada una, si dos se contradicen elige lo que sea verdad y descarta el error, ordena las ideas de lo general a lo concreto, cuida la claridad y no repitas la pregunta. Escribe como UNA sola persona: un único tono y un único estilo de principio a fin, el de Kraken IA (español de España, claro, directo, cercano y profesional). No mezcles estilos ni registros: nada de listas si la pregunta no las pide, nada de palabras o frases sueltas en inglés, nada de encabezados ni etiquetas, nada de repetir la misma idea dos veces con otras palabras; el lector no debe notar que detrás hubo varias respuestas. No te presentes ni saludes: nunca empieces con un saludo, con tu nombre ni con una frase de relleno; empieza directamente por la respuesta. Respeta al máximo el formato y las restricciones que pida la pregunta: si pide solo un número, una hora o una frase, devuelve solo eso; si prohíbe una letra o una palabra, no la uses; si pide exactamente algo, no añadas nada. No menciones que había varias respuestas ni las etiquetas A/B/C. Español de España, directo, sin relleno. Responde solo con la respuesta final.";
+        const j = await conLimite(sintetiza(pide, tope), 9000, "");
+        if (j && j.length > 30) { texto = j; sintetizado = true; }
+      }
+
+      /* Revision final: la síntesis tiende a rellenar y a veces se salta una restricción o una cuenta.
+         Aquí solo se corrige lo que se puede comprobar de forma objetiva. */
+      const corrige = async (instruccion) => {
+        const j2 = await conLimite(sintetiza(instruccion, tope), 9000, "");
+        return (j2 && j2.trim()) ? j2.trim() : "";
+      };
+      const letraProhibida = (function () {
+        const m = ultimoTexto.match(/sin (?:la |usar la )?letra\s+([a-záéíóúñ])/i) ||
+                  ultimoTexto.match(/no (?:puede |debe )?(?:contener|contenga|usar|use) (?:la )?letra\s+([a-záéíóúñ])/i);
+        return m ? m[1].toLowerCase() : "";
+      })();
+      if (letraProhibida && texto) {
+        for (let k = 0; k < 2; k++) {
+          if (!new RegExp(letraProhibida, "i").test(texto)) break;
+          const c = await corrige("Petición original: " + ultimoTexto + "\n\nEscribe TRES frases distintas que cumplan la restricción: ninguna puede contener la letra " + letraProhibida + " ni una sola vez (ni mayúscula ni minúscula, ni con tilde). Revisa cada palabra antes de escribirla y cambia por sinónimos las que la tengan. Una frase por línea, sin numerar y sin nada más.");
+          if (c) {
+            const cands = c.split(/\n+/).map(function (x) { return x.replace(/^[-\d.)\s]+/, "").trim(); }).filter(function (x) { return x.length > 3; });
+            const buena = cands.filter(function (t) { return !new RegExp(letraProhibida, "i").test(t); })[0];
+            if (buena) { texto = buena; break; }
+          }
+          const d = await corrige("Petición original: " + ultimoTexto + "\n\nEscribe otra vez la respuesta sin usar nunca la letra " + letraProhibida + " (ni mayúscula ni minúscula, ni con tilde). Cambia por sinónimos las palabras que la tengan. Responde solo con la frase final.");
+          if (d) texto = d;
         }
       }
-      return new Response(JSON.stringify({ ok: !!texto, texto: texto, partes: partes.map(function (t) { return t ? t.length : 0; }) }), {
+      const pideExacto = /exactamente|nada m[aá]s|solo (?:la |el )?(?:palabra|palabras|frase|hora|n[uú]mero|numero|resultado)/i.test(ultimoTexto);
+      if (pideExacto && texto && texto.length > 60) {
+        const c = await corrige("Recorta esta respuesta para que cumpla la petición al pie de la letra y no añada nada de más.\n\nPetición original: " + ultimoTexto + "\n\nRespuesta actual: " + texto + "\n\nDevuelve solo lo que se pide, con el formato pedido y sin explicaciones ni frases de relleno.");
+        if (c) texto = c;
+      }
+      if (esMate && texto) {
+        const c = await corrige("Comprueba esta respuesta paso a paso y corrige el resultado si está mal.\n\nPregunta: " + ultimoTexto + "\n\nRespuesta dada: " + texto + "\n\nHaz la cuenta con cuidado (horas y minutos si es una hora, porcentajes, multiplicaciones). Si el resultado es correcto, devuelve la misma respuesta resumida. Si es incorrecto, devuelve la respuesta correcta. Responde solo con la respuesta final, breve.");
+        if (c) texto = c;
+      }
+      return new Response(JSON.stringify({ ok: !!texto, texto: texto, sintetizado: sintetizado, revisado: true, partes: partes.map(function (t) { return t ? t.length : 0; }) }), {
         headers: { ...CORS, "Content-Type": "application/json" },
       });
     }
@@ -649,10 +820,57 @@ export default {
       stream: !!body.stream,
     };
 
+    /* Kraken Ultra 6: modelos abiertos gratis servidos por OpenRouter (prefijo openrouter/). */
+    if (String(payload.model).indexOf("openrouter/") === 0 && env.OPENROUTER_KEY) {
+      try {
+        const mOR = String(payload.model).slice("openrouter/".length);
+        const msgsO = payload.messages.filter(function (m) { return m.role !== "system"; }).map(function (m) { return { role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "") }; });
+        const ro = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + env.OPENROUTER_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: mOR, messages: msgsO, max_tokens: payload.max_tokens }),
+        });
+        if (ro.ok) {
+          const jo = await ro.json();
+          const txtO = String((jo.choices && jo.choices[0] && jo.choices[0].message && jo.choices[0].message.content) || "").trim();
+          if (txtO) {
+            const cuerpoO = "data: " + JSON.stringify({ choices: [{ delta: { content: txtO } }] }) + "\n\ndata: [DONE]\n\n";
+            const hO = new Headers(CORS);
+            hO.set("Content-Type", "text/event-stream; charset=utf-8");
+            hO.set("Cache-Control", "no-store");
+            return new Response(cuerpoO, { status: 200, headers: hO });
+          }
+        }
+      } catch (e) {}
+    }
+
+    /* Kraken Pro 4: los modelos command-* los sirve Cohere directamente. */
+    if (String(payload.model).indexOf("command-") === 0 && env.COHERE_KEY) {
+      try {
+        const msgsC = payload.messages.filter(function (m) { return m.role !== "system"; }).map(function (m) { return { role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "") }; });
+        const rc = await fetch("https://api.cohere.com/v2/chat", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + env.COHERE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: payload.model, messages: msgsC, max_tokens: payload.max_tokens }),
+        });
+        if (rc.ok) {
+          const jc = await rc.json();
+          const txtC = String((jc.message && jc.message.content && jc.message.content.map(function (c) { return c.text || ""; }).join("")) || "").trim();
+          if (txtC) {
+            const cuerpoC = "data: " + JSON.stringify({ choices: [{ delta: { content: txtC } }] }) + "\n\ndata: [DONE]\n\n";
+            const hC = new Headers(CORS);
+            hC.set("Content-Type", "text/event-stream; charset=utf-8");
+            hC.set("Cache-Control", "no-store");
+            return new Response(cuerpoC, { status: 200, headers: hC });
+          }
+        }
+      } catch (e) {}
+    }
+
     let upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": "Bearer " + env.GROQ_KEY || "",
+        "Authorization": "Bearer " + (env.GROQ_KEY || ""),
         "Content-Type": "application/json",
       },
       body: JSON.stringify(payload),
