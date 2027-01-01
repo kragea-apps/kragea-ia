@@ -780,7 +780,24 @@ export default {
           "Sin datos personales, sin la palabra gratis ni gratuito, sin emojis.";
         const intentos = [];
         let texto = "";
+        /* Si Cohere esta limitado, se generan con Gemini y con Groq. */
+        if (!texto) {
+          try {
+            const rg = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY || "" },
+              body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: pideGen }] }], generationConfig: { maxOutputTokens: 2000, temperature: 0.9 } }),
+            });
+            if (rg.ok) {
+              const jg = await rg.json();
+              const cand = jg.candidates && jg.candidates[0];
+              const tg = String(((cand && cand.content && cand.content.parts) || []).map(function (x) { return x.text || ""; }).join("")).trim();
+              if (tg) { texto = tg; intentos.push("gemini OK"); }
+            } else { intentos.push("gemini " + rg.status); }
+          } catch (e) { intentos.push("gemini " + String(e).slice(0, 40)); }
+        }
         for (const m of ["command-a-03-2025", "command-r-plus-08-2024"]) {
+          if (texto) break;
           try {
             const r = await fetch("https://api.cohere.com/v2/chat", {
               method: "POST",
@@ -793,6 +810,12 @@ export default {
             if (t) { texto = t; intentos.push(m + " OK"); break; }
             intentos.push(m + " vacio");
           } catch (e) { intentos.push(m + " " + String(e).slice(0, 60)); }
+        }
+        if (!texto) {
+          try {
+            const tq = await pideGroq("openai/gpt-oss-120b", [{ role: "user", content: pideGen }]);
+            if (tq) { texto = tq; intentos.push("groq OK"); }
+          } catch (e) { intentos.push("groq " + String(e).slice(0, 40)); }
         }
         return new Response(JSON.stringify({ ok: !!texto, texto: texto, intentos: intentos }), {
           headers: { ...CORS, "Content-Type": "application/json" },
@@ -863,6 +886,18 @@ export default {
         let iU = -1;
         for (let k = 0; k < msgs.length; k++) { if (msgs[k].role === "user") iU = k; }
         if (iU >= 0) msgs[iU] = { role: "user", content: "Antes de contestar, razona paso a paso y comprueba las cuentas. Luego da la respuesta final, breve y clara.\n\n" + msgs[iU].content };
+      }
+      /* APRENDIDO-INICIO (bloque generado por train/entrena.py: reglas que se ganan su sitio
+         arreglando fallos reales de la bateria; no editar a mano) */
+      const REGLAS = [];
+      /* APRENDIDO-FIN */
+      /* Se aplican a la pregunta del usuario. `reglasExtra` solo sirve para probar una regla
+         antes de dejarla escrita (lo usa train/entrena.py); no lo manda la app. */
+      const reglasTodas = REGLAS.concat(Array.isArray(body.reglasExtra) ? body.reglasExtra.map(String).slice(0, 12) : []).filter(function (r) { return r && String(r).trim(); });
+      if (reglasTodas.length) {
+        let iU = -1;
+        for (let k = 0; k < msgs.length; k++) { if (msgs[k].role === "user") iU = k; }
+        if (iU >= 0) msgs[iU] = { role: "user", content: String(msgs[iU].content || "") + "\n\nReglas que debes cumplir siempre: " + reglasTodas.join(" ") };
       }
       /* Patas de la mezcla. Regla: todo modelo que aparece en el selector entra aquí.
          Las dos primeras son las de más potencia, por eso van primeras: la síntesis usa las tres primeras respuestas válidas. */
