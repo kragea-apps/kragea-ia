@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.29.0";
+  var VERSION = "4.30.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1340,8 +1340,7 @@ function limpiaLinea(l){
   return String(l||"").replace(/\*\*/g,"").replace(/`/g,"").replace(/^#+\s*/,"").replace(/\s+$/,"").replace(/^\s+/,"");
 }
 
-function pptxDesdeTexto(titulo, texto, pedido){
-  var enc = new TextEncoder();
+function pptxSecciones(titulo, texto, pedido){
   var crudas = String(texto||"").replace(/\r/g,"").split("\n").map(limpiaLinea);
   var lineas = crudas.filter(function(l){ return l && !/^[-=_]{3,}$/.test(l) && !/^--$/.test(l); });
   var titDoc = String(titulo||"Presentación").replace(/\s*\(.*diapositivas?\)\s*$/i,"").trim();
@@ -1397,7 +1396,11 @@ function pptxDesdeTexto(titulo, texto, pedido){
     }
   }
   if(!slides.length) slides = [{titulo: titDoc, lineas: []}];
-
+  return slides;
+}
+function pptxDesdeTexto(titulo, texto, pedido){
+  var enc = new TextEncoder();
+  var slides = pptxSecciones(titulo, texto, pedido);
   var archivos = [];
   var ct = XMLD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
@@ -1442,13 +1445,72 @@ function pptxDesdeTexto(titulo, texto, pedido){
   }
   var _z = zipStore(archivos); _z.slides = slides.length; return _z;
 }
+  // Devuelve la sección que habría que partir para llegar al número pedido cuando tiene tan pocos
+  // puntos que la mitad quedaría con una sola viñeta. null si no hace falta ampliar nada.
+  function pptxSeccionCorta(slides, nPed){
+    if(!(nPed > 0)) return null;
+    var copia = slides.map(function(x){ return {titulo:x.titulo, lineas:x.lineas.slice()}; });
+    while(copia.length < nPed){
+      var idx = -1, maxL = 1;
+      for(var z=0; z<copia.length; z++){ if(copia[z].lineas.length >= 3 && copia[z].lineas.length > maxL){ maxL = copia[z].lineas.length; idx = z; } }
+      if(idx < 0){ maxL = 1; for(var z2=0; z2<copia.length; z2++){ if(copia[z2].lineas.length > maxL){ maxL = copia[z2].lineas.length; idx = z2; } } }
+      if(idx < 0) return null;
+      if(copia[idx].lineas.length < 3) return {titulo: copia[idx].titulo, lineas: copia[idx].lineas.slice()};
+      var mitad = Math.ceil(copia[idx].lineas.length / 2);
+      copia.splice(idx, 1, {titulo: copia[idx].titulo, lineas: copia[idx].lineas.slice(0, mitad)}, {titulo: copia[idx].titulo + " (cont.)", lineas: copia[idx].lineas.slice(mitad)});
+    }
+    return null;
+  }
+  // Mete puntos nuevos dentro del apartado indicado del texto, al final de sus viñetas.
+  function pptxConMasPuntos(texto, seccion, extras){
+    var lineas = String(texto||"").replace(/\r/g,"").split("\n");
+    var cabeza = -1;
+    for(var i=0;i<lineas.length;i++){
+      var l = lineas[i].trim();
+      if(!/^diapositiva\s+\d+/i.test(l)) continue;
+      var t = l.replace(/^diapositiva\s+\d+\s*[–\-:.]?\s*/i,"").trim().toLowerCase();
+      if(t === String(seccion||"").trim().toLowerCase()){ cabeza = i; break; }
+    }
+    if(cabeza < 0) return null;
+    var fin = cabeza + 1;
+    for(var j=cabeza+1;j<lineas.length;j++){
+      var lj = lineas[j].trim();
+      if(!lj) { if(fin === j) fin = j + 1; continue; }
+      if(/^diapositiva\s+\d+/i.test(lj)) break;
+      fin = j + 1;
+    }
+    var nuevos = lineas.slice(0, fin).concat(extras.map(function(x){ return "- " + String(x).replace(/^[-•*]\s*/,""); })).concat(lineas.slice(fin));
+    return nuevos.join("\n");
+  }
+  async function pptxPedirPuntos(seccion){
+    try{
+      var pedido = "Amplía una diapositiva. Título: " + seccion.titulo + ". Puntos actuales:\n" + seccion.lineas.join("\n") + "\n\nEscribe dos puntos nuevos, distintos de esos, concretos y útiles. Devuelve solo las dos líneas, cada una empezando por '- '. Nada más.";
+      var msgs = [{role:"system", content:"Eres Kraken IA, por Kragea. Español de España, claro y breve."}, {role:"user", content: pedido}];
+      var txt = await askWorker(msgs, 220, "openai/gpt-oss-20b", null);
+      var out = String(txt||"").split("\n").map(function(l){ return l.replace(/^[-•*]\s*/,"").trim(); }).filter(function(l){ return l.length > 8; });
+      return out.slice(0,3);
+    }catch(e){ return []; }
+  }
   function botonDescargaPPTX(titulo, texto, pedido){
     var b = document.createElement("button");
     b.className = "dl";
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11.5 12 16l4.5-4.5"/><path d="M5 19h14"/></svg>Descargar presentación';
-    b.addEventListener("click", function(){
+    b.addEventListener("click", async function(){
       try{
-        var bytes = pptxDesdeTexto(titulo, texto, pedido);
+        var textoFinal = texto;
+        try{
+          var nP = numPedido(pedido);
+          var corta = pptxSeccionCorta(pptxSecciones(titulo, texto, 0), nP);
+          if(corta){
+            var etiqueta = b.innerHTML;
+            b.innerHTML = "Preparando…";
+            var extras = await pptxPedirPuntos(corta);
+            var ampliado = extras.length ? pptxConMasPuntos(texto, corta.titulo, extras) : null;
+            if(ampliado) textoFinal = ampliado;
+            b.innerHTML = etiqueta;
+          }
+        }catch(e2){}
+        var bytes = pptxDesdeTexto(titulo, textoFinal, pedido);
         var a = document.createElement("a");
         var nom = String(titulo||"kraken-ia").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40) || "kraken-ia";
         a.href = URL.createObjectURL(new Blob([bytes], {type:"application/vnd.openxmlformats-officedocument.presentationml.presentation"}));
