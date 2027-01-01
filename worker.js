@@ -483,17 +483,30 @@ export default {
     if (body.mezclar) {
       const msgs = body.messages || [];
       const tope = Math.min(body.max_tokens || 800, 1200);
+      const diagGQ = [];
       const pideGroq = async (modelo, mensajes) => {
         try {
           const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
             method: "POST",
-            headers: { "Authorization": "Bearer " + env.GROQ_KEY || "", "Content-Type": "application/json" },
+            headers: { "Authorization": "Bearer " + (env.GROQ_KEY || ""), "Content-Type": "application/json" },
             body: JSON.stringify({ model: modelo, messages: mensajes || msgs, max_tokens: tope, temperature: 0.6, reasoning_effort: "low" }),
           });
-          if (!r.ok) return "";
+          if (!r.ok) { diagGQ.push(modelo + " " + r.status + " " + String(await r.text()).slice(0, 120)); return ""; }
           const j = await r.json();
-          return String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "").trim();
-        } catch (e) { return ""; }
+          const txtG = String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "").trim();
+          if (txtG) return txtG;
+          /* Los modelos de razonamiento se gastan el presupuesto pensando y devuelven texto vacio.
+             Se reintenta una vez con mas margen antes de descartar la pata. */
+          diagGQ.push(modelo + " vacio con " + tope + " tokens, reintento");
+          const r2 = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + (env.GROQ_KEY || ""), "Content-Type": "application/json" },
+            body: JSON.stringify({ model: modelo, messages: mensajes || msgs, max_tokens: Math.min(tope * 3, 2000), temperature: 0.6, reasoning_effort: "low" }),
+          });
+          if (!r2.ok) { diagGQ.push(modelo + " reintento " + r2.status); return ""; }
+          const j2 = await r2.json();
+          return String((j2.choices && j2.choices[0] && j2.choices[0].message && j2.choices[0].message.content) || "").trim();
+        } catch (e) { diagGQ.push(modelo + " exc " + String(e).slice(0, 100)); return ""; }
       };
       const diagWA = [];
       const pideWorkers = async (modeloWA) => {
@@ -686,6 +699,14 @@ export default {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
       }
+      if (body.solo === "groq-modelos") {
+        try {
+          const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { "Authorization": "Bearer " + (env.GROQ_KEY || "") } });
+          const j = await r.json();
+          const ids = ((j.data || [])).map(function (m) { return m.id; });
+          return new Response(JSON.stringify({ status: r.status, total: ids.length, ids: ids }), { headers: { ...CORS, "Content-Type": "application/json" } });
+        } catch (e) { return new Response(JSON.stringify({ error: String(e) }), { headers: { ...CORS, "Content-Type": "application/json" } }); }
+      }
       if (body.solo === "mistral") {
         const t0 = Date.now();
         const t = await conLimite(pideWorkers("@cf/mistralai/mistral-small-3.1-24b-instruct"), 20000, "");
@@ -696,7 +717,7 @@ export default {
       if (body.solo === "groq") {
         const t0 = Date.now();
         const t = await conLimite(pideGroq(body.modeloGH ? String(body.modeloGH) : "openai/gpt-oss-120b"), 20000, "");
-        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t }), {
+        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, diagGQ: diagGQ }), {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
       }
