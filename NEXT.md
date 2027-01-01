@@ -97,5 +97,10 @@ Las patas de Groq devolvían vacío no por límite de peticiones: **los modelos 
 - **Openference**: planes de 20 $/mes y 80 $/mes, o créditos con 5 % de comisión. De pago. Descartado.
 Con esto queda cerrada la lista de vías gratis para DeepSeek: **ninguna funciona sin dinero**. La única puerta abierta es Vaaya con una cuenta de GitHub de más de 90 días.
 
+
+## REGLA NUEVA (main, 01/01 17:20) — privacidad
+**Ningún modelo que exija aceptar el envío de los mensajes de los usuarios fuera de la UE entra en la mezcla, ni aunque sea bueno.** Si aparece uno muy fuerte con esa condición, se avisa a main y lo decide él con el usuario.
+Aplicado ya: los tres modelos de UnoRouter que pedían consentimiento (deepseek-chat a Hong Kong, ernie a Singapur, apertus a EEUU) quedan fuera y el consentimiento NO se ha aceptado.
+
 ## Reglas del producto (no tocar)
 Sin datos personales · nunca "gratis/gratuito" · nunca "112" · sin emojis en la interfaz · azul #0f62fe solo acento · tiene que leerse como IA, nunca mar · publicar sin pedir permiso · nunca gastar dinero · comprobar cada cambio en la app viva antes de publicar.
