@@ -1,0 +1,6 @@
+{"cuando":"2027-01-01T17:19","fuente":"UnoRouter, base https://api.unorouter.com/v1",
+ "probados":17,
+ "funcionan":[{"modelo":"allam-2-7b:free","ms":604},{"modelo":"solar-mini-4.5:free","ms":1381},{"modelo":"qwen4-35b-a3b:free","ms":7907}],
+ "deepseek":"9 intentos entre deepseek-r1-distill-llama-70b:free, deepseek-r1-distill-qwen-32b:free y deepseek-flash:free: 0 respuestas (proveedores ocupados o limitando)",
+ "consentimiento_pendiente":"deepseek-chat:free (stk, Hong Kong), ernie-4.5-300b-a47b-pt:free (ms, Singapur), apertus-v1.5-70b:free (pu, EEUU): necesitan consentimiento de transferencia de datos del usuario",
+ "conclusion":"ninguno mejora lo que ya tenemos; los tres que responden son mas lentos o mas flojos que Cohere y Groq"}
