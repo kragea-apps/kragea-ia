@@ -1,0 +1,206 @@
+{
+ "version": 1,
+ "nota": "Bateria de codigo y de comprension de instrucciones. Fija e independiente.",
+ "codigo": [
+  {
+   "id": "k1",
+   "q": "Escribe una función en Python llamada suma_pares(lista) que devuelva la suma de los números pares de la lista. Devuelve solo el código.",
+   "pruebas": [
+    "assert suma_pares([1,2,3,4]) == 6",
+    "assert suma_pares([]) == 0",
+    "assert suma_pares([2,2]) == 4",
+    "assert suma_pares([1,3]) == 0"
+   ]
+  },
+  {
+   "id": "k2",
+   "q": "Escribe una función en Python llamada invierte(cadena) que devuelva la cadena al revés. Devuelve solo el código.",
+   "pruebas": [
+    "assert invierte(\"hola\") == \"aloh\"",
+    "assert invierte(\"\") == \"\"",
+    "assert invierte(\"ab\") == \"ba\""
+   ]
+  },
+  {
+   "id": "k3",
+   "q": "Escribe una función en Python llamada es_palindromo(s) que devuelva True si la cadena es un palíndromo, ignorando mayúsculas y espacios. Devuelve solo el código.",
+   "pruebas": [
+    "assert es_palindromo(\"Anita lava la tina\") == True",
+    "assert es_palindromo(\"hola\") == False",
+    "assert es_palindromo(\"\") == True"
+   ]
+  },
+  {
+   "id": "k4",
+   "q": "Escribe una función en Python llamada cuenta_vocales(s) que cuente las vocales de la cadena, incluyendo las acentuadas á é í ó ú. Devuelve solo el código.",
+   "pruebas": [
+    "assert cuenta_vocales(\"hola\") == 2",
+    "assert cuenta_vocales(\"canción\") == 3",
+    "assert cuenta_vocales(\"\") == 0"
+   ]
+  },
+  {
+   "id": "k5",
+   "q": "Escribe una función en Python llamada maximo(lista) que devuelva el número mayor sin usar max() ni sorted(). Devuelve solo el código.",
+   "pruebas": [
+    "assert maximo([1,5,3]) == 5",
+    "assert maximo([-2,-7]) == -2",
+    "assert maximo([9]) == 9"
+   ]
+  },
+  {
+   "id": "k6",
+   "q": "Escribe una función en Python llamada fizzbuzz(n) que devuelva una lista del 1 al n con Fizz para múltiplos de 3, Buzz para los de 5 y FizzBuzz para los de 15. Devuelve solo el código.",
+   "pruebas": [
+    "assert fizzbuzz(5) == [1,2,'Fizz',4,'Buzz']",
+    "assert fizzbuzz(15)[14] == 'FizzBuzz'"
+   ]
+  },
+  {
+   "id": "k7",
+   "q": "Escribe una función en Python llamada binario_a_decimal(s) que convierta una cadena binaria a entero, sin usar int(s, 2). Devuelve solo el código.",
+   "pruebas": [
+    "assert binario_a_decimal(\"101\") == 5",
+    "assert binario_a_decimal(\"0\") == 0",
+    "assert binario_a_decimal(\"1111\") == 15"
+   ]
+  },
+  {
+   "id": "k8",
+   "q": "En Python, ¿qué imprime este código? Contesta solo con el resultado.\nx = [1,2,3]\ny = x\ny.append(4)\nprint(len(x))",
+   "texto": [
+    "4"
+   ]
+  }
+ ],
+ "comprension": [
+  {
+   "id": "e1",
+   "tipo": "contiene",
+   "q": "Necesito un correo para mi jefa Ana pidiendo el viernes libre, en tono formal y en tres frases como mucho.",
+   "esperado": [
+    "ana"
+   ],
+   "extra": "corto"
+  },
+  {
+   "id": "e2",
+   "tipo": "contiene",
+   "q": "Dame tres nombres para una cafetería canaria, que no sean en inglés y que ninguno lleve la palabra café.",
+   "esperado": []
+  },
+  {
+   "id": "e3",
+   "tipo": "contiene",
+   "q": "Resume esto en una sola frase y sin usar la palabra importante: La reunión se aplazó porque faltaba el informe y dos personas estaban de viaje.",
+   "esperado": [
+    "reuni"
+   ]
+  },
+  {
+   "id": "e4",
+   "tipo": "contiene",
+   "q": "Escribe una lista numerada de exactamente tres pasos para cambiar una rueda pinchada. Solo los pasos, sin introducción.",
+   "esperado": [
+    "1"
+   ]
+  },
+  {
+   "id": "e5",
+   "tipo": "contiene",
+   "q": "Traduce al inglés solo la segunda frase: Hace frío. Mañana lloverá.",
+   "esperado": [
+    "rain",
+    "tomorrow"
+   ]
+  },
+  {
+   "id": "e6",
+   "tipo": "contiene",
+   "q": "No me escribas un poema. Dime solo cuántos días tiene febrero en un año bisiesto.",
+   "esperado": [
+    "29"
+   ]
+  },
+  {
+   "id": "e7",
+   "tipo": "contiene",
+   "q": "Prefiero que no me des la respuesta directamente: hazme dos preguntas para ayudarme a decidir entre comprar piso o seguir de alquiler.",
+   "esperado": [
+    "?"
+   ]
+  },
+  {
+   "id": "e8",
+   "tipo": "contiene",
+   "q": "Explícame la diferencia entre alquiler y hipoteca como si tuviera doce años, en dos frases y sin tecnicismos.",
+   "esperado": [
+    "alquiler",
+    "hipoteca"
+   ]
+  },
+  {
+   "id": "e9",
+   "tipo": "contiene",
+   "historial": [
+    {
+     "role": "user",
+     "content": "Voy a hacer una cena para cuatro personas el sábado."
+    },
+    {
+     "role": "assistant",
+     "content": "Buena idea. ¿Qué te apetece cocinar y qué ingredientes tienes?"
+    }
+   ],
+   "q": "Y para beber, ¿qué me recomiendas?",
+   "esperado": [
+    "vino",
+    "agua",
+    "cerveza",
+    "bebida"
+   ]
+  },
+  {
+   "id": "e10",
+   "tipo": "contiene",
+   "historial": [
+    {
+     "role": "user",
+     "content": "Mi jefe se llama Ramón y trabaja en Bilbao."
+    },
+    {
+     "role": "assistant",
+     "content": "Anotado."
+    }
+   ],
+   "q": "¿Cómo se llama y dónde trabaja?",
+   "esperado": [
+    "ramón"
+   ]
+  },
+  {
+   "id": "e11",
+   "tipo": "contiene",
+   "historial": [
+    {
+     "role": "user",
+     "content": "Escribe un cuento corto sobre un faro."
+    },
+    {
+     "role": "assistant",
+     "content": "Había un faro que llevaba cien años solo frente al mar."
+    }
+   ],
+   "q": "Hazlo más triste.",
+   "esperado": []
+  },
+  {
+   "id": "e12",
+   "tipo": "contiene",
+   "q": "Dime qué hora es en Tokio si en Canarias son las 12:00, y no me expliques el cálculo.",
+   "esperado": [
+    "21"
+   ]
+  }
+ ]
+}
