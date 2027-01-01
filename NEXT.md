@@ -128,3 +128,7 @@ Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo q
 - Worker `26893824-217f-49e1-9d40-6fbe574b35d1`.
 - Medición tras el cambio: mezcla con **11 patas** (`partes` de 11, la nueva con 314 caracteres), batería general **12/12**, código **7/8** y el caso k6 repetido 3 veces **3/3** (era variación de la pata de código, no del cambio). App viva comprobada por captura: contesta bien y la cadena no se rompe.
 - Nota de método: las rutas `solo=` solo responden si el cuerpo lleva también `mezclar:true`; si no, caen al camino normal y parece que no existen.
+
+## 23:05 — los respaldos ya están haciendo su trabajo
+- Ahora mismo OpenRouter tiene la cuota diaria de modelos gratis agotada (`429 free-models-per-day`) y las dos patas principales de Groq devuelven vacío. Aun así la mezcla contesta bien: **12/12** en la batería general, con la respuesta saliendo de Workers/mistral, Gemini, Cohere, UnoRouter y la tanda nueva de Groq.
+- Barrido de OpenRouter (18 modelos gratis): **bloqueado hoy por cuota**. Candidatos apuntados para la ronda de las 9:30: gemma-4-26b, gemma-4-31b, lfm-3-1.7b, particle-1, intellect-4, flint-v1.1. `scaledown/toolcall` no sirve (exige herramientas). Los de lyria son de música.
