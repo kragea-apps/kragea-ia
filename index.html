@@ -507,7 +507,7 @@
     <div class="tmark"><img src="icon.png?v=4.21.0" alt="" style="width:40px;height:40px;border-radius:50%;display:block"></div>
     <h2>Antes de empezar</h2>
     <p>Kraken IA puede equivocarse. Comprueba lo importante antes de fiarte, sobre todo en salud, dinero o temas legales.</p>
-    <p>No escribas datos personales, ni tuyos ni de otras personas. Lo que escribes en el chat se envía a un servicio externo para generar la respuesta; si entras con tu cuenta de Kragea la conversación se guarda en tu cuenta, y si no entras se borra al cerrar la pestaña. Lo que enseñas en Memoria se queda en este navegador.</p>
+    <p>No escribas datos personales, ni tuyos ni de otras personas. Lo que escribes en el chat se envía a un servicio externo para generar la respuesta; si entras con tu cuenta de Kragea la conversación se guarda en tu cuenta y se sincroniza entre tus dispositivos, y si no entras se queda solo en este navegador. Lo que enseñas en Memoria se queda en este navegador.</p>
     <p>Úsala de forma legal y bajo tu responsabilidad. No vale para suplantar a nadie, acosar ni generar contenido ilegal o dañino, y no sustituye a un profesional. Kragea no se hace responsable de los problemas o daños derivados del uso de Kraken IA ni del contenido de sus respuestas.</p>
     <p>Se ofrece tal cual, sin garantías: puede cambiar, limitarse o dejar de funcionar en cualquier momento, y no se garantiza su disponibilidad ni que las respuestas sean correctas.</p>
     <p>Edad recomendada: 14 años o más. Si eres menor, úsala con permiso de un adulto.</p>
@@ -533,7 +533,7 @@
 
 <div class="sheet" id="sheetAjustes" role="dialog" aria-label="Ajustes">
   <h3>Ajustes</h3>
-  <p class="hint">Así funciona Kraken IA para ti. Se guarda en este dispositivo.</p>
+  <p class="hint">Así funciona Kraken IA para ti. Se guarda en este navegador; si entras con tu cuenta, también en tu cuenta.</p>
   <label class="setrow"><span>Modo de respuesta</span>
     <select id="setModo">
       <option value="auto">Automático (recomendado)</option>
@@ -579,7 +579,7 @@
     <p class="hint" id="cuentaMsg" style="margin:12px 0 0;min-height:18px"></p>
   </div>
   <div id="cuentaOut" style="display:none">
-    <p class="hint" style="margin:0 0 14px">Sesión iniciada como <b id="cuentaMailOut"></b>. Tus conversaciones se guardan en este dispositivo con tu cuenta.</p>
+    <p class="hint" style="margin:0 0 14px">Sesión iniciada como <b id="cuentaMailOut"></b>. Tus conversaciones se guardan en tu cuenta de Kragea y en este navegador.</p>
     <button class="btn alt" id="cuentaExit" style="width:100%">Cerrar sesión</button>
   </div>
 </div>
@@ -593,7 +593,7 @@
     <li><b>Qué hace sola.</b> Busca en internet cuando la pregunta lo necesita y cita de dónde lo saca. Lee los archivos y las fotos que le pasas. Y si le pides una imagen, la crea.</li>
     <li><b>Motor.</b> Varios cerebros trabajando en equipo: <b>Kraken Ultra 5</b> para razonar, <b>Kraken Turbo 4.5</b> para lo del día a día, <b>Kraken Mini 3.5</b> para otros idiomas, <b>Kraken Flash 4</b> y <b>Kraken Lite 4</b> como refuerzo en la mezcla y <b>Kraken Alpha 5</b> cuando varios contestan a la vez y se juntan en una sola respuesta. Todo a través de un proxy propio, sin credenciales en el navegador.</li>
     <li><b>Qué no hace.</b> No edita fotos que ya existen (las describe y crea una nueva) y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
-    <li><b>Privacidad.</b> Si entras con tu cuenta de Kragea, tus conversaciones se guardan en tu cuenta; si no entras, se borran al cerrar la pestaña. Lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
+    <li><b>Privacidad.</b> Si entras con tu cuenta de Kragea, tus conversaciones se guardan en tu cuenta y se sincronizan entre tus dispositivos; si no entras, se quedan solo en este navegador. Lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
     
   </ul>
   <p class="kv" id="kv">Kraken IA · 2026</p>
@@ -629,7 +629,7 @@ try{
   var KB = [
     {t:"Kraken IA", k:"kraken kragea ia quien eres asistente nombre", x:"Kraken IA es la inteligencia artificial de Kragea, construida sobre modelos de lenguaje abiertos y entrenada por rondas."},
     {t:"Búsqueda", k:"internet buscar actualidad noticias hoy web", x:"Kraken IA busca en la web por su cuenta cuando la pregunta lo necesita (precios, actualidad, horarios) y cita las fuentes al final de la respuesta."},
-    {t:"Modelos", k:"modelos cerebros motor version potencia cuales lleva", x:"Kraken IA funciona con modelos entrenados por Kragea. De menor a mayor potencia: Kraken Mini 3.5, Kraken Turbo 4.5, Kraken Flash 4, Kraken Lite 4 y Kraken Ultra 5; y Kraken Alpha 5 cuando varios trabajan a la vez y se juntan en una sola respuesta."}
+    {t:"Modelos", k:"modelos cerebros motor version potencia cuales lleva", x:"Los modelos de Kraken IA están entrenados por Kragea, por rondas y con su propio material. De menor a mayor potencia: Kraken Mini 3.5, Kraken Turbo 4.5, Kraken Flash 4, Kraken Lite 4 y Kraken Ultra 5; y Kraken Alpha 5 cuando varios trabajan a la vez y se juntan en una sola respuesta."}
   ];
 
   var PERSONA = [
@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.27.2";
+  var VERSION = "4.28.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1300,31 +1300,87 @@ try{
     return b;
   }
 var XMLD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-var THEME_PPTX = XMLD + '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Kraken"><a:themeElements><a:clrScheme name="Kraken"><a:dk1><a:srgbClr val="111111"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="0F62FE"/></a:dk2><a:lt2><a:srgbClr val="F4F4F4"/></a:lt2><a:accent1><a:srgbClr val="0F62FE"/></a:accent1><a:accent2><a:srgbClr val="161616"/></a:accent2><a:accent3><a:srgbClr val="525252"/></a:accent3><a:accent4><a:srgbClr val="8D8D8D"/></a:accent4><a:accent5><a:srgbClr val="D0E2FF"/></a:accent5><a:accent6><a:srgbClr val="E0E0E0"/></a:accent6><a:hlink><a:srgbClr val="0F62FE"/></a:hlink><a:folHlink><a:srgbClr val="0043CE"/></a:folHlink></a:clrScheme><a:fontScheme name="Kraken"><a:majorFont><a:latin typeface="Calibri Light"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="Kraken"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="15875" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="19050" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>';
+var THEME_PPTX = XML + '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Kraken"><a:themeElements><a:clrScheme name="Kraken"><a:dk1><a:srgbClr val="111111"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="0F62FE"/></a:dk2><a:lt2><a:srgbClr val="F4F4F4"/></a:lt2><a:accent1><a:srgbClr val="0F62FE"/></a:accent1><a:accent2><a:srgbClr val="161616"/></a:accent2><a:accent3><a:srgbClr val="525252"/></a:accent3><a:accent4><a:srgbClr val="8D8D8D"/></a:accent4><a:accent5><a:srgbClr val="D0E2FF"/></a:accent5><a:accent6><a:srgbClr val="E0E0E0"/></a:accent6><a:hlink><a:srgbClr val="0F62FE"/></a:hlink><a:folHlink><a:srgbClr val="0043CE"/></a:folHlink></a:clrScheme><a:fontScheme name="Kraken"><a:majorFont><a:latin typeface="Calibri Light"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="Kraken"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="15875" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="19050" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>';
 function slideXmlPptx(titulo, lineas){
   var cuerpo = '';
-  var y = 1800000;
-  for (var i=0;i<lineas.length && i<9;i++){
-    cuerpo += '<p:sp><p:nvSpPr><p:cNvPr id="' + (10+i) + '" name="Linea' + (i+1) + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>' +
-      '<p:spPr><a:xfrm><a:off x="838200" y="' + y + '"/><a:ext cx="10515600" cy="560000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
-      '<p:txBody><a:bodyPr wrap="square"/><a:lstStyle/><a:p><a:r><a:rPr lang="es-ES" sz="1800"><a:solidFill><a:srgbClr val="161616"/></a:solidFill></a:rPr><a:t>' + esc(lineas[i]) + '</a:t></a:r></a:p></p:txBody></p:sp>';
+  var y = 1750000;
+  for (var i=0;i<lineas.length && i<8;i++){
+    var l = String(lineas[i]);
+    var esBullet = /^[-•*]\s*/.test(l);
+    var txt = l.replace(/^[-•*]\s*/,"");
+    if(!txt) continue;
+    cuerpo += '<p:sp><p:nvSpPr><p:cNvPr id="' + (10+i) + '" name="L' + (i+1) + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>' +
+      '<p:spPr><a:xfrm><a:off x="838200" y="' + y + '"/><a:ext cx="10515600" cy="620000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
+      '<p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr marL="' + (esBullet?228600:0) + '" indent="' + (esBullet?-228600:0) + '">' +
+      '<a:buFont typeface="Arial"/><a:buChar char="' + (esBullet?"\u2022":"") + '"/></a:pPr>' +
+      '<a:r><a:rPr lang="es-ES" sz="1700"><a:solidFill><a:srgbClr val="161616"/></a:solidFill></a:rPr><a:t>' + esc(txt) + '</a:t></a:r></a:p></p:txBody></p:sp>';
     y += 620000;
   }
   return XMLD + '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld>' +
     '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>' +
     '<p:sp><p:nvSpPr><p:cNvPr id="2" name="Titulo"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>' +
-    '<p:spPr><a:xfrm><a:off x="838200" y="640000"/><a:ext cx="10515600" cy="900000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
-    '<p:txBody><a:bodyPr wrap="square"/><a:lstStyle/><a:p><a:r><a:rPr lang="es-ES" sz="3200" b="1"><a:solidFill><a:srgbClr val="0F62FE"/></a:solidFill></a:rPr><a:t>' + esc(titulo) + '</a:t></a:r></a:p></p:txBody></p:sp>' +
+    '<p:spPr><a:xfrm><a:off x="838200" y="620000"/><a:ext cx="10515600" cy="1000000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
+    '<p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang="es-ES" sz="3000" b="1"><a:solidFill><a:srgbClr val="0F62FE"/></a:solidFill></a:rPr><a:t>' + esc(titulo) + '</a:t></a:r></a:p></p:txBody></p:sp>' +
     cuerpo +
     '</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
 }
-function pptxDesdeTexto(titulo, texto){
+
+function numPedido(pedido){
+  var t = String(pedido||"").toLowerCase();
+  var m = t.match(/(\d{1,2})\s*(diapositivas?|slides?|páginas?|paginas?)/);
+  if(m) return Math.max(1, Math.min(20, parseInt(m[1],10)));
+  var palabras = {una:1,un:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12};
+  var m2 = t.match(/\b(una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\s+(diapositivas?|slides?)/);
+  if(m2) return palabras[m2[1]] || 0;
+  return 0;
+}
+
+function limpiaLinea(l){
+  return String(l||"").replace(/\*\*/g,"").replace(/`/g,"").replace(/^#+\s*/,"").replace(/\s+$/,"").replace(/^\s+/,"");
+}
+
+function pptxDesdeTexto(titulo, texto, pedido){
   var enc = new TextEncoder();
-  var lineas = String(texto||"").replace(/\r/g,"").split("\n").map(function(l){ return String(l).replace(/[*_`#>]/g,"").trim(); }).filter(function(l){ return l; });
-  // una diapositiva cada 9 lineas
+  var crudas = String(texto||"").replace(/\r/g,"").split("\n").map(limpiaLinea);
+  var lineas = crudas.filter(function(l){ return l && !/^[-=_]{3,}$/.test(l) && !/^--$/.test(l); });
+  var titDoc = String(titulo||"Presentación").replace(/\s*\(.*diapositivas?\)\s*$/i,"").trim();
+  // quitar la primera linea si repite el titulo
+  if(lineas.length && lineas[0].replace(/[:.]$/,"").trim().toLowerCase() === titDoc.replace(/[:.]$/,"").trim().toLowerCase()) lineas.shift();
+
   var slides = [];
-  for (var i=0;i<lineas.length;i+=9) slides.push(lineas.slice(i,i+9));
-  if(!slides.length) slides.push([""]);
+  var hayMarcas = lineas.some(function(l){ return /^diapositiva\s+\d+/i.test(l); });
+  if(hayMarcas){
+    var act = null;
+    lineas.forEach(function(l){
+      if(/^diapositiva\s+\d+/i.test(l)){
+        var t = l.replace(/^diapositiva\s+\d+\s*[–\-:.]?\s*/i,"").trim();
+        if(/^(t[ií]tulo|portada)$/i.test(t) && slides.length === 0) t = titDoc;
+        act = {titulo: t || titDoc, lineas: []};
+        slides.push(act);
+      } else if(act){ act.lineas.push(l); }
+    });
+    if(!slides.length) hayMarcas = false;
+  }
+  if(!hayMarcas){
+    var n = numPedido(pedido);
+    var cuerpo = lineas.slice();
+    if(n > 1){
+      var por = Math.max(1, Math.ceil(cuerpo.length / n));
+      slides = [];
+      for(var i=0;i<cuerpo.length && slides.length < n;i+=por){
+        var bloque = cuerpo.slice(i, i+por);
+        var cab = "";
+        if(bloque.length && !/^[-•*]\s*/.test(bloque[0]) && bloque[0].length < 70){ cab = bloque.shift(); }
+        slides.push({titulo: cab || (slides.length===0 ? titDoc : titDoc + " (" + (slides.length+1) + ")"), lineas: bloque});
+      }
+    }
+    if(!slides.length){
+      slides = [{titulo: titDoc, lineas: cuerpo.slice(0,8)}];
+      for(var k=8;k<cuerpo.length;k+=8) slides.push({titulo: titDoc + " (" + (slides.length+1) + ")", lineas: cuerpo.slice(k, k+8)});
+    }
+  }
+  if(!slides.length) slides = [{titulo: titDoc, lineas: []}];
+
   var archivos = [];
   var ct = XMLD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
@@ -1334,9 +1390,9 @@ function pptxDesdeTexto(titulo, texto){
     '<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>' +
     '<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>';
   var sldIds = '';
-  for (var k=0;k<slides.length;k++){
-    ct += '<Override PartName="/ppt/slides/slide' + (k+1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
-    sldIds += '<p:sldId id="' + (256+k) + '" r:id="rId' + (k+2) + '"/>';
+  for (var q=0;q<slides.length;q++){
+    ct += '<Override PartName="/ppt/slides/slide' + (q+1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
+    sldIds += '<p:sldId id="' + (256+q) + '" r:id="rId' + (q+2) + '"/>';
   }
   ct += '</Types>';
   archivos.push({nombre:"[Content_Types].xml", datos:enc.encode(ct)});
@@ -1348,7 +1404,7 @@ function pptxDesdeTexto(titulo, texto){
   archivos.push({nombre:"ppt/presentation.xml", datos:enc.encode(pres)});
   var rels = XMLD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>';
-  for (var q=0;q<slides.length;q++) rels += '<Relationship Id="rId' + (q+2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' + (q+1) + '.xml"/>';
+  for (var q2=0;q2<slides.length;q2++) rels += '<Relationship Id="rId' + (q2+2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' + (q2+1) + '.xml"/>';
   rels += '<Relationship Id="rId' + (slides.length+2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/></Relationships>';
   archivos.push({nombre:"ppt/_rels/presentation.xml.rels", datos:enc.encode(rels)});
   var master = XMLD + '<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
@@ -1362,20 +1418,20 @@ function pptxDesdeTexto(titulo, texto){
     '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>';
   archivos.push({nombre:"ppt/slideLayouts/slideLayout1.xml", datos:enc.encode(layout)});
   archivos.push({nombre:"ppt/slideLayouts/_rels/slideLayout1.xml.rels", datos:enc.encode(XMLD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>')});
-  archivos.push({nombre:"ppt/theme/theme1.xml", datos:enc.encode(THEME_PPTX)});
+  archivos.push({nombre:"ppt/theme/theme1.xml", datos:enc.encode(THEME)});
   for (var w=0;w<slides.length;w++){
-    archivos.push({nombre:"ppt/slides/slide" + (w+1) + ".xml", datos:enc.encode(slideXmlPptx(String(titulo||"Presentacion"), slides[w]))});
+    archivos.push({nombre:"ppt/slides/slide" + (w+1) + ".xml", datos:enc.encode(slideXmlPptx(slides[w].titulo, slides[w].lineas))});
     archivos.push({nombre:"ppt/slides/_rels/slide" + (w+1) + ".xml.rels", datos:enc.encode(XMLD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>')});
   }
-  return zipStore(archivos);
+  var _z = zipStore(archivos); _z.slides = slides.length; return _z;
 }
-  function botonDescargaPPTX(titulo, texto){
+  function botonDescargaPPTX(titulo, texto, pedido){
     var b = document.createElement("button");
     b.className = "dl";
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11.5 12 16l4.5-4.5"/><path d="M5 19h14"/></svg>Descargar presentación';
     b.addEventListener("click", function(){
       try{
-        var bytes = pptxDesdeTexto(titulo, texto);
+        var bytes = pptxDesdeTexto(titulo, texto, pedido);
         var a = document.createElement("a");
         var nom = String(titulo||"kraken-ia").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40) || "kraken-ia";
         a.href = URL.createObjectURL(new Blob([bytes], {type:"application/vnd.openxmlformats-officedocument.presentationml.presentation"}));
@@ -1386,6 +1442,7 @@ function pptxDesdeTexto(titulo, texto){
     });
     return b;
   }
+
   function botonDescarga(nombre, contenido, mime){
     var b = document.createElement("button");
     b.className = "dl";
@@ -1955,7 +2012,7 @@ function pptxDesdeTexto(titulo, texto){
           var titD = tituloDoc(answer, text);
           act.appendChild(botonDescargaPDF(titD, answer));
           act.appendChild(botonDescargaWord(titD, answer));
-          if(/presentaci[oó]n|diapositivas|slides|pptx|powerpoint/i.test(text)) act.appendChild(botonDescargaPPTX(titD, answer));
+          if(/presentaci[oó]n|diapositivas|slides|pptx|powerpoint/i.test(text)) act.appendChild(botonDescargaPPTX(titD, answer, text));
         }
       }
       var pres = holder.querySelectorAll("pre");
