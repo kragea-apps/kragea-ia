@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.24.0";
+  var VERSION = "4.25.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1089,7 +1089,8 @@ try{
     if(RE_VERBO_IMG.test(q)) return true;
     return false;
   }
-  var RE_PIDE_ARCHIVO = /(m[áa]ndame|env[íi]ame|p[áa]same|genera|cr[ée]a|hazme|descarga)[^.]{0,50}(archivo|documento|csv|txt|texto plano|tabla|informe|lista)/i;
+  var RE_PIDE_ARCHIVO = /(m[áa]ndame|env[íi]ame|p[áa]same|genera|cr[ée]a|hazme|descarga)[^.]{0,50}(archivo|documento|csv|txt|pdf|texto plano|tabla|informe|lista)/i;
+  var RE_PIDE_PDF = /(pdf|documento|informe|carta|memoria|dossier|apuntes|gu[íi]a)/i;
 
   async function generaImagenApp(prompt){
     if(!WORKER) return null;
@@ -1100,6 +1101,79 @@ try{
       if(j && j.ok && j.b64) return j.b64;
     }catch(e){}
     return null;
+  }
+  function pdfDesdeTexto(titulo, texto){
+    var esc = function(s){ return String(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)").replace(/[\r\n\t]+/g," "); };
+    var limpiaMd = function(s){ return String(s||"").replace(/\*\*/g,"").replace(/^#+\s*/,"").replace(/`/g,"").replace(/^[-*]\s+/,"- "); };
+    var anchoMax = 88, lineas = [];
+    var parrafos = String(texto||"").replace(/\r/g,"").split("\n");
+    for (var i=0;i<parrafos.length;i++){
+      var p = limpiaMd(parrafos[i]).replace(/[ \t]+/g," ").trim();
+      if(!p){ lineas.push(""); continue; }
+      var pal = p.split(" "), cur = "";
+      for (var j=0;j<pal.length;j++){
+        var prueba = cur ? cur + " " + pal[j] : pal[j];
+        if (prueba.length > anchoMax){ if(cur) lineas.push(cur); cur = pal[j]; }
+        else cur = prueba;
+      }
+      if(cur) lineas.push(cur);
+    }
+    if(!lineas.length) lineas.push("");
+    var tit = limpiaMd(String(titulo || "Documento")).slice(0,90);
+    var porPagina = 44, paginas = [], resto = lineas.slice();
+    do { paginas.push(resto.splice(0, porPagina)); } while (resto.length);
+    var objs = [];
+    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    var kids = [];
+    for (var k=0;k<paginas.length;k++){
+      var cont = "BT /F1 11 Tf 16 TL 1 0 0 1 56 764 Tm\n";
+      var arr = paginas[k];
+      for (var q=0;q<arr.length;q++){ cont += "(" + esc(arr[q]) + ") Tj T*\n"; }
+      cont += "ET";
+      if(k===0){ cont = "BT /F2 16 Tf 1 0 0 1 56 790 Tm (" + esc(tit) + ") Tj ET\n" + cont; }
+      cont += "\nBT /F1 9 Tf 1 0 0 1 56 40 Tm (Kraken IA - por Kragea) Tj ET";
+      var cNum = 5 + k*2, pNum = 6 + k*2;
+      objs[cNum] = "<< /Length " + cont.length + " >>\nstream\n" + cont + "\nendstream";
+      objs[pNum] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + cNum + " 0 R >>";
+      kids.push(pNum + " 0 R");
+    }
+    objs[2] = "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + paginas.length + " >>";
+    var out = "%PDF-1.4\n", offs = [], total = 5 + paginas.length*2;
+    for (var o=1;o<total;o++){ if(!objs[o]) continue; offs[o] = out.length; out += o + " 0 obj\n" + objs[o] + "\nendobj\n"; }
+    var xref = out.length;
+    out += "xref\n0 " + total + "\n0000000000 65535 f \n";
+    for (var o2=1;o2<total;o2++){ var sn = String(offs[o2]||0); while(sn.length<10) sn = "0" + sn; out += sn + " 00000 n \n"; }
+    out += "trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+    var bytes = new Uint8Array(out.length);
+    for (var b=0;b<out.length;b++) bytes[b] = out.charCodeAt(b) & 0xFF;
+    return bytes;
+  }
+  function tituloDoc(texto, pedido){
+    var l = String(texto||"").replace(/\r/g,"").split("\n");
+    for (var i=0;i<l.length;i++){
+      var t = String(l[i]).replace(/\*\*|#|`/g,"").trim();
+      if(t.length >= 3) return t.slice(0,90);
+    }
+    return String(pedido||"Documento").replace(/^[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/,"").slice(0,90) || "Documento";
+  }
+  function botonDescargaPDF(titulo, texto){
+    var b = document.createElement("button");
+    b.className = "dl";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11.5 12 16l4.5-4.5"/><path d="M5 19h14"/></svg>Descargar PDF';
+    b.addEventListener("click", function(){
+      try{
+        var bytes = pdfDesdeTexto(titulo, texto);
+        var a = document.createElement("a");
+        var nom = String(titulo||"kraken-ia").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40) || "kraken-ia";
+        a.href = URL.createObjectURL(new Blob([bytes], {type:"application/pdf"}));
+        a.download = nom + ".pdf";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 8000);
+      }catch(e){}
+    });
+    return b;
   }
   function botonDescarga(nombre, contenido, mime){
     var b = document.createElement("button");
@@ -1665,6 +1739,7 @@ try{
         var ext = /\.csv|csv\b|tabla/i.test(text) ? "csv" : "txt";
         var nombre = "kraken-ia." + ext;
         act.appendChild(botonDescarga(nombre, answer, ext === "csv" ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8"));
+        if(RE_PIDE_PDF.test(text)) act.appendChild(botonDescargaPDF(tituloDoc(answer, text), answer));
       }
       var pres = holder.querySelectorAll("pre");
       for(var pi=0; pi<pres.length; pi++){
