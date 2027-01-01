@@ -55,5 +55,13 @@ Token limitado `kragea-ia-deploy` en la bóveda; despliega sin clave global. **F
 - Kilo AI Gateway: cuenta creada con GitHub, pero **sin crédito no hay clave gratis** (0,00 $ y planes de pago): descartado como Felo.
 - Fireworks: pago por token con crédito prepago, sin nivel gratis: descartado.
 
+
+## Ronda 14:20-14:25
+- App **v4.36.1** en vivo: Kraken Max 5 (gpt-oss-120b de Groq) en el selector, comprobado eligiéndolo en la app real. Lista de modelos del texto legal y del prompt al día.
+- Ruta principal: si Groq falla, ahora cae en Gemini y luego en Cohere antes de AI Horde (antes podía quedarse colgado en Horde).
+- Mistral: sin vía gratis salvo Workers AI (`@cf/mistralai/mistral-small-3.1-24b-instruct`), ya metido como pata con ruta `solo=mistral`. Sin medir: neuronas agotadas hasta medianoche UTC.
+- NVIDIA: cuenta bloqueada ("contact support"). Ticket APARCADO por decisión de main. Sus modelos ya se usan gratis por OpenRouter.
+- Pendiente mañana, por orden: medir Mistral Small y **Nemotron 3 Ultra 550B** (`nvidia/nemotron-3-ultra-550b-a55b:free`, el más grande disponible), y si rinden, nombre de Kraken y al selector.
+
 ## Reglas del producto (no tocar)
 Sin datos personales · nunca "gratis/gratuito" · nunca "112" · sin emojis en la interfaz · azul #0f62fe solo acento · tiene que leerse como IA, nunca mar · publicar sin pedir permiso · nunca gastar dinero · comprobar cada cambio en la app viva antes de publicar.
