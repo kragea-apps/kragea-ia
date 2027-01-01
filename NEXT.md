@@ -105,3 +105,16 @@ Aplicado ya: los tres modelos de UnoRouter que pedían consentimiento (deepseek-
 
 ## Reglas del producto (no tocar)
 Sin datos personales · nunca "gratis/gratuito" · nunca "112" · sin emojis en la interfaz · azul #0f62fe solo acento · tiene que leerse como IA, nunca mar · publicar sin pedir permiso · nunca gastar dinero · comprobar cada cambio en la app viva antes de publicar.
+
+
+## Ronda 22:50-23:05 — respaldos de UnoRouter EN VIVO
+- Worker `0596f227-a16c-4ea1-86c0-02c3649cf1f4`. App **v4.37.2** en vivo, contestando igual.
+- Tres patas de respaldo nuevas, **al final de la cadena** (novena pata en paralelo, y último paso del rescate): `solar-mini-4.5:free` → `allam-2-7b:free` → `qwen4-35b-a3b:free` (esta última al final por los emojis que mete sin venir a cuento).
+- Van las últimas a propósito: así no pueden arrastrar la síntesis. Solo entran cuando todo lo demás falla.
+- Ruta de diagnóstico nueva: `solo=unorouter`.
+- **Consentimiento UE confirmado**: ninguno de los tres pide la casilla de transferencia fuera de la UE. Los que la pedían (deepseek-chat, ernie, apertus) siguen fuera y sin aceptar.
+- Medición después del cambio, sin retroceso: batería general **12/12 (100 %, 6,78 s)** y código ejecutado **8/8 (100 %, 2,74 s)**.
+
+## REGLA NUEVA (main, 01/01 22:59) — criterio de respaldos
+**Cualquier modelo que responda entra directo como pata de respaldo, sin esperar ronda de medición.** Se sigue barriendo y metiendo más. Los que además midan bien suben a la mezcla clásica (las patas de siempre). Los que respondan con rarezas (emojis sin venir a cuento, etc.) van al final de la cadena.
+Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo que exija casilla de transferencia fuera de la UE.
