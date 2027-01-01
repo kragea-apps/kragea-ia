@@ -664,7 +664,7 @@ export default {
       }
       /* En preguntas de cuentas o de lógica se pide razonamiento paso a paso antes de contestar. */
       const ultimoTexto = String((body.messages || []).filter(function (m) { return m.role === "user"; }).pop() ? (body.messages || []).filter(function (m) { return m.role === "user"; }).pop().content : "");
-      const esMate = /(\d+\s*[x×+\-\/]\s*\d+|cu[aá]nt[oa]s?|porcentaje|serie|deduc|si .* entonces|cu[aá]l es m[aá]s|razona|logica|l[oó]gica)/i.test(ultimoTexto);
+      const esMate = /(\d+\s*[x×+\-\/]\s*\d+|cu[aá]nt[oa]s?|porcentaje|serie de n[uú]meros|sucesi[oó]n|deduc|si .* entonces|cu[aá]l es m[aá]s|razona|logica|l[oó]gica)/i.test(ultimoTexto);
       if (esMate) {
         let iU = -1;
         for (let k = 0; k < msgs.length; k++) { if (msgs[k].role === "user") iU = k; }
@@ -714,8 +714,8 @@ export default {
         const tres = validas.slice(0, 3);
         const etiquetas = ["A", "B", "C"];
         const bloque = tres.map(function (t, i) { return etiquetas[i] + ") " + t; }).join("\n\n");
-        const pide = "Varias respuestas a la misma pregunta, escritas por modelos distintos.\n\n" + bloque +
-          "\n\nEscribe UNA sola respuesta final mejor que todas ellas: quédate con los datos correctos de cada una, si dos se contradicen elige lo que sea verdad y descarta el error, ordena las ideas de lo general a lo concreto, cuida la claridad y no repitas la pregunta. Escribe como UNA sola persona: un único tono y un único estilo de principio a fin, el de Kraken IA (español de España, claro, directo, cercano y profesional). No mezcles estilos ni registros: nada de listas si la pregunta no las pide, nada de palabras o frases sueltas en inglés, nada de encabezados ni etiquetas, nada de repetir la misma idea dos veces con otras palabras; el lector no debe notar que detrás hubo varias respuestas. No te presentes ni saludes: nunca empieces con un saludo, con tu nombre ni con una frase de relleno; empieza directamente por la respuesta. Respeta al máximo el formato y las restricciones que pida la pregunta: si pide solo un número, una hora o una frase, devuelve solo eso; si prohíbe una letra o una palabra, no la uses; si pide exactamente algo, no añadas nada; si pide un número concreto de frases o de palabras, cuéntalas una a una antes de responder y ajusta para dar exactamente esa cantidad. No menciones que había varias respuestas ni las etiquetas A/B/C. Español de España, directo, sin relleno. Responde solo con la respuesta final.";
+        const pide = "Pregunta del usuario (responde exactamente a esto, sin desviarte): " + ultimoTexto + "\n\nVarias respuestas a esa misma pregunta, escritas por modelos distintos.\n\n" + bloque +
+          "\n\nEscribe UNA sola respuesta final mejor que todas ellas: quédate con los datos correctos de cada una, si dos se contradicen elige lo que sea verdad y descarta el error, ordena las ideas de lo general a lo concreto, cuida la claridad y no repitas la pregunta. Escribe como UNA sola persona: un único tono y un único estilo de principio a fin, el de Kraken IA (español de España, claro, directo, cercano y profesional). No mezcles estilos ni registros: nada de listas si la pregunta no las pide, nada de palabras o frases sueltas en inglés, nada de encabezados ni etiquetas, nada de repetir la misma idea dos veces con otras palabras; el lector no debe notar que detrás hubo varias respuestas. Si el usuario menciona a una persona por su nombre o su cargo (por ejemplo \"mi jefa Ana\"), úsalo tal cual en la respuesta cuando toque dirigirse a ella. No te presentes ni saludes: nunca empieces con un saludo, con tu nombre ni con una frase de relleno; empieza directamente por la respuesta. Respeta al máximo el formato y las restricciones que pida la pregunta: si pide solo un número, una hora o una frase, devuelve solo eso; si prohíbe una letra o una palabra, no la uses; si pide exactamente algo, no añadas nada; si pide un número concreto de frases o de palabras, cuéntalas una a una antes de responder y ajusta para dar exactamente esa cantidad. No menciones que había varias respuestas ni las etiquetas A/B/C. Español de España, directo, sin relleno. Responde solo con la respuesta final.";
         const j = await conLimite(sintetiza(pide, tope), 9000, "");
         if (j && j.length > 30) { texto = j; sintetizado = true; }
       }
@@ -769,6 +769,24 @@ export default {
           if (c) texto = c;
         }
       }
+      /* "Hazme N preguntas" o "no me des la respuesta, pregúntame": se comprueba que de verdad pregunte. */
+      const mPreg = ultimoTexto.match(/(?:hazme|haz|formula|form[uú]lame|plantea|plant[eé]ame)\s+(?:(\d+|un|una|dos|tres|cuatro|cinco)\s+)?preguntas?/i);
+      const pideNoRespuesta = /no me des la respuesta|no me la des|que no me des la soluci[oó]n|prefiero que (?:me preguntes|no me des)/i.test(ultimoTexto);
+      if ((mPreg || pideNoRespuesta) && texto) {
+        const mapaN = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5 };
+        const crudoN = mPreg && mPreg[1] ? mPreg[1].toLowerCase() : "2";
+        const objetivoN = /^\d+$/.test(crudoN) ? parseInt(crudoN, 10) : (mapaN[crudoN] || 2);
+        const cuentaP = (String(texto).match(/\?/g) || []).length;
+        if (cuentaP === 0) {
+          const instru = "El usuario ha escrito: \"" + ultimoTexto + "\"\n\nEscribe exactamente " + objetivoN + " pregunta" + (objetivoN > 1 ? "s" : "") + " dirigida" + (objetivoN > 1 ? "s" : "") + " al usuario para poder ayudarle. Una por línea, numeradas. No des la respuesta, no des consejos y no escribas ninguna introducción: solo las preguntas.";
+          const limpia = (t) => (t && (t.match(/\?/g) || []).length > 0) ? String(t).trim() : "";
+          let alt = "";
+          try { alt = limpia(await conLimite(pideGroq("openai/gpt-oss-120b", [{ role: "system", content: "Eres Kraken IA, por Kragea. Español de España, claro y directo." }, { role: "user", content: instru }]), 8000, "")); } catch (e) {}
+          if (!alt) { try { alt = limpia(await conLimite(pideGemini(["gemini-flash-latest"]), 8000, "")); } catch (e) {} }
+          if (!alt) { const c = await corrige(instru); if (limpia(c)) alt = limpia(c); }
+          if (alt) texto = alt;
+        }
+      }
       if (esMate && texto) {
         const c = await corrige("Comprueba esta respuesta paso a paso y corrige el resultado si está mal.\n\nPregunta: " + ultimoTexto + "\n\nRespuesta dada: " + texto + "\n\nHaz la cuenta con cuidado (horas y minutos si es una hora, porcentajes, multiplicaciones). Si el resultado es correcto, devuelve la misma respuesta resumida. Si es incorrecto, devuelve la respuesta correcta. Responde solo con la respuesta final, breve.");
         if (c) texto = c;
@@ -792,6 +810,8 @@ export default {
           texto = "Ahora mismo no puedo responder: los modelos están saturados. Prueba otra vez en un momento.";
         }
       }
+      /* Quita coletillas de meta que a veces deja el paso de comprobación. */
+      texto = String(texto || "").replace(/^\s*(la respuesta (dada )?es correcta|es correcto|correcto)[.:]?\s*/i, "").trim();
       return new Response(JSON.stringify({ ok: !!texto, texto: texto, sintetizado: sintetizado, revisado: true, partes: partes.map(function (t) { return t ? t.length : 0; }) }), {
         headers: { ...CORS, "Content-Type": "application/json" },
       });
