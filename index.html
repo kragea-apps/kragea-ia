@@ -402,6 +402,9 @@
     .attach{order:2;width:32px;height:32px}
     .stop{order:3}
     .send{order:4;width:36px;height:36px}
+    /* Menú de modelos: en pantalla estrecha ocupa el ancho y nunca se sale por arriba */
+    .modelmenu{left:12px;right:12px;min-width:0;bottom:104px;max-height:50vh;overflow-y:auto;overscroll-behavior:contain}
+    .modelmenu button{padding:10px 12px}
   }
 </style>
 </head>
@@ -658,7 +661,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.37.0";
+  var VERSION = "4.37.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
