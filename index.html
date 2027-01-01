@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.26.2";
+  var VERSION = "4.27.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1299,6 +1299,93 @@ try{
     });
     return b;
   }
+var XMLD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+var THEME_PPTX = XMLD + '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Kraken"><a:themeElements><a:clrScheme name="Kraken"><a:dk1><a:srgbClr val="111111"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="0F62FE"/></a:dk2><a:lt2><a:srgbClr val="F4F4F4"/></a:lt2><a:accent1><a:srgbClr val="0F62FE"/></a:accent1><a:accent2><a:srgbClr val="161616"/></a:accent2><a:accent3><a:srgbClr val="525252"/></a:accent3><a:accent4><a:srgbClr val="8D8D8D"/></a:accent4><a:accent5><a:srgbClr val="D0E2FF"/></a:accent5><a:accent6><a:srgbClr val="E0E0E0"/></a:accent6><a:hlink><a:srgbClr val="0F62FE"/></a:hlink><a:folHlink><a:srgbClr val="0043CE"/></a:folHlink></a:clrScheme><a:fontScheme name="Kraken"><a:majorFont><a:latin typeface="Calibri Light"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="Kraken"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="15875" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="19050" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>';
+function slideXmlPptx(titulo, lineas){
+  var cuerpo = '';
+  var y = 1800000;
+  for (var i=0;i<lineas.length && i<9;i++){
+    cuerpo += '<p:sp><p:nvSpPr><p:cNvPr id="' + (10+i) + '" name="Linea' + (i+1) + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>' +
+      '<p:spPr><a:xfrm><a:off x="838200" y="' + y + '"/><a:ext cx="10515600" cy="560000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
+      '<p:txBody><a:bodyPr wrap="square"/><a:lstStyle/><a:p><a:r><a:rPr lang="es-ES" sz="1800"><a:solidFill><a:srgbClr val="161616"/></a:solidFill></a:rPr><a:t>' + esc(lineas[i]) + '</a:t></a:r></a:p></p:txBody></p:sp>';
+    y += 620000;
+  }
+  return XMLD + '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld>' +
+    '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>' +
+    '<p:sp><p:nvSpPr><p:cNvPr id="2" name="Titulo"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>' +
+    '<p:spPr><a:xfrm><a:off x="838200" y="640000"/><a:ext cx="10515600" cy="900000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
+    '<p:txBody><a:bodyPr wrap="square"/><a:lstStyle/><a:p><a:r><a:rPr lang="es-ES" sz="3200" b="1"><a:solidFill><a:srgbClr val="0F62FE"/></a:solidFill></a:rPr><a:t>' + esc(titulo) + '</a:t></a:r></a:p></p:txBody></p:sp>' +
+    cuerpo +
+    '</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
+}
+function pptxDesdeTexto(titulo, texto){
+  var enc = new TextEncoder();
+  var lineas = String(texto||"").replace(/\r/g,"").split("\n").map(function(l){ return String(l).replace(/[*_`#>]/g,"").trim(); }).filter(function(l){ return l; });
+  // una diapositiva cada 9 lineas
+  var slides = [];
+  for (var i=0;i<lineas.length;i+=9) slides.push(lineas.slice(i,i+9));
+  if(!slides.length) slides.push([""]);
+  var archivos = [];
+  var ct = XMLD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>' +
+    '<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>' +
+    '<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>' +
+    '<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>';
+  var sldIds = '';
+  for (var k=0;k<slides.length;k++){
+    ct += '<Override PartName="/ppt/slides/slide' + (k+1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
+    sldIds += '<p:sldId id="' + (256+k) + '" r:id="rId' + (k+2) + '"/>';
+  }
+  ct += '</Types>';
+  archivos.push({nombre:"[Content_Types].xml", datos:enc.encode(ct)});
+  archivos.push({nombre:"_rels/.rels", datos:enc.encode(XMLD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>')});
+  var pres = XMLD + '<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+    '<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>' +
+    '<p:sldIdLst>' + sldIds + '</p:sldIdLst>' +
+    '<p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>';
+  archivos.push({nombre:"ppt/presentation.xml", datos:enc.encode(pres)});
+  var rels = XMLD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>';
+  for (var q=0;q<slides.length;q++) rels += '<Relationship Id="rId' + (q+2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' + (q+1) + '.xml"/>';
+  rels += '<Relationship Id="rId' + (slides.length+2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/></Relationships>';
+  archivos.push({nombre:"ppt/_rels/presentation.xml.rels", datos:enc.encode(rels)});
+  var master = XMLD + '<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+    '<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>' +
+    '<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>' +
+    '<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>';
+  archivos.push({nombre:"ppt/slideMasters/slideMaster1.xml", datos:enc.encode(master)});
+  archivos.push({nombre:"ppt/slideMasters/_rels/slideMaster1.xml.rels", datos:enc.encode(XMLD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>')});
+  var layout = XMLD + '<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1">' +
+    '<p:cSld name="En blanco"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>' +
+    '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>';
+  archivos.push({nombre:"ppt/slideLayouts/slideLayout1.xml", datos:enc.encode(layout)});
+  archivos.push({nombre:"ppt/slideLayouts/_rels/slideLayout1.xml.rels", datos:enc.encode(XMLD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>')});
+  archivos.push({nombre:"ppt/theme/theme1.xml", datos:enc.encode(THEME_PPTX)});
+  for (var w=0;w<slides.length;w++){
+    archivos.push({nombre:"ppt/slides/slide" + (w+1) + ".xml", datos:enc.encode(slideXmlPptx(String(titulo||"Presentacion"), slides[w]))});
+    archivos.push({nombre:"ppt/slides/_rels/slide" + (w+1) + ".xml.rels", datos:enc.encode(XMLD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>')});
+  }
+  return zipStore(archivos);
+}
+  function botonDescargaPPTX(titulo, texto){
+    var b = document.createElement("button");
+    b.className = "dl";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11.5 12 16l4.5-4.5"/><path d="M5 19h14"/></svg>Descargar presentación';
+    b.addEventListener("click", function(){
+      try{
+        var bytes = pptxDesdeTexto(titulo, texto);
+        var a = document.createElement("a");
+        var nom = String(titulo||"kraken-ia").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40) || "kraken-ia";
+        a.href = URL.createObjectURL(new Blob([bytes], {type:"application/vnd.openxmlformats-officedocument.presentationml.presentation"}));
+        a.download = nom + ".pptx";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 8000);
+      }catch(e){}
+    });
+    return b;
+  }
   function botonDescarga(nombre, contenido, mime){
     var b = document.createElement("button");
     b.className = "dl";
@@ -1868,6 +1955,7 @@ try{
           var titD = tituloDoc(answer, text);
           act.appendChild(botonDescargaPDF(titD, answer));
           act.appendChild(botonDescargaWord(titD, answer));
+          if(/presentaci[oó]n|diapositivas|slides|pptx|powerpoint/i.test(text)) act.appendChild(botonDescargaPPTX(titD, answer));
         }
       }
       var pres = holder.querySelectorAll("pre");
