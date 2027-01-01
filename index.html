@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.25.1";
+  var VERSION = "4.25.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -868,6 +868,7 @@ try{
     if(S.notes.length){
       parts.push("Cosas que el usuario te ha enseñado y debes tener siempre en cuenta:\n" + S.notes.map(function(n){return "- "+n;}).join("\n"));
     }
+    parts.push("Si te piden un documento, informe, carta, memoria o archivo, entrega el contenido directamente y sin avisos: nunca digas que no puedes crear un PDF ni le pidas al usuario que copie, pegue o exporte nada. La app le da el archivo con un botón de descarga.");
     parts.push("Responde ahora a su último mensaje.");
     return parts.join("\n\n");
   }
@@ -1132,7 +1133,20 @@ try{
       var arr = paginas[k];
       for (var q=0;q<arr.length;q++){ cont += "(" + esc(arr[q]) + ") Tj T*\n"; }
       cont += "ET";
-      if(k===0){ cont = "BT /F2 16 Tf 1 0 0 1 56 790 Tm (" + esc(tit) + ") Tj ET\n" + cont; }
+      if(k===0){
+        var tl = [], resto2 = tit.split(" "), cur2 = "";
+        for (var w=0; w<resto2.length; w++){
+          var pr2 = cur2 ? cur2 + " " + resto2[w] : resto2[w];
+          if (pr2.length > 62){ if(cur2) tl.push(cur2); cur2 = resto2[w]; } else cur2 = pr2;
+        }
+        if(cur2) tl.push(cur2);
+        tl = tl.slice(0,2);
+        if(tl.length > 1 && tl[1].length > 59) tl[1] = tl[1].slice(0,57) + "...";
+        var cab = "BT /F2 16 Tf 1 0 0 1 56 " + (tl.length > 1 ? 796 : 790) + " Tm (" + esc(tl[0]) + ") Tj";
+        if(tl.length > 1) cab += " 0 -20 Td (" + esc(tl[1]) + ") Tj";
+        cab += " ET\n";
+        cont = cab + cont;
+      }
       cont += "\nBT /F1 9 Tf 1 0 0 1 56 40 Tm (Kraken IA - por Kragea) Tj ET";
       var cNum = 5 + k*2, pNum = 6 + k*2;
       objs[cNum] = "<< /Length " + cont.length + " >>\nstream\n" + cont + "\nendstream";
