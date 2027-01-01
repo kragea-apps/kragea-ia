@@ -49,5 +49,11 @@ Token limitado `kragea-ia-deploy` en la bóveda; despliega sin clave global. **F
 - Candidata para mañana: `@cf/qwen/qwen2.5-coder-32b-instruct` en Workers AI (existe, hoy sin neuronas). Ya está como último recurso en preguntas de código.
 - Groq: se agota por rate limit con uso intenso y devuelve vacío; el respaldo lo tapa.
 
+- Comprensión: **11/12 medida**, y el único fallo era del corrector (pedía las cuatro palabras de bebida a la vez); corregido → **12/12**.
+- Arreglos de comprensión: la síntesis ahora recibe la pregunta del usuario (antes solo veía las respuestas y se desviaba en seguimientos cortos), usa el nombre o el cargo que mencione el usuario, y si se piden "N preguntas" se comprueba que pregunte de verdad (si no, se generan aparte con Groq/Gemini).
+- Falso positivo corregido: la palabra "serie" activaba el modo cuentas.
+- Kilo AI Gateway: cuenta creada con GitHub, pero **sin crédito no hay clave gratis** (0,00 $ y planes de pago): descartado como Felo.
+- Fireworks: pago por token con crédito prepago, sin nivel gratis: descartado.
+
 ## Reglas del producto (no tocar)
 Sin datos personales · nunca "gratis/gratuito" · nunca "112" · sin emojis en la interfaz · azul #0f62fe solo acento · tiene que leerse como IA, nunca mar · publicar sin pedir permiso · nunca gastar dinero · comprobar cada cambio en la app viva antes de publicar.
