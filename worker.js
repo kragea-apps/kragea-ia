@@ -491,7 +491,28 @@ export default {
             headers: { "Authorization": "Bearer " + (env.GROQ_KEY || ""), "Content-Type": "application/json" },
             body: JSON.stringify({ model: modelo, messages: mensajes || msgs, max_tokens: tope, temperature: 0.6, reasoning_effort: "low" }),
           });
-          if (!r.ok) { diagGQ.push(modelo + " " + r.status + " " + String(await r.text()).slice(0, 120)); return ""; }
+          if (!r.ok) {
+            const cuerpoErr = String(await r.text()).slice(0, 200);
+            /* Algunos modelos de Groq (allam, qwen) rechazan reasoning_effort: se reintenta sin ese campo. */
+            if (r.status === 400 && /reasoning_effort/i.test(cuerpoErr)) {
+              const r3 = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                method: "POST",
+                headers: { "Authorization": "Bearer " + (env.GROQ_KEY || ""), "Content-Type": "application/json" },
+                body: JSON.stringify({ model: modelo, messages: mensajes || msgs, max_tokens: tope, temperature: 0.6 }),
+              });
+              if (r3.ok) {
+                const j3 = await r3.json();
+                const t3 = String((j3.choices && j3.choices[0] && j3.choices[0].message && j3.choices[0].message.content) || "").trim();
+                if (t3) return t3;
+                diagGQ.push(modelo + " vacio sin reasoning_effort");
+                return "";
+              }
+              diagGQ.push(modelo + " reintento " + r3.status);
+              return "";
+            }
+            diagGQ.push(modelo + " " + r.status + " " + cuerpoErr.slice(0, 120));
+            return "";
+          }
           const j = await r.json();
           const txtG = String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "").trim();
           if (txtG) return txtG;
@@ -583,6 +604,16 @@ export default {
             if (t) return t;
             diagUR.push(m + " vacio");
           } catch (e) { diagUR.push(m + " " + String(e).slice(0, 60)); }
+        }
+        return "";
+      };
+      /* Segunda tanda de respaldos: modelos gratis de Groq que responden y no son los de la mezcla.
+         Medidos el 01/01 23:03: qwen3.8-27b 429 ms, gpt-oss-safeguard-20b 143 ms, allam-2-7b con reintento. */
+      const pideGroqResp = async () => {
+        const lista = ["qwen/qwen3.8-27b", "openai/gpt-oss-safeguard-20b", "allam-2-7b"];
+        for (const m of lista) {
+          const t = await pideGroq(m);
+          if (t && String(t).trim()) return String(t).trim();
         }
         return "";
       };
@@ -737,6 +768,13 @@ export default {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
       }
+      if (body.solo === "groqresp") {
+        const t0 = Date.now();
+        const t = await conLimite(pideGroqResp(), 25000, "");
+        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, diagGQ: diagGQ }), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
       if (body.solo === "mistral") {
         const t0 = Date.now();
         const t = await conLimite(pideWorkers("@cf/mistralai/mistral-small-3.1-24b-instruct"), 20000, "");
@@ -805,6 +843,7 @@ export default {
         conLimite(pideGemini(), 3500, ""),
         conLimite(pideCohere(), 3500, ""),
         conLimite(pideUnoRouter(), 12000, ""),
+        conLimite(pideGroqResp(), 9000, ""),
       ]);
       /* Una respuesta corta y correcta (por ejemplo "391") también vale: antes se tiraban las de menos de 40 caracteres y la mezcla se quedaba vacía. */
       /* Preguntas de programación: manda la pata que mejor programa (Cohere, medida con la batería de código),
@@ -905,6 +944,7 @@ export default {
           async () => { const t = await pideGemini(["gemini-flash-latest", "gemini-flash-lite-latest"]); return t; },
           async () => { const t = await pideCohere(); return t; },
           async () => { const t = await pideUnoRouter(); return t; },
+          async () => { const t = await pideGroqResp(); return t; },
         ];
         for (let vuelta = 0; vuelta < 2; vuelta++) {
           for (const intento of ultimoIntento) {
