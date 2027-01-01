@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.28.3";
+  var VERSION = "4.28.4";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1418,7 +1418,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
     '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>';
   archivos.push({nombre:"ppt/slideLayouts/slideLayout1.xml", datos:enc.encode(layout)});
   archivos.push({nombre:"ppt/slideLayouts/_rels/slideLayout1.xml.rels", datos:enc.encode(XMLD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>')});
-  archivos.push({nombre:"ppt/theme/theme1.xml", datos:enc.encode(THEME)});
+  archivos.push({nombre:"ppt/theme/theme1.xml", datos:enc.encode(THEME_PPTX)});
   for (var w=0;w<slides.length;w++){
     archivos.push({nombre:"ppt/slides/slide" + (w+1) + ".xml", datos:enc.encode(slideXmlPptx(slides[w].titulo, slides[w].lineas))});
     archivos.push({nombre:"ppt/slides/_rels/slide" + (w+1) + ".xml.rels", datos:enc.encode(XMLD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>')});
