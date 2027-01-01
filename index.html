@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.27.1";
+  var VERSION = "4.27.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1951,7 +1951,7 @@ function pptxDesdeTexto(titulo, texto){
         var ext = /\.csv|csv\b|tabla/i.test(text) ? "csv" : "txt";
         var nombre = "kraken-ia." + ext;
         act.appendChild(botonDescarga(nombre, answer, ext === "csv" ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8"));
-        if(RE_PIDE_PDF.test(text)){
+        if(RE_PIDE_PDF.test(text) || /presentaci[oó]n|diapositivas|slides|pptx|powerpoint/i.test(text)){
           var titD = tituloDoc(answer, text);
           act.appendChild(botonDescargaPDF(titD, answer));
           act.appendChild(botonDescargaWord(titD, answer));
