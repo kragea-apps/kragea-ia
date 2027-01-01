@@ -170,3 +170,10 @@ Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo q
 - **Lo que mejora produccion hoy**: la fase `aprender` (reglas ganadas por la bateria) mas la cadena de modelos. Ahi va el esfuerzo.
 - **El coder (`qwen2.5-coder-32b`) solo entra en preguntas de codigo**: asi no gasta neuronas de Workers AI en charla normal. Criterio confirmado.
 - Motivo del reparto: el LoRA se puede entrenar, pero hoy no hay forma gratuita de servirlo, asi que las sesiones de GPU son inversion de futuro, no mejora inmediata.
+
+
+## Ciclo automatico 2027-01-01T23:34:48
+- Cadena: groq:qwen/qwen3.8-27b → groq:allam-2-7b → workers:@cf/qwen/qwen2.5-coder-32b-instruct → workers:@cf/mistralai/mistral-small-3.1-24b-instruct → unorouter:allam-2-7b:free → unorouter:agnes-3.0-flash:free → groq:openai/gpt-oss-safeguard-20b → unorouter:solar-mini-4.5:free → unorouter:qwen4-35b-a3b:free
+- Bateria: 8/8 (100.0%, medio 2.76s)
+- App viva: http 200, contesta=True
+- Propuestas de ascenso: ninguna
