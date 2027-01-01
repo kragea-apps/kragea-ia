@@ -800,11 +800,16 @@ export default {
           async () => { const t = await pideGemini(["gemini-flash-latest", "gemini-flash-lite-latest"]); return t; },
           async () => { const t = await pideCohere(); return t; },
         ];
-        for (const intento of ultimoIntento) {
-          try {
-            const t = await conLimite(intento(), 8000, "");
-            if (t && String(t).trim()) { texto = String(t).trim(); break; }
-          } catch (e) {}
+        for (let vuelta = 0; vuelta < 2; vuelta++) {
+          for (const intento of ultimoIntento) {
+            try {
+              const t = await conLimite(intento(), 8000, "");
+              if (t && String(t).trim()) { texto = String(t).trim(); break; }
+            } catch (e) {}
+          }
+          if (texto && String(texto).trim()) break;
+          /* Si todas las patas están saturadas, se espera un poco y se reintenta antes de rendirse. */
+          await new Promise(function (r) { setTimeout(r, 1500); });
         }
         if (!texto || !String(texto).trim()) {
           texto = "Ahora mismo no puedo responder: los modelos están saturados. Prueba otra vez en un momento.";
