@@ -157,3 +157,10 @@ Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo q
 - Verificado en la app viva (captura): la funcion de Python sale bien formateada y correcta. Bateria general 8/8 (2,21 s). Bateria de codigo 7/8 con el caso k6 repetido 3 veces: 1 fallo y 2 aciertos, es variacion de la pata, no del cambio.
 - Ojo: ahora mismo la pata nueva devuelve vacio porque Workers AI esta sin neuronas; se activara sola cuando se reinicie la cuota.
 - Worker `6a4f09f2-7c7f-4070-87d9-e0adeb5d5cd1`. Ademas se añade la ruta `solo=genera` para que el entrenamiento pida ejemplos sin ver la clave de Cohere.
+
+## Entrenamiento continuo (01/01 23:23) — `train/entrena.py`
+- **Fase datos**: genera una tanda nueva, valida (formato, longitud, cero datos personales, sin "gratis", sin "112", sin emojis), descarta duplicados, escribe en `data/rounds/` y reconstruye `train/train.jsonl`. La generacion se pide al worker (`solo=genera`), asi que la clave de Cohere no sale de Cloudflare; si Cohere esta limitado, cae a Gemini y a Groq.
+- **Fase aprender** (la que llega a produccion sin GPU): coge 10 casos de la bateria fija por turno, busca los fallos, pide una regla corta para cada uno, **la prueba en el motor real con `reglasExtra` antes de dejarla escrita**, y solo se queda con las que arreglan su fallo. Bloque `APRENDIDO` del worker, tope de 10 reglas. Al final repite la tanda y revierte si empeora.
+- Programado cada 4 horas (`wakeschedule-01MB9S22AG6Q3VW89PAF998NRG`), con verificacion en app viva en cada ronda.
+- Primera vuelta pendiente: Cohere, Gemini y Groq devolvieron 429 a esa hora (cuota de un dia de pruebas). Correra sola cuando haya cuota.
+- Bloqueante real del LoRA: se puede entrenar en Colab, pero **no hay forma gratuita de servirlo** (Cloudflare no admite modelos propios y un 7B con LoRA pide GPU de pago). Las sesiones de GPU alimentan un modelo que aun no puede entrar en la app; lo que mejora la app de verdad es la fase aprender y la cadena de modelos. Pendiente de decision de main/usuario.
