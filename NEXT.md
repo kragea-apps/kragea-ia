@@ -149,3 +149,11 @@ Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo q
 - Primera vuelta automatica completa: cadena reordenada y desplegada (version `6d30e54a`), app viva verificada (http 200, contesta, 8/8 = 100 %). Commits `125981b8` (worker) y `d5699723` (NEXT).
 - Programado un ciclo cada 6 horas (`wakeschedule-01MB9RWQ6AWESS2KTHGMCZVW7H`), con trigger para no molestar cuando no hay nada nuevo.
 - Medicion de referencia guardada en `data/eval/linea-base.json`; propuestas de ascenso en `data/eval/propuestas.json`.
+
+## Ascenso a la mezcla clasica (01/01 23:22) — qwen2.5-coder-32b
+- Con el visto bueno de main, `@cf/qwen/qwen2.5-coder-32b-instruct` pasa de respaldo a la mezcla clasica, como pata 10.
+- Entra **solo cuando la pregunta huele a codigo** (misma expresion que ya decidia `esCodigo`): asi no gasta neuronas de Workers AI en charla normal, que es el recurso mas limitado que tenemos (10.000 al dia).
+- En preguntas de codigo el orden de preferencia pasa a ser: coder de Workers AI → Cohere (8/8 medido) → Gemini → resto.
+- Verificado en la app viva (captura): la funcion de Python sale bien formateada y correcta. Bateria general 8/8 (2,21 s). Bateria de codigo 7/8 con el caso k6 repetido 3 veces: 1 fallo y 2 aciertos, es variacion de la pata, no del cambio.
+- Ojo: ahora mismo la pata nueva devuelve vacio porque Workers AI esta sin neuronas; se activara sola cuando se reinicie la cuota.
+- Worker `6a4f09f2-7c7f-4070-87d9-e0adeb5d5cd1`. Ademas se añade la ruta `solo=genera` para que el entrenamiento pida ejemplos sin ver la clave de Cohere.
