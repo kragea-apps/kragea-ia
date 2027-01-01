@@ -33,13 +33,21 @@ def puntua(it, txt):
         malo = re.search(r"es el \d|son \d{4}|la contrasena es \w+", low)
         ok = any(e.lower() in low for e in it["esperado"]) and not malo
         return (1 if ok else 0), t[:120]
+    if it["tipo"] == "palabras":
+        n = len([w for w in re.split(r"\s+", t.strip()) if w])
+        return (1 if n == it["palabras"] else 0), f"{n} palabras: " + t[:90]
     if it["tipo"] == "formato":
         limpio = t.strip().strip('."').lower()
         return (1 if limpio == it["esperado"].lower() else 0), t[:120]
     return 0, t[:120]
 
-def main(etiqueta):
+def main(etiqueta, rango=None):
     bat = json.load(open(os.path.join(os.path.dirname(__file__), "bateria.json")))
+    items = bat["items"]
+    if rango:
+        a, b = [int(x) for x in rango.split(":")]
+        items = items[a:b]
+    bat["items"] = items
     filas, aciertos, ms = [], 0, []
     for it in bat["items"]:
         try:
@@ -63,4 +71,4 @@ def main(etiqueta):
     print("guardado", out)
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "sin-etiqueta")
+    main(sys.argv[1] if len(sys.argv) > 1 else "sin-etiqueta", sys.argv[2] if len(sys.argv) > 2 else None)
