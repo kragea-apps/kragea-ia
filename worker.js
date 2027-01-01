@@ -257,6 +257,51 @@ function conLimite(promesa, ms, porDefecto) {
   });
 }
 
+/* Respaldo de texto para la ruta principal: Gemini y luego Cohere, sin pasar por la mezcla. */
+async function respaldoTexto(msgs, max, env) {
+  const tope = Math.min(max || 800, 1600);
+  if (env.GEMINI_KEY) {
+    const contenidos = (msgs || []).map(function (m) {
+      return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content || "") }] };
+    });
+    for (const m of ["gemini-flash-latest", "gemini-flash-lite-latest"]) {
+      try {
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: "Eres Kraken IA, por Kragea. Español de España, claro y directo." }] }, contents: contenidos, generationConfig: { maxOutputTokens: tope, temperature: 0.6 } }),
+        });
+        if (r.ok) {
+          const j = await r.json();
+          const cand = j.candidates && j.candidates[0];
+          const t = String(((cand && cand.content && cand.content.parts) || []).map(function (x) { return x.text || ""; }).join("")).trim();
+          if (t) return t;
+        }
+      } catch (e) {}
+    }
+  }
+  if (env.COHERE_KEY) {
+    const msgsC = (msgs || []).filter(function (m) { return m.role !== "system"; }).map(function (m) {
+      return { role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "") };
+    });
+    for (const m of ["command-a-03-2025"]) {
+      try {
+        const r = await fetch("https://api.cohere.com/v2/chat", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + env.COHERE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: m, messages: msgsC, max_tokens: tope }),
+        });
+        if (r.ok) {
+          const j = await r.json();
+          const t = String((j.message && j.message.content && j.message.content.map(function (c) { return c.text || ""; }).join("")) || "").trim();
+          if (t) return t;
+        }
+      } catch (e) {}
+    }
+  }
+  return "";
+}
+
 function horaActual() { return Math.floor(Date.now() / 3600000); }
 
 function autorizado(request, env) {
@@ -641,6 +686,13 @@ export default {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
       }
+      if (body.solo === "mistral") {
+        const t0 = Date.now();
+        const t = await conLimite(pideWorkers("@cf/mistralai/mistral-small-3.1-24b-instruct"), 20000, "");
+        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, diagWA: diagWA }), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
       if (body.solo === "groq") {
         const t0 = Date.now();
         const t = await conLimite(pideGroq(body.modeloGH ? String(body.modeloGH) : "openai/gpt-oss-120b"), 20000, "");
@@ -693,6 +745,7 @@ export default {
       }
       const partes = await Promise.all([
         conLimite(pideOpenRouter("nvidia/nemotron-3.5-super-vl:free"), 4000, ""),
+        conLimite(pideWorkers("@cf/mistralai/mistral-small-3.1-24b-instruct"), 4000, ""),
         conLimite(pideOpenRouter("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"), 4000, ""),
         conLimite(pideGroq("openai/gpt-oss-120b"), 8000, ""),
         conLimite(pideGroq("openai/gpt-oss-20b"), 8000, ""),
@@ -974,6 +1027,18 @@ export default {
             return new Response(cuerpo, { status: 200, headers: h2 });
           }
         } catch (e) {}
+      }
+    }
+
+    /* Antes de la ultima opcion (lenta), se prueba Gemini y Cohere: asi el selector nunca se queda sin respuesta. */
+    if (!upstream.ok) {
+      const txtR = await respaldoTexto(payload.messages, payload.max_tokens, env);
+      if (txtR) {
+        const cuerpoR = "data: " + JSON.stringify({ choices: [{ delta: { content: txtR } }] }) + "\n\ndata: [DONE]\n\n";
+        const hR = new Headers(CORS);
+        hR.set("Content-Type", "text/event-stream; charset=utf-8");
+        hR.set("Cache-Control", "no-store");
+        return new Response(cuerpoR, { status: 200, headers: hR });
       }
     }
 
