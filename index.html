@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.28.4";
+  var VERSION = "4.28.5";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1377,6 +1377,20 @@ function pptxDesdeTexto(titulo, texto, pedido){
     if(!slides.length){
       slides = [{titulo: titDoc, lineas: cuerpo.slice(0,8)}];
       for(var k=8;k<cuerpo.length;k+=8) slides.push({titulo: titDoc + " (" + (slides.length+1) + ")", lineas: cuerpo.slice(k, k+8)});
+    }
+  }
+  var nPed = numPedido(pedido);
+  if(nPed > 0){
+    while(slides.length < nPed){
+      var idx = -1, maxL = 1;
+      for(var z=0; z<slides.length; z++){ if(slides[z].lineas.length > maxL){ maxL = slides[z].lineas.length; idx = z; } }
+      if(idx < 0) break;
+      var sl = slides[idx], mitad = Math.ceil(sl.lineas.length/2);
+      slides.splice(idx, 1, {titulo: sl.titulo, lineas: sl.lineas.slice(0,mitad)}, {titulo: sl.titulo + " (cont.)", lineas: sl.lineas.slice(mitad)});
+    }
+    while(slides.length > nPed && slides.length > 1){
+      var a = slides[slides.length-2], b = slides[slides.length-1];
+      slides.splice(slides.length-2, 2, {titulo: a.titulo, lineas: a.lineas.concat(b.lineas)});
     }
   }
   if(!slides.length) slides = [{titulo: titDoc, lineas: []}];
