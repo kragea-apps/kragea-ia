@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.31.1";
+  var VERSION = "4.32.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1523,6 +1523,26 @@ function pptxDesdeTexto(titulo, texto, pedido){
     return b;
   }
 
+  /* Comprueba de forma mecanica si la respuesta cumple lo que se pidio (letra prohibida, numero de parrafos). */
+  function revisaRestricciones(peticion, respuesta){
+    var p = String(peticion||"").toLowerCase(), r = String(respuesta||"");
+    if(!p || !r) return {ok:true};
+    var norm = function(x){ return String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); };
+    var m = p.match(/sin (?:usar |utilizar |emplear )?la letra\s*[\u00ab\"']?([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1])/i) || p.match(/sin la\s*[\u00ab\"']([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1])/i);
+    if(m){
+      var letra = norm(m[1]);
+      var cuenta = (norm(r).match(new RegExp(letra.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"))||[]).length;
+      if(cuenta > 0) return {ok:false, motivo:"no puede aparecer la letra \"" + m[1] + "\" y aparece " + cuenta + " veces"};
+    }
+    var mp = p.match(/(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+p[\u00e1a]rrafos?/);
+    if(mp){
+      var mapa={un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10};
+      var n2 = mapa[mp[1]] || parseInt(mp[1],10);
+      var partes = r.split(/\n\s*\n/).filter(function(x){ return x.trim().length>0; });
+      if(n2 && partes.length !== n2) return {ok:false, motivo:"debe tener exactamente " + n2 + " parrafos y tiene " + partes.length};
+    }
+    return {ok:true};
+  }
   function botonDescarga(nombre, contenido, mime){
     var b = document.createElement("button");
     b.className = "dl";
@@ -2041,6 +2061,17 @@ function pptxDesdeTexto(titulo, texto, pedido){
           answer = await askProxy(messages, tope, modelo);
         }
         bubble.innerHTML = fmt(answer); scrollDown();
+        try{
+          var rev = revisaRestricciones(text, answer);
+          if(rev && !rev.ok){
+            ponEstado(bubble, "Revisando lo que pediste…");
+            var correccion = messages.concat([{role:"assistant", content:String(answer).slice(0,1500)}, {role:"user", content:"Tu respuesta anterior no cumple esto: " + rev.motivo + ". Reescríbela cumpliéndolo al pie de la letra y no expliques nada más."}]);
+            var answer2 = await askWorker(correccion, tope, modelo, null);
+            if(answer2 && String(answer2).trim().length > 10 && revisaRestricciones(text, answer2).ok){
+              answer = answer2; bubble.innerHTML = fmt(answer); scrollDown();
+            }
+          }
+        }catch(eR){}
       }catch(eProxy){
         try{
           answer = await askProxy(messages, 700, MODELO_RAPIDO);
