@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.32.1";
+  var VERSION = "4.33.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -913,6 +913,7 @@ try{
     ingles:    {modelo:"qwen/qwen3.8-27b",    tope:800,  nombre:"Kraken Mini 3.5", papel:"ingles y otros idiomas"},
     arabe:     {modelo:"allam-2-7b",          tope:600,  nombre:"Kraken Mini 3.5", papel:"arabe"},
     pro:       {modelo:"command-a-03-2025",    tope:900,  nombre:"Kraken Pro 4",   papel:"textos largos y bien escritos"},
+    ultra6:    {modelo:"openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", tope:1200, nombre:"Kraken Ultra 6", papel:"cuentas y razonamiento paso a paso"},
     coro:      {nombre:"Kraken Alpha 5", papel:"varios modelos a la vez + sintesis"},
     mezcla:    ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
     respaldo:  ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "aihorde:anonimo"],
@@ -2041,6 +2042,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
         if(AJ.modelo === "razonar") modelo = ROUTER.razonar.modelo;
         else if(AJ.modelo === "rapido") modelo = ROUTER.rapido.modelo;
         else if(AJ.modelo === "pro") modelo = ROUTER.pro.modelo;
+        else if(AJ.modelo === "ultra6") modelo = ROUTER.ultra6.modelo;
         else if(AJ.modelo === "ingles") modelo = ROUTER.ingles.modelo;
         if(AJ.modo === "rapido") modelo = MODELO_RAPIDO;
         else if(AJ.modo === "afondo") modelo = MODELO;
@@ -2404,7 +2406,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
   if($("setLargo")) $("setLargo").addEventListener("change", function(){ AJ.largo = this.value; guardaAjustes(); });
   if($("setBuscar")) $("setBuscar").addEventListener("change", function(){ AJ.buscar = this.value; guardaAjustes(); });
   /* selector de modelo junto al cuadro de texto */
-  var MODELOS_UI = [["auto","Automático"],["razonar","Kraken Ultra 5"],["rapido","Kraken Turbo 4.5"],["pro","Kraken Pro 4"],["ingles","Kraken Mini 3.5"],["coro","Kraken Alpha 5"]];
+  var MODELOS_UI = [["auto","Automático"],["razonar","Kraken Ultra 5"],["ultra6","Kraken Ultra 6"],["rapido","Kraken Turbo 4.5"],["pro","Kraken Pro 4"],["ingles","Kraken Mini 3.5"],["coro","Kraken Alpha 5"]];
   function nombreModeloUI(){
     for(var i=0;i<MODELOS_UI.length;i++){ if(MODELOS_UI[i][0] === (AJ.modelo||"auto")) return MODELOS_UI[i][1]; }
     return "Automático";
