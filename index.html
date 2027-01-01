@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.30.1";
+  var VERSION = "4.30.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1345,7 +1345,7 @@ function pptxSecciones(titulo, texto, pedido){
   var lineas = crudas.filter(function(l){ return l && !/^[-=_]{3,}$/.test(l) && !/^--$/.test(l); });
   var titDoc = String(titulo||"Presentación").replace(/\s*\(.*diapositivas?\)\s*$/i,"").trim();
   // quitar la primera linea si repite el titulo
-  if(lineas.length && lineas[0].replace(/[:.]$/,"").trim().toLowerCase() === titDoc.replace(/[:.]$/,"").trim().toLowerCase()) lineas.shift();
+  if(lineas.length && !/^diapositiva\s+\d+/i.test(lineas[0]) && lineas[0].replace(/[:.]$/,"").trim().toLowerCase() === titDoc.replace(/[:.]$/,"").trim().toLowerCase()) lineas.shift();
 
   var slides = [];
   var hayMarcas = lineas.some(function(l){ return /^diapositiva\s+\d+/i.test(l); });
