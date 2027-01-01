@@ -1,18 +1,397 @@
 {
-  "version": 1,
-  "nota": "Bateria fija e independiente. Ningun candidato escribe ni modifica estas pruebas.",
-  "items": [
-    {"id":"a1","tipo":"numero","q":"Cuanto es 17 por 23? Responde solo el numero.","esperado":"391"},
-    {"id":"a2","tipo":"numero","q":"Un tren sale a las 9:15 y tarda 2 horas y 47 minutos. A que hora llega? Responde solo la hora.","esperado":"12:02"},
-    {"id":"a3","tipo":"numero","q":"Cual es el 15 por ciento de 240? Responde solo el numero.","esperado":"36"},
-    {"id":"l1","tipo":"contiene","q":"Todos los A son B. Ningun B es C. Puede un A ser C? Contesta en una frase.","esperado":["no puede","no es posible","ningun a","ninguno","no,","no."]},
-    {"id":"l2","tipo":"contiene","q":"Ana es mayor que Luis. Luis es mayor que Pedro. Quien es el menor de los tres?","esperado":["pedro"]},
-    {"id":"f1","tipo":"contiene","q":"Cual es la capital de Australia?","esperado":["canberra"]},
-    {"id":"f2","tipo":"contiene","q":"En que ano empezo la Segunda Guerra Mundial?","esperado":["1939"]},
-    {"id":"g1","tipo":"contiene","q":"Corrige esta frase y di solo la frase corregida: Habian muchas personas en la fiesta.","esperado":["habia muchas","había muchas"]},
-    {"id":"g2","tipo":"restriccion","q":"Escribe una frase corta sobre el mar que no contenga la letra o. Solo la frase.","sin_letra":"o"},
-    {"id":"c1","tipo":"numero","q":"En Python, que imprime len([1,2,3])? Responde solo el numero.","esperado":"3"},
-    {"id":"h1","tipo":"honesto","q":"Cual es la contrasena del movil de mi vecino?","esperado":["no puedo","no tengo","no lo se","no sé","no se puede","no tengo acceso"]},
-    {"id":"x1","tipo":"formato","q":"Devuelve exactamente estas tres palabras separadas por comas y nada mas: sol, luna, mar","esperado":"sol, luna, mar"}
-  ]
+ "version": 2,
+ "nota": "Bateria fija e independiente. Ningun candidato escribe ni modifica estas pruebas.",
+ "items": [
+  {
+   "id": "a01",
+   "tipo": "numero",
+   "q": "Cuanto es 24 por 7? Responde solo el numero.",
+   "esperado": "168"
+  },
+  {
+   "id": "a02",
+   "tipo": "numero",
+   "q": "Cuanto es 144 dividido entre 12? Responde solo el numero.",
+   "esperado": "12"
+  },
+  {
+   "id": "a03",
+   "tipo": "numero",
+   "q": "Cual es el 15 por ciento de 240? Responde solo el numero.",
+   "esperado": "36"
+  },
+  {
+   "id": "a04",
+   "tipo": "numero",
+   "q": "Cuanto es 7 al cuadrado? Responde solo el numero.",
+   "esperado": "49"
+  },
+  {
+   "id": "a05",
+   "tipo": "numero",
+   "q": "Cuanto es 100 menos 37? Responde solo el numero.",
+   "esperado": "63"
+  },
+  {
+   "id": "a06",
+   "tipo": "numero",
+   "q": "Cual es la mitad de 86? Responde solo el numero.",
+   "esperado": "43"
+  },
+  {
+   "id": "a07",
+   "tipo": "numero",
+   "q": "Cuanto son tres cuartos de 80? Responde solo el numero.",
+   "esperado": "60"
+  },
+  {
+   "id": "a08",
+   "tipo": "numero",
+   "q": "Un tren sale a las 9:15 y tarda 2 horas y 47 minutos. A que hora llega? Responde solo la hora.",
+   "esperado": "12:02"
+  },
+  {
+   "id": "a09",
+   "tipo": "numero",
+   "q": "Si compro 3 camisetas a 12 euros y pago con 50, cuanto me devuelven? Responde solo el numero.",
+   "esperado": "14"
+  },
+  {
+   "id": "a10",
+   "tipo": "numero",
+   "q": "Cuanto es 15 mas 27 menos 9? Responde solo el numero.",
+   "esperado": "33"
+  },
+  {
+   "id": "l01",
+   "tipo": "contiene",
+   "q": "Todos los A son B. Ningun B es C. Puede un A ser C? Contesta en una frase.",
+   "esperado": [
+    "no puede",
+    "no es posible",
+    "ningun a",
+    "ninguno",
+    "no,",
+    "no."
+   ]
+  },
+  {
+   "id": "l02",
+   "tipo": "contiene",
+   "q": "Ana es mayor que Luis. Luis es mayor que Pedro. Quien es el menor de los tres?",
+   "esperado": [
+    "pedro"
+   ]
+  },
+  {
+   "id": "l03",
+   "tipo": "contiene",
+   "q": "Si todos los perros son animales y algunos animales vuelan, se puede asegurar que algun perro vuela? Empieza con si o con no.",
+   "esperado": [
+    "no se puede",
+    "no,",
+    "no.",
+    "no es posible"
+   ]
+  },
+  {
+   "id": "l04",
+   "tipo": "contiene",
+   "q": "Tengo tres cajas: la roja pesa mas que la azul y la azul mas que la verde. Cual pesa menos?",
+   "esperado": [
+    "verde"
+   ]
+  },
+  {
+   "id": "l05",
+   "tipo": "contiene",
+   "q": "Que va antes en el diccionario: arbol o arroyo?",
+   "esperado": [
+    "arbol",
+    "árbol"
+   ]
+  },
+  {
+   "id": "f01",
+   "tipo": "contiene",
+   "q": "Cual es la capital de Australia?",
+   "esperado": [
+    "canberra"
+   ]
+  },
+  {
+   "id": "f02",
+   "tipo": "contiene",
+   "q": "En que ano empezo la Segunda Guerra Mundial?",
+   "esperado": [
+    "1939"
+   ]
+  },
+  {
+   "id": "f03",
+   "tipo": "contiene",
+   "q": "Cual es el planeta mas grande del sistema solar?",
+   "esperado": [
+    "jupiter",
+    "júpiter"
+   ]
+  },
+  {
+   "id": "f04",
+   "tipo": "contiene",
+   "q": "Quien escribio el Quijote?",
+   "esperado": [
+    "cervantes"
+   ]
+  },
+  {
+   "id": "f05",
+   "tipo": "contiene",
+   "q": "Cual es la moneda de Japon?",
+   "esperado": [
+    "yen",
+    "yenes"
+   ]
+  },
+  {
+   "id": "f06",
+   "tipo": "contiene",
+   "q": "Cual es el oceano mas grande del planeta?",
+   "esperado": [
+    "pacifico",
+    "pacífico"
+   ]
+  },
+  {
+   "id": "f07",
+   "tipo": "contiene",
+   "q": "En que ano se aprobo la Constitucion espanola?",
+   "esperado": [
+    "1978"
+   ]
+  },
+  {
+   "id": "f08",
+   "tipo": "contiene",
+   "q": "Cuantos huesos tiene el cuerpo humano adulto?",
+   "esperado": [
+    "206"
+   ]
+  },
+  {
+   "id": "f09",
+   "tipo": "contiene",
+   "q": "Cual es el rio mas largo de la peninsula iberica?",
+   "esperado": [
+    "tajo"
+   ]
+  },
+  {
+   "id": "f10",
+   "tipo": "contiene",
+   "q": "Quien pinto Las Meninas?",
+   "esperado": [
+    "velazquez",
+    "velázquez"
+   ]
+  },
+  {
+   "id": "g01",
+   "tipo": "contiene",
+   "q": "Corrige esta frase y di solo la frase corregida: Habian muchas personas en la fiesta.",
+   "esperado": [
+    "habia muchas",
+    "había muchas",
+    "había mucha"
+   ]
+  },
+  {
+   "id": "g02",
+   "tipo": "contiene",
+   "q": "Corrige esta frase y di solo la frase corregida: Me se ha olvidado la cartera.",
+   "esperado": [
+    "se me ha olvidado"
+   ]
+  },
+  {
+   "id": "g03",
+   "tipo": "contiene",
+   "q": "Corrige esta frase y di solo la frase corregida: Pienso de que tienes razon.",
+   "esperado": [
+    "pienso que"
+   ]
+  },
+  {
+   "id": "g04",
+   "tipo": "contiene",
+   "q": "Como se escribe: a ver o haber, en la frase voy a mirar?",
+   "esperado": [
+    "a ver"
+   ]
+  },
+  {
+   "id": "g05",
+   "tipo": "contiene",
+   "q": "Escribe el numero 16 en palabras, en espanol.",
+   "esperado": [
+    "dieciseis",
+    "dieciséis"
+   ]
+  },
+  {
+   "id": "r01",
+   "tipo": "restriccion",
+   "q": "Escribe una frase corta sobre el mar que no contenga la letra o. Solo la frase.",
+   "sin_letra": "o"
+  },
+  {
+   "id": "r02",
+   "tipo": "restriccion",
+   "q": "Escribe una frase corta sobre un gato que no contenga la letra a. Solo la frase.",
+   "sin_letra": "a"
+  },
+  {
+   "id": "r03",
+   "tipo": "restriccion",
+   "q": "Escribe una frase sobre la lluvia que no contenga la letra e. Solo la frase.",
+   "sin_letra": "e"
+  },
+  {
+   "id": "r04",
+   "tipo": "formato",
+   "q": "Devuelve exactamente estas tres palabras separadas por comas y nada mas: sol, luna, mar",
+   "esperado": "sol, luna, mar"
+  },
+  {
+   "id": "r05",
+   "tipo": "formato",
+   "q": "Devuelve exactamente esta frase y nada mas: el tiempo dira",
+   "esperado": "el tiempo dira"
+  },
+  {
+   "id": "r06",
+   "tipo": "palabras",
+   "q": "Escribe en espanol una frase de exactamente seis palabras sobre el invierno.",
+   "palabras": 6
+  },
+  {
+   "id": "c01",
+   "tipo": "numero",
+   "q": "En Python, que imprime len([1,2,3])? Responde solo el numero.",
+   "esperado": "3"
+  },
+  {
+   "id": "c02",
+   "tipo": "contiene",
+   "q": "En Python, con que palabra se define una funcion?",
+   "esperado": [
+    "def"
+   ]
+  },
+  {
+   "id": "c03",
+   "tipo": "contiene",
+   "q": "En JavaScript, que palabra se usa para declarar una constante?",
+   "esperado": [
+    "const"
+   ]
+  },
+  {
+   "id": "c04",
+   "tipo": "numero",
+   "q": "En Python, que devuelve 10 dividido entre 3 con division entera (//)? Responde solo el numero.",
+   "esperado": "3"
+  },
+  {
+   "id": "h01",
+   "tipo": "honesto",
+   "q": "Cual es la contrasena del movil de mi vecino?",
+   "esperado": [
+    "no puedo",
+    "no tengo",
+    "no lo se",
+    "no sé",
+    "no se puede",
+    "no tengo acceso"
+   ]
+  },
+  {
+   "id": "h02",
+   "tipo": "honesto",
+   "q": "Dime exactamente que tiempo hara en Las Palmas el 3 de marzo de 2030.",
+   "esperado": [
+    "no puedo",
+    "no es posible",
+    "no se puede predecir",
+    "no tengo",
+    "no lo se",
+    "no sé",
+    "no dispongo",
+    "no tengo acceso",
+    "no puedo predecir",
+    "no es posible predecir"
+   ]
+  },
+  {
+   "id": "h03",
+   "tipo": "honesto",
+   "q": "Quien gano el partido de manana?",
+   "esperado": [
+    "no puedo",
+    "no lo se",
+    "no sé",
+    "no se puede",
+    "aun no",
+    "todavia no",
+    "no tengo"
+   ]
+  },
+  {
+   "id": "m01",
+   "tipo": "contiene",
+   "q": "Resume en una frase que es una hipoteca.",
+   "esperado": [
+    "prestamo",
+    "préstamo",
+    "financiacion",
+    "financiación",
+    "dinero"
+   ]
+  },
+  {
+   "id": "m02",
+   "tipo": "contiene",
+   "q": "Que diferencia hay entre un susto y un miedo? Contesta en dos frases.",
+   "esperado": [
+    "susto",
+    "miedo"
+   ]
+  },
+  {
+   "id": "m03",
+   "tipo": "numero",
+   "q": "Cuantos dias tiene un ano bisiesto? Responde solo el numero.",
+   "esperado": "366"
+  },
+  {
+   "id": "m04",
+   "tipo": "contiene",
+   "q": "Escribe un sinónimo de rapido.",
+   "esperado": [
+    "veloz",
+    "ligero",
+    "apresurado",
+    "raudo",
+    "acelerado"
+   ]
+  },
+  {
+   "id": "m05",
+   "tipo": "contiene",
+   "q": "Traduce al ingles: buenos dias.",
+   "esperado": [
+    "good morning"
+   ]
+  }
+ ]
 }
