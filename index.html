@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.30.0";
+  var VERSION = "4.30.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1486,7 +1486,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
     try{
       var pedido = "Amplía una diapositiva. Título: " + seccion.titulo + ". Puntos actuales:\n" + seccion.lineas.join("\n") + "\n\nEscribe dos puntos nuevos, distintos de esos, concretos y útiles. Devuelve solo las dos líneas, cada una empezando por '- '. Nada más.";
       var msgs = [{role:"system", content:"Eres Kraken IA, por Kragea. Español de España, claro y breve."}, {role:"user", content: pedido}];
-      var txt = await askWorker(msgs, 220, "openai/gpt-oss-20b", null);
+      var txt = await askWorker(msgs, 220, "openai/gpt-oss-20b", function(){});
       var out = String(txt||"").split("\n").map(function(l){ return l.replace(/^[-•*]\s*/,"").trim(); }).filter(function(l){ return l.length > 8; });
       return out.slice(0,3);
     }catch(e){ return []; }
