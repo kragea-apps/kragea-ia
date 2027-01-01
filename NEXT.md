@@ -91,5 +91,11 @@ Las patas de Groq devolvían vacío no por límite de peticiones: **los modelos 
 - Tres proveedores exigen consentimiento de transferencia de datos del usuario (deepseek-chat a Hong Kong, ernie a Singapur, apertus a EEUU). NO se ha aceptado: es decisión de Álvaro.
 - Conclusión: ninguno mejora la mezcla actual.
 
+
+## OrcaRouter y Openference (cerrado 01/01 17:20)
+- **OrcaRouter**: su modelo de negocio es "tú pagas al proveedor a su tarifa; el enrutado es gratis". No hay nivel gratis de modelos: para usar DeepSeek haría falta una clave de pago de DeepSeek. Descartado.
+- **Openference**: planes de 20 $/mes y 80 $/mes, o créditos con 5 % de comisión. De pago. Descartado.
+Con esto queda cerrada la lista de vías gratis para DeepSeek: **ninguna funciona sin dinero**. La única puerta abierta es Vaaya con una cuenta de GitHub de más de 90 días.
+
 ## Reglas del producto (no tocar)
 Sin datos personales · nunca "gratis/gratuito" · nunca "112" · sin emojis en la interfaz · azul #0f62fe solo acento · tiene que leerse como IA, nunca mar · publicar sin pedir permiso · nunca gastar dinero · comprobar cada cambio en la app viva antes de publicar.
