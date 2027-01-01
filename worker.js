@@ -451,9 +451,9 @@ export default {
         } catch (e) { return ""; }
       };
       const diagWA = [];
-      const pideWorkers = async () => {
+      const pideWorkers = async (modeloWA) => {
         if (!env.AI) { diagWA.push("sin env.AI"); return ""; }
-        const cadena = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/openai/gpt-oss-120b"];
+        const cadena = modeloWA ? [String(modeloWA)] : ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/openai/gpt-oss-120b"];
         for (const m of cadena) {
           try {
             const r = await env.AI.run(m, { messages: msgs, max_tokens: tope });
@@ -629,7 +629,7 @@ export default {
       }
       if (body.solo === "workers" || body.solo === "openrouter") {
         const t0 = Date.now();
-        const t = await conLimite(body.solo === "workers" ? pideWorkers() : pideOpenRouter(body.modeloGH ? String(body.modeloGH) : null), 20000, "");
+        const t = await conLimite(body.solo === "workers" ? pideWorkers(body.modeloGH ? String(body.modeloGH) : null) : pideOpenRouter(body.modeloGH ? String(body.modeloGH) : null), 20000, "");
         return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, diag: diagOR, diagWA: diagWA }), {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
@@ -638,6 +638,13 @@ export default {
         const t0 = Date.now();
         const t = await conLimite(pideGitHub(body.modeloGH ? String(body.modeloGH) : null), 25000, "");
         return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, diag: diagGH }), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
+      if (body.solo === "groq") {
+        const t0 = Date.now();
+        const t = await conLimite(pideGroq(body.modeloGH ? String(body.modeloGH) : "openai/gpt-oss-120b"), 20000, "");
+        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t }), {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
       }
@@ -695,10 +702,15 @@ export default {
         conLimite(pideCohere(), 3500, ""),
       ]);
       /* Una respuesta corta y correcta (por ejemplo "391") también vale: antes se tiraban las de menos de 40 caracteres y la mezcla se quedaba vacía. */
-      const validas = partes.filter(function (t) { return t && String(t).trim().length > 0; });
+      /* Preguntas de programación: manda la pata que mejor programa (Cohere, medida con la batería de código),
+         y no se pasa por la síntesis, que tiende a envolver el código en prosa y a romperlo. */
+      const esCodigo = /c[oó]digo|funci[oó]n|programa|script|python|javascript|typescript|\bjava\b|\bsql\b|\bbug\b|bucle|\bclase\b|\bdef\b|\breturn\b|variable|\bhtml\b|\bcss\b|\bjson\b|\bapi\b|compila|depura|error de sintaxis/i.test(ultimoTexto);
+      const conIndice = partes.map(function (t, i) { return { t: t, i: i }; });
+      if (esCodigo) conIndice.sort(function (a, b) { return (a.i === 7 ? -1 : 0) - (b.i === 7 ? -1 : 0); });
+      const validas = conIndice.filter(function (x) { return x.t && String(x.t).trim().length > 0; }).map(function (x) { return x.t; });
       let texto = validas[0] || "";
       let sintetizado = false;
-      if (validas.length > 1) {
+      if (validas.length > 1 && !esCodigo) {
         const tres = validas.slice(0, 3);
         const etiquetas = ["A", "B", "C"];
         const bloque = tres.map(function (t, i) { return etiquetas[i] + ") " + t; }).join("\n\n");
@@ -765,6 +777,7 @@ export default {
          y, si tampoco hay nada, se dice claramente en vez de devolver una respuesta vacia. */
       if (!texto || !String(texto).trim()) {
         const ultimoIntento = [
+          async () => { if (!esCodigo) return ""; return await pideWorkers("@cf/qwen/qwen2.5-coder-32b-instruct"); },
           async () => { const t = await pideGroq("openai/gpt-oss-120b"); return t; },
           async () => { const t = await pideGemini(["gemini-flash-latest", "gemini-flash-lite-latest"]); return t; },
           async () => { const t = await pideCohere(); return t; },
