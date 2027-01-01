@@ -118,3 +118,13 @@ Sin datos personales · nunca "gratis/gratuito" · nunca "112" · sin emojis en 
 ## REGLA NUEVA (main, 01/01 22:59) — criterio de respaldos
 **Cualquier modelo que responda entra directo como pata de respaldo, sin esperar ronda de medición.** Se sigue barriendo y metiendo más. Los que además midan bien suben a la mezcla clásica (las patas de siempre). Los que respondan con rarezas (emojis sin venir a cuento, etc.) van al final de la cadena.
 Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo que exija casilla de transferencia fuera de la UE.
+
+## Ronda 23:00-23:10 — segunda tanda de respaldos (Groq) EN VIVO
+- Regla nueva aplicada al pie de la letra: barrido de la lista de Groq (11 modelos) y **los que responden entran directos como respaldo**, sin esperar medición.
+- Añadidos como pata 11 en paralelo y último paso de la cadena de rescate (`pideGroqResp`): `qwen/qwen3.8-27b` (429 ms) → `openai/gpt-oss-safeguard-20b` (143 ms) → `allam-2-7b`.
+- `allam-2-7b` fallaba en Groq con 400 porque ese modelo no acepta `reasoning_effort`: ahora `pideGroq` reintenta sin ese campo cuando el error lo dice. Arreglo general, sirve para cualquier modelo nuevo.
+- Ruta de diagnóstico nueva: `solo=groqresp` (dentro de `mezclar`, como el resto de rutas `solo`).
+- Descartados de la lista de Groq por no ser de chat: orpheus (voz), whisper (audio), prompt-guard (clasificador).
+- Worker `26893824-217f-49e1-9d40-6fbe574b35d1`.
+- Medición tras el cambio: mezcla con **11 patas** (`partes` de 11, la nueva con 314 caracteres), batería general **12/12**, código **7/8** y el caso k6 repetido 3 veces **3/3** (era variación de la pata de código, no del cambio). App viva comprobada por captura: contesta bien y la cadena no se rompe.
+- Nota de método: las rutas `solo=` solo responden si el cuerpo lleva también `mezclar:true`; si no, caen al camino normal y parece que no existen.
