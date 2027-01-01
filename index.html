@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.34.0";
+  var VERSION = "4.34.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1968,7 +1968,12 @@ function pptxDesdeTexto(titulo, texto, pedido){
       var sujeto = String(text).trim();
       var esSujetoCorto = enRachaImagen && sujeto.length >= 3 && sujeto.length <= 90 &&
         !/[?¿]/.test(sujeto) && !RE_TAREA.test(sujeto) && !RE_PIDE_ARCHIVO.test(sujeto) && !RE_PIDE_PDF.test(sujeto) && !/^(gracias|vale|ok|hola)\b/i.test(sujeto);
-      if(pideImagen(text)) promptImg = text;
+      /* Una corrección sobre la imagen anterior ("hazlo más realista", "cámbiale el fondo") NO es una imagen nueva:
+         se reconstruye el prompt anterior con el cambio pedido. */
+      var RE_MEJORA = /^(hazlo|hazla|hazlos|hazlas|ponlo|ponla|ponle|a[ñn][áa]dele|a[ñn]ade|c[áa]mbiale|cambia|qu[íi]tale|quita|mej[óo]ralo|hazlo mejor|otra versi[óo]n|m[áa]s |menos |un poco m[áa]s|que sea|haz que sea)/i;
+      var esMejora = !!(ultimaImagen && RE_MEJORA.test(String(text).trim()) && String(text).trim().length < 90 && !/[?¿]/.test(String(text)));
+      if(pideImagen(text) && !esMejora) promptImg = text;
+      else if(esMejora) promptImg = ultimaImagen + ". Cambio pedido: " + String(text).trim();
       else if(esSujetoCorto) promptImg = sujeto;
       else if(RE_PIDE_OTRA.test(text) && ultimaImagen) promptImg = ultimaImagen;
       /* "ahora un gato negro..." = imagen NUEVA de eso, no repetir la anterior */
