@@ -73,7 +73,9 @@ def main(que, etiqueta, via="mezclar", rango=None):
                 nota = (txt or "")[:80]
         else:
             low = (txt or "").lower()
-            p = 1 if all(e.lower() in low for e in it["esperado"]) and (txt or "").strip() else 0
+            ok_todos = all(e.lower() in low for e in it["esperado"])
+            ok_alguno = (not it.get("alguno")) or any(e.lower() in low for e in it["alguno"])
+            p = 1 if ok_todos and ok_alguno and (txt or "").strip() else 0
             nota = (txt or "")[:100]
             if p and it.get("extra") == "corto" and len((txt or "").split(".")) > 5:
                 p, nota = 0, "demasiado largo: " + nota
