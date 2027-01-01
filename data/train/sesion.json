@@ -1,0 +1,12 @@
+{
+ "sesiones": [],
+ "pasos_hechos": 0,
+ "perdida_ultima": null,
+ "huella_dataset": "e86f6194efc37989",
+ "lineas": 556,
+ "actualizado": "2027-01-01T23:24:10",
+ "siguiente_sesion": {
+  "pasos": 120,
+  "epocas_objetivo": 3
+ }
+}
