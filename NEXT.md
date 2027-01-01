@@ -82,5 +82,14 @@ Bóveda: "UnoRouter API key (Kraken IA)" y "Vaaya API key (Kraken IA)".
 ## Arreglo importante de fiabilidad (01/01)
 Las patas de Groq devolvían vacío no por límite de peticiones: **los modelos de razonamiento se gastan el presupuesto pensando**. Ahora, si vuelve vacío, se reintenta una vez con el triple de margen. Verificado: con 30 tokens antes vacío, ahora contesta.
 
+
+## Barrido UnoRouter (17 modelos gratis probados, 01/01 17:19)
+- Responden 3: allam-2-7b:free (604 ms), solar-mini-4.5:free (1.381 ms), qwen4-35b-a3b:free (7.907 ms, con emojis).
+- DeepSeek: 9 intentos, 0 respuestas (proveedores ocupados o limitando). Inservible.
+- Claude Haiku, Codestral, Cohere, coding-glm: "all providers busy".
+- free-auto: se cuelga a los 30 s.
+- Tres proveedores exigen consentimiento de transferencia de datos del usuario (deepseek-chat a Hong Kong, ernie a Singapur, apertus a EEUU). NO se ha aceptado: es decisión de Álvaro.
+- Conclusión: ninguno mejora la mezcla actual.
+
 ## Reglas del producto (no tocar)
 Sin datos personales · nunca "gratis/gratuito" · nunca "112" · sin emojis en la interfaz · azul #0f62fe solo acento · tiene que leerse como IA, nunca mar · publicar sin pedir permiso · nunca gastar dinero · comprobar cada cambio en la app viva antes de publicar.
