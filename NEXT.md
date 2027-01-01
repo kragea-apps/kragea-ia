@@ -100,6 +100,7 @@ Con esto queda cerrada la lista de vías gratis para DeepSeek: **ninguna funcion
 
 ## REGLA NUEVA (main, 01/01 17:20) — privacidad
 **Ningún modelo que exija aceptar el envío de los mensajes de los usuarios fuera de la UE entra en la mezcla, ni aunque sea bueno.** Si aparece uno muy fuerte con esa condición, se avisa a main y lo decide él con el usuario.
+Alcance CONFIRMADO por main (01/01 17:21): la regla es **para novedades**. Nada nuevo que pida una casilla explícita de transferencia fuera de la UE con ese aviso legal. **Las patas actuales (Groq, Gemini, Cohere, OpenRouter, Workers AI) se quedan como están**: están cubiertas por los términos de cada servicio, no por una casilla nueva.
 Aplicado ya: los tres modelos de UnoRouter que pedían consentimiento (deepseek-chat a Hong Kong, ernie a Singapur, apertus a EEUU) quedan fuera y el consentimiento NO se ha aceptado.
 
 ## Reglas del producto (no tocar)
