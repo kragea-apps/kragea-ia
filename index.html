@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.25.3";
+  var VERSION = "4.26.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1204,6 +1204,86 @@ try{
         var nom = String(titulo||"kraken-ia").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40) || "kraken-ia";
         a.href = URL.createObjectURL(new Blob([bytes], {type:"application/pdf"}));
         a.download = nom + ".pdf";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 8000);
+      }catch(e){}
+    });
+    return b;
+  }
+  function crc32Tabla(){
+    var t = [], c, n, k;
+    for(n=0;n<256;n++){ c=n; for(k=0;k<8;k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n]=c>>>0; }
+    return t;
+  }
+  function crc32(bytes){
+    var t = crc32Tabla(), crc = 0xFFFFFFFF;
+    for (var i=0;i<bytes.length;i++) crc = (crc >>> 8) ^ t[(crc ^ bytes[i]) & 0xFF];
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipStore(archivos){
+    var enc = new TextEncoder(), partes = [], central = [], offset = 0;
+    var u16 = function(n){ return [n & 255, (n >>> 8) & 255]; };
+    var u32 = function(n){ return [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]; };
+    for (var i=0;i<archivos.length;i++){
+      var nb = enc.encode(archivos[i].nombre), d = archivos[i].datos, crc = crc32(d);
+      var loc = [].concat([80,75,3,4], u16(20), u16(0x0800), u16(0), u16(0), u16(0), u32(crc), u32(d.length), u32(d.length), u16(nb.length), u16(0), Array.from(nb));
+      partes.push(new Uint8Array(loc), d);
+      central.push([].concat([80,75,1,2], u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0), u32(crc), u32(d.length), u32(d.length), u16(nb.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset), Array.from(nb)));
+      offset += loc.length + d.length;
+    }
+    var cd = [], cdLen = 0;
+    for (var j=0;j<central.length;j++){ cd.push(new Uint8Array(central[j])); cdLen += central[j].length; }
+    var eocd = new Uint8Array([].concat([80,75,5,6], u16(0), u16(0), u16(archivos.length), u16(archivos.length), u32(cdLen), u32(offset), u16(0)));
+    var total = offset + cdLen + eocd.length, out = new Uint8Array(total), pos = 0;
+    for (var k=0;k<partes.length;k++){ out.set(partes[k], pos); pos += partes[k].length; }
+    for (var m=0;m<cd.length;m++){ out.set(cd[m], pos); pos += cd[m].length; }
+    out.set(eocd, pos);
+    return out;
+  }
+  function escXml(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+  }
+  function docxDesdeTexto(titulo, texto){
+    var enc = new TextEncoder();
+    var lineas = String(texto||"").replace(/\r/g,"").split("\n");
+    var cuerpo = "";
+    for (var i=0;i<lineas.length;i++){
+      var l = String(lineas[i]).replace(/\*\*/g,"").replace(/`/g,"").replace(/^#+\s*/,"");
+      cuerpo += "<w:p><w:r><w:t xml:space=\"preserve\">" + escXml(l) + "</w:t></w:r></w:p>";
+    }
+    var doc = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>" +
+      "<w:p><w:r><w:rPr><w:b/><w:sz w:val=\"36\"/></w:rPr><w:t xml:space=\"preserve\">" + escXml(titulo || "Documento") + "</w:t></w:r></w:p>" +
+      cuerpo +
+      "<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1417\" w:right=\"1417\" w:bottom=\"1417\" w:left=\"1417\"/></w:sectPr>" +
+      "</w:body></w:document>";
+    var ct = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
+      "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>" +
+      "<Default Extension=\"xml\" ContentType=\"application/xml\"/>" +
+      "<Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>" +
+      "</Types>";
+    var rels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+      "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/>" +
+      "</Relationships>";
+    return zipStore([
+      { nombre: "[Content_Types].xml", datos: enc.encode(ct) },
+      { nombre: "_rels/.rels", datos: enc.encode(rels) },
+      { nombre: "word/document.xml", datos: enc.encode(doc) }
+    ]);
+  }
+  function botonDescargaWord(titulo, texto){
+    var b = document.createElement("button");
+    b.className = "dl";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11.5 12 16l4.5-4.5"/><path d="M5 19h14"/></svg>Descargar Word';
+    b.addEventListener("click", function(){
+      try{
+        var bytes = docxDesdeTexto(titulo, texto);
+        var a = document.createElement("a");
+        var nom = String(titulo||"kraken-ia").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40) || "kraken-ia";
+        a.href = URL.createObjectURL(new Blob([bytes], {type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}));
+        a.download = nom + ".docx";
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function(){ URL.revokeObjectURL(a.href); }, 8000);
       }catch(e){}
@@ -1775,7 +1855,11 @@ try{
         var ext = /\.csv|csv\b|tabla/i.test(text) ? "csv" : "txt";
         var nombre = "kraken-ia." + ext;
         act.appendChild(botonDescarga(nombre, answer, ext === "csv" ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8"));
-        if(RE_PIDE_PDF.test(text)) act.appendChild(botonDescargaPDF(tituloDoc(answer, text), answer));
+        if(RE_PIDE_PDF.test(text)){
+          var titD = tituloDoc(answer, text);
+          act.appendChild(botonDescargaPDF(titD, answer));
+          act.appendChild(botonDescargaWord(titD, answer));
+        }
       }
       var pres = holder.querySelectorAll("pre");
       for(var pi=0; pi<pres.length; pi++){
