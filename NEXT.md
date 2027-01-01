@@ -139,3 +139,13 @@ Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo q
 - Bateria: 8/8 (100.0%, medio 6.60s)
 - App viva: http 200, contesta=True
 - Propuestas de ascenso: workers:@cf/qwen/qwen2.5-coder-32b-instruct
+
+## Automatizacion (01/01 23:20) — el ciclo ya no lo empuja nadie
+- `train/ciclo.py` hace el ciclo entero solo, en dos fases que caben en una tanda:
+  `--fase medir` (barre Groq, OpenRouter, UnoRouter y Workers AI; prueba cada candidato con una pregunta real; mide a los que responden con una muestra fija de 8 casos de la bateria; ordena por acierto y latencia; los de emojis al final; reescribe el bloque `RESPALDOS` del worker) y `--fase publicar` (despliega, verifica en la app viva, revierte sola si la mezcla empeora mas de 8 puntos, apunta en NEXT.md y sube a GitHub).
+- Guardas dentro: bateria fija e independiente, nada de chats reales, tope de 12 modelos en la cadena, tope de 8 candidatos por proveedor, comprobacion de datos personales antes de desplegar, copia del worker antes de tocarlo y rollback automatico.
+- Rutas nuevas del worker para que el ciclo pueda barrer: `solo=respaldos` (cadena actual) y `solo=unorouter-modelos` (lista de modelos gratis).
+- La cadena pasa a ser un bloque generado (`RESPALDOS-INICIO` / `RESPALDOS-FIN`): se edita solo, no a mano.
+- Primera vuelta automatica completa: cadena reordenada y desplegada (version `6d30e54a`), app viva verificada (http 200, contesta, 8/8 = 100 %). Commits `125981b8` (worker) y `d5699723` (NEXT).
+- Programado un ciclo cada 6 horas (`wakeschedule-01MB9RWQ6AWESS2KTHGMCZVW7H`), con trigger para no molestar cuando no hay nada nuevo.
+- Medicion de referencia guardada en `data/eval/linea-base.json`; propuestas de ascenso en `data/eval/propuestas.json`.
