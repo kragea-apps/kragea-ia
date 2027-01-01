@@ -164,3 +164,9 @@ Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo q
 - Programado cada 4 horas (`wakeschedule-01MB9S22AG6Q3VW89PAF998NRG`), con verificacion en app viva en cada ronda.
 - Primera vuelta pendiente: Cohere, Gemini y Groq devolvieron 429 a esa hora (cuota de un dia de pruebas). Correra sola cuando haya cuota.
 - Bloqueante real del LoRA: se puede entrenar en Colab, pero **no hay forma gratuita de servirlo** (Cloudflare no admite modelos propios y un 7B con LoRA pide GPU de pago). Las sesiones de GPU alimentan un modelo que aun no puede entrar en la app; lo que mejora la app de verdad es la fase aprender y la cadena de modelos. Pendiente de decision de main/usuario.
+
+## DECISION (main, 01/01 23:24) — como se reparte el entrenamiento
+- **Colab encadenado cuando haya cuota, con puntos de control**, pero sin quemar el dia ahi. Se prepara la sesion y se lanza cuando la haya; no se ocupa la jornada esperando GPU.
+- **Lo que mejora produccion hoy**: la fase `aprender` (reglas ganadas por la bateria) mas la cadena de modelos. Ahi va el esfuerzo.
+- **El coder (`qwen2.5-coder-32b`) solo entra en preguntas de codigo**: asi no gasta neuronas de Workers AI en charla normal. Criterio confirmado.
+- Motivo del reparto: el LoRA se puede entrenar, pero hoy no hay forma gratuita de servirlo, asi que las sesiones de GPU son inversion de futuro, no mejora inmediata.
