@@ -450,21 +450,24 @@ export default {
           return String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "").trim();
         } catch (e) { return ""; }
       };
+      const diagWA = [];
       const pideWorkers = async () => {
-        if (!env.AI) return "";
+        if (!env.AI) { diagWA.push("sin env.AI"); return ""; }
         const cadena = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/openai/gpt-oss-120b"];
         for (const m of cadena) {
           try {
             const r = await env.AI.run(m, { messages: msgs, max_tokens: tope });
             const t = String((r && (r.response || r.text || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content))) || "").trim();
             if (t) return t;
-          } catch (e) {}
+            diagWA.push(m + " vacio " + JSON.stringify(r).slice(0, 100));
+          } catch (e) { diagWA.push(m + " " + String(e).slice(0, 100)); }
         }
         return "";
       };
       const diagOR = [];
       const pideOpenRouter = async (modeloOR) => {
         const clave = env.OPENROUTER_KEY || "";
+        diagOR.push("clave:" + (clave ? String(clave).length : 0));
         if (!clave) return "";
         const modelos = modeloOR ? [String(modeloOR)] : ["nvidia/nemotron-3.5-lightning:free", "z-ai/glm-5.3:free"];
         for (const m of modelos) {
@@ -474,7 +477,7 @@ export default {
               headers: { "Authorization": "Bearer " + clave, "Content-Type": "application/json" },
               body: JSON.stringify({ model: m, messages: msgs, max_tokens: tope }),
             });
-            if (!r.ok) continue;
+            if (!r.ok) { diagOR.push(m + " " + r.status + " " + String(await r.text()).slice(0, 140)); continue; }
             const j = await r.json();
             const t = String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "").trim();
             if (t) return t;
@@ -627,7 +630,7 @@ export default {
       if (body.solo === "workers" || body.solo === "openrouter") {
         const t0 = Date.now();
         const t = await conLimite(body.solo === "workers" ? pideWorkers() : pideOpenRouter(body.modeloGH ? String(body.modeloGH) : null), 20000, "");
-        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, diag: diagOR }), {
+        return new Response(JSON.stringify({ ok: !!t, ms: Date.now() - t0, largo: t.length, texto: t, diag: diagOR, diagWA: diagWA }), {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
       }
@@ -738,6 +741,24 @@ export default {
         const c = await corrige("Comprueba esta respuesta paso a paso y corrige el resultado si está mal.\n\nPregunta: " + ultimoTexto + "\n\nRespuesta dada: " + texto + "\n\nHaz la cuenta con cuidado (horas y minutos si es una hora, porcentajes, multiplicaciones). Si el resultado es correcto, devuelve la misma respuesta resumida. Si es incorrecto, devuelve la respuesta correcta. Responde solo con la respuesta final, breve.");
         if (c) texto = c;
       }
+      /* Si todas las patas fallan a la vez (cuotas, saturacion), se hace un ultimo intento suelto
+         y, si tampoco hay nada, se dice claramente en vez de devolver una respuesta vacia. */
+      if (!texto || !String(texto).trim()) {
+        const ultimoIntento = [
+          async () => { const t = await pideGroq("openai/gpt-oss-120b"); return t; },
+          async () => { const t = await pideGemini(["gemini-flash-latest", "gemini-flash-lite-latest"]); return t; },
+          async () => { const t = await pideCohere(); return t; },
+        ];
+        for (const intento of ultimoIntento) {
+          try {
+            const t = await conLimite(intento(), 8000, "");
+            if (t && String(t).trim()) { texto = String(t).trim(); break; }
+          } catch (e) {}
+        }
+        if (!texto || !String(texto).trim()) {
+          texto = "Ahora mismo no puedo responder: los modelos están saturados. Prueba otra vez en un momento.";
+        }
+      }
       return new Response(JSON.stringify({ ok: !!texto, texto: texto, sintetizado: sintetizado, revisado: true, partes: partes.map(function (t) { return t ? t.length : 0; }) }), {
         headers: { ...CORS, "Content-Type": "application/json" },
       });
@@ -843,6 +864,9 @@ export default {
         }
       } catch (e) {}
     }
+    /* Si OpenRouter no responde (cuota diaria de modelos gratis agotada, por ejemplo), no se deja al usuario sin respuesta:
+       se contesta con la mejor pata equivalente en vez de devolver un error. */
+    if (String(payload.model).indexOf("openrouter/") === 0) payload.model = "openai/gpt-oss-120b";
 
     /* Kraken Pro 4: los modelos command-* los sirve Cohere directamente. */
     if (String(payload.model).indexOf("command-") === 0 && env.COHERE_KEY) {
