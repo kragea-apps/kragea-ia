@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.23.0";
+  var VERSION = "4.24.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1533,7 +1533,18 @@ try{
     if(promptImg){
       ponEstado(bubble, "Dibujando…");
       var b64 = await generaImagenApp(promptImg);
+      var seVe = false;
       if(b64){
+        seVe = await new Promise(function(res){
+          var ok = false, im = new Image();
+          var fin = function(v){ if(!ok){ ok = true; res(v); } };
+          im.onload = function(){ fin(im.naturalWidth >= 64 && im.naturalHeight >= 64); };
+          im.onerror = function(){ fin(false); };
+          im.src = "data:image/jpeg;base64," + b64;
+          setTimeout(function(){ fin(false); }, 9000);
+        });
+      }
+      if(b64 && seVe){
         bubble.innerHTML = "";
         var gim = document.createElement("img");
         gim.className = "genimg"; gim.alt = "Imagen creada por Kraken IA";
@@ -1546,7 +1557,6 @@ try{
         ponBusy(false);
         return;
       }
-      /* si la imagen no sale, se dice claro y no se deja al usuario sin respuesta */
       var avisoImg = "No he podido crear la imagen ahora mismo. Prueba otra vez en un momento: puedo describirte la escena, darte ideas de estilo o escribir el texto que la acompañe.";
       bubble.innerHTML = fmt(avisoImg);
       S.msgs.push({r:"bot", t:avisoImg}); save(); guardaActual();
