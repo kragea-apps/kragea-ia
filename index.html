@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.26.1";
+  var VERSION = "4.26.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1245,7 +1245,16 @@ try{
   }
   function docxDesdeTexto(titulo, texto){
     var enc = new TextEncoder();
-    var lineas = String(texto||"").replace(/\r/g,"").split("\n");
+    var cuerpoTxt = String(texto||"").replace(/\r/g,"");
+    var prim = cuerpoTxt.split("\n").filter(function(l){ return String(l).replace(/[*_`#>]/g,"").trim(); })[0] || "";
+    if(prim.replace(/[*_`#>]/g,"").trim() === String(titulo||"").replace(/[*_`#>]/g,"").trim()){
+      var quitada = false;
+      cuerpoTxt = cuerpoTxt.split("\n").filter(function(l){
+        if(!quitada && String(l).replace(/[*_`#>]/g,"").trim() === prim.replace(/[*_`#>]/g,"").trim()){ quitada = true; return false; }
+        return true;
+      }).join("\n");
+    }
+    var lineas = cuerpoTxt.split("\n");
     var cuerpo = "";
     for (var i=0;i<lineas.length;i++){
       var l = String(lineas[i]).replace(/\*\*/g,"").replace(/`/g,"").replace(/^#+\s*/,"");
