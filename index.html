@@ -650,7 +650,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.32.0";
+  var VERSION = "4.32.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -2062,14 +2062,14 @@ function pptxDesdeTexto(titulo, texto, pedido){
         }
         bubble.innerHTML = fmt(answer); scrollDown();
         try{
-          var rev = revisaRestricciones(text, answer);
-          if(rev && !rev.ok){
+          for(var intentoR = 0; intentoR < 2; intentoR++){
+            var rev = revisaRestricciones(text, answer);
+            if(!rev || rev.ok) break;
             ponEstado(bubble, "Revisando lo que pediste…");
-            var correccion = messages.concat([{role:"assistant", content:String(answer).slice(0,1500)}, {role:"user", content:"Tu respuesta anterior no cumple esto: " + rev.motivo + ". Reescríbela cumpliéndolo al pie de la letra y no expliques nada más."}]);
+            var correccion = messages.concat([{role:"assistant", content:String(answer).slice(0,1500)}, {role:"user", content:"Tu respuesta anterior no cumple esto: " + rev.motivo + ". Escribela otra vez desde cero cumpliendolo al pie de la letra: revisa palabra por palabra antes de contestar y no expliques nada, solo la respuesta corregida."}]);
             var answer2 = await askWorker(correccion, tope, modelo, null);
-            if(answer2 && String(answer2).trim().length > 10 && revisaRestricciones(text, answer2).ok){
-              answer = answer2; bubble.innerHTML = fmt(answer); scrollDown();
-            }
+            if(!answer2 || String(answer2).trim().length < 8) break;
+            answer = answer2; bubble.innerHTML = fmt(answer); scrollDown();
           }
         }catch(eR){}
       }catch(eProxy){
