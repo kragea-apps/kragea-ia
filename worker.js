@@ -607,6 +607,10 @@ export default {
         }
         return "";
       };
+      /* PROMOVIDOS-INICIO (bloque generado por train/ciclo.py: modelos que se han ganado
+         entrar en la mezcla clasica midiendo mejor que los que ya estaban; no editar a mano) */
+      const PROMOVIDOS = [];
+      /* PROMOVIDOS-FIN */
       /* RESPALDOS-INICIO (bloque generado por train/ciclo.py: no editar a mano) */
       const RESPALDOS = [
         { via: "groq", modelo: "qwen/qwen3.8-27b" },
@@ -973,6 +977,14 @@ export default {
         conLimite(pideOpenRouter(), 3500, ""),
         conLimite(pideGemini(), 3500, ""),
         conLimite(pideCohere(), 3500, ""),
+        ...PROMOVIDOS.map(function (p) {
+          const t = p.via === "groq" ? pideGroq(p.modelo)
+            : p.via === "workers" ? pideWorkers(p.modelo)
+            : p.via === "openrouter" ? pideOpenRouter(p.modelo)
+            : p.via === "gemini" ? pideGemini([p.modelo])
+            : pideUnoRouter(p.modelo);
+          return conLimite(t, 6000, "");
+        }),
         /* Ascendido a la mezcla clasica (100 % y 0,57 s en la muestra). Solo entra en preguntas
            que huelen a codigo: asi no gasta neuronas de Workers AI en charla normal. */
         conLimite((/c[oó]digo|funci[oó]n|programa|script|python|javascript|typescript|\bjava\b|\bsql\b|\bbug\b|bucle|\bclase\b|\bdef\b|\breturn\b|variable|\bhtml\b|\bcss\b|\bjson\b|\bapi\b|compila|depura|error de sintaxis/i.test(String(((body.messages || []).filter(function (m) { return m.role === "user"; }).pop() || {}).content || ""))) ? pideWorkers("@cf/qwen/qwen2.5-coder-32b-instruct") : Promise.resolve(""), 6000, ""),
