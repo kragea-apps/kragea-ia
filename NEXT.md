@@ -321,3 +321,10 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - El panel de Pensando muestra ahora solo los pasos reales que da la app, en espanol: "Preparando la respuesta", "Pensando la respuesta", "Consultando a varios modelos", "Buscando en la web", "Leyendo lo que encuentro", "Redactando", "Revisando lo que pediste".
 - El razonamiento en crudo se queda solo en memoria (holder._razon), nunca en pantalla ni en el almacen del navegador; los chats guardados con versiones anteriores se limpian al cargar.
 - Al terminar, la pastilla dice "Pasos · N s" y se abre con un toque; se guarda con la conversacion.
+
+## v4.43.5 — registro local de razonamiento para entrenar (02/01/2027)
+- Lo que el modelo piensa de verdad se guarda aparte, en el navegador, solo para usarlo como datos de entrenamiento. Nunca se pinta en pantalla: el panel sigue mostrando unicamente los pasos reales en espanol.
+- Cada registro guarda cuando se genero, que modelo lo produjo, la pregunta (recortada a 300 caracteres) y el razonamiento (hasta 4000 caracteres). Si el modelo no devuelve razonamiento, no se guarda nada: no se inventa.
+- Tope para no llenar el almacen: 120 registros y unos 220 KB como maximo. Al pasarse, suelta los mas viejos y, si hace falta, recorta el ultimo. Si el navegador se queda sin cuota, suelta la mitad mas vieja y reintenta; si aun asi no entra, limpia el registro entero.
+- Ajustes tiene un boton "Exportar razonamientos" que descarga un archivo .jsonl (un registro por linea, listo para entrenar) y una linea con cuantos hay y cuanto ocupan. Con cero registros el boton esta apagado.
+- Verificado en la app viva: con Kraken Mini 3.5 el registro guarda 1 traza del modelo real y en pantalla el hueco del razonamiento queda a 0 caracteres; con 130 registros sembrados y una respuesta nueva baja a 120 soltando los mas viejos; la exportacion genera el archivo con el nombre y el tamano esperados.
