@@ -1,5 +1,5 @@
 # Celda generada por train/sesion_gpu.py — pegar en Colab con GPU y ejecutar.
-# Dataset: 556 ejemplos (huella e86f6194efc37989). Pasos de esta sesion: 120.
+# Dataset: 734 ejemplos (huella ce78710c5978af4f). Pasos de esta sesion: 120.
 # Reanuda desde el adaptador guardado en Drive si existe.
 import os, subprocess, json
 subprocess.run("pip -q install unsloth trl peft accelerate bitsandbytes 2>&1 | tail -2", shell=True)
@@ -7,7 +7,12 @@ from google.colab import drive
 drive.mount("/content/drive")
 CARPETA = "/content/drive/MyDrive/kragea"
 os.makedirs(CARPETA, exist_ok=True)
-DATASET = CARPETA + "/train.jsonl"   # sube aqui train/train.jsonl del repositorio
+# El dataset se baja del repositorio publico: asi no hay que subir nada a mano a Drive.
+DATASET = CARPETA + "/train.jsonl"
+if not os.path.exists(DATASET) or os.path.getsize(DATASET) < 1000:
+    import urllib.request
+    urllib.request.urlretrieve("https://raw.githubusercontent.com/kragea-apps/kragea-ia/main/train/train.jsonl", DATASET)
+print("dataset:", os.path.getsize(DATASET), "bytes")
 ADAPTADOR = CARPETA + "/lora"
 
 from datasets import load_dataset
