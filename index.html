@@ -1112,6 +1112,10 @@ body:has(.stop.on) .box{border-color:rgba(15,98,254,.34);box-shadow:0 0 0 4px rg
   <div class="row" style="margin-top:14px">
     <button class="btn ghost" id="setExport">Descargar mis conversaciones</button>
   </div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn ghost" id="setRz">Exportar razonamientos</button>
+  </div>
+  <p class="hint" id="setRzInfo" style="margin-top:6px"></p>
   <div class="mods" id="listaModelos"></div>
   <p class="hint" style="margin-top:12px">Versión <b id="setVer">4</b> · Kraken IA por Kragea</p>
 </div>
@@ -1204,7 +1208,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.43.4";
+  var VERSION = "4.43.5";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1231,6 +1235,48 @@ try{
     try{ sessionStorage.setItem(SKEY, JSON.stringify({msgs:cola, started:S.started})); }catch(e){
       try{ sessionStorage.setItem(SKEY, JSON.stringify({msgs:S.msgs.slice(-20).map(function(m){ return {r:m.r,t:m.t}; }), started:S.started})); }catch(e2){}
     }
+  }
+
+  /* ---------- registro local de razonamiento (datos para entrenar, nunca en pantalla) ---------- */
+  var RZ_KEY = "krageaia.razon.v1";
+  var RZ_MAX = 120;        /* registros como maximo */
+  var RZ_BYTES = 220000;   /* tope en caracteres del conjunto guardado */
+  function rzLee(){
+    try{ var v = JSON.parse(localStorage.getItem(RZ_KEY) || "[]"); return Array.isArray(v) ? v : []; }catch(e){ return []; }
+  }
+  function rzGuarda(lista){ try{ localStorage.setItem(RZ_KEY, JSON.stringify(lista)); return true; }catch(e){ return false; } }
+  function registraRazon(pregunta, razon, modelo){
+    try{
+      var rz = String(razon || "").trim();
+      if(rz.length < 40) return;                    /* trazas vacias o de dos lineas no aportan */
+      var q = String(pregunta || "").replace(/\s+/g, " ").trim().slice(0, 300);
+      var lista = rzLee();
+      lista.push({t:new Date().toISOString(), m:String(modelo || ""), q:q, rz:rz.slice(0, 4000)});
+      while(lista.length > RZ_MAX) lista.shift();
+      var txt = JSON.stringify(lista);
+      while(lista.length > 1 && txt.length > RZ_BYTES){ lista.shift(); txt = JSON.stringify(lista); }
+      while(txt.length > RZ_BYTES && lista.length){
+        var ult = lista[lista.length - 1];
+        if(!ult || !ult.rz || ult.rz.length <= 240) break;
+        ult.rz = ult.rz.slice(0, Math.floor(ult.rz.length * 0.7));
+        txt = JSON.stringify(lista);
+      }
+      if(!rzGuarda(lista)){
+        lista = lista.slice(Math.ceil(lista.length / 2));   /* cuota llena: suelta la mitad mas vieja */
+        if(!rzGuarda(lista)) localStorage.removeItem(RZ_KEY);
+      }
+    }catch(e){}
+  }
+  function rzExporta(){
+    var lista = rzLee();
+    if(!lista.length) return false;
+    var txt = lista.map(function(r){ return JSON.stringify(r); }).join("\n") + "\n";
+    var a2 = document.createElement("a");
+    a2.href = URL.createObjectURL(new Blob([txt], {type:"application/x-ndjson"}));
+    a2.download = "kraken-ia-razonamiento.jsonl";
+    document.body.appendChild(a2); a2.click(); a2.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a2.href); }, 4000);
+    return true;
   }
 
   var $ = function(id){return document.getElementById(id);};
@@ -2901,6 +2947,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
       holder.classList.add("bot");
       marcaUltimo();
       var infoPensar = cierraCaja(holder);
+      registraRazon(text, holder._razon, modelo);
       var reg = {r:"bot", t:answer};
       if(infoPensar && infoPensar.ps) { reg.ps = infoPensar.ps; reg.ms = infoPensar.ms; }
       S.msgs.push(reg); save(); guardaActual();
@@ -3166,6 +3213,12 @@ function pptxDesdeTexto(titulo, texto, pedido){
     if($("setLargo")) $("setLargo").value = AJ.largo;
     if($("setBuscar")) $("setBuscar").value = AJ.buscar;
     if($("setVer")) $("setVer").textContent = VERSION;
+    if($("setRzInfo")){
+      var lr = rzLee(), kb = 0;
+      try{ kb = Math.round(JSON.stringify(lr).length / 102.4) / 10; }catch(e){ kb = 0; }
+      $("setRzInfo").textContent = lr.length ? (lr.length + (lr.length === 1 ? " registro guardado · " : " registros guardados · ") + kb + " KB para entrenar") : "Todavía no hay razonamientos guardados.";
+    }
+    if($("setRz")) $("setRz").disabled = !rzLee().length;
     pintaModelos();
   }
   if($("setModo")) $("setModo").addEventListener("change", function(){ AJ.modo = this.value; guardaAjustes(); });
@@ -3206,6 +3259,11 @@ function pptxDesdeTexto(titulo, texto, pedido){
       document.body.appendChild(a2); a2.click(); a2.remove();
       setTimeout(function(){ URL.revokeObjectURL(a2.href); }, 4000);
     }catch(e){}
+  });
+  if($("setRz")) $("setRz").addEventListener("click", function(){
+    if(!rzExporta()){
+      var i = $("setRzInfo"); if(i) i.textContent = "Todavía no hay razonamientos guardados.";
+    }
   });
   $("cuentaBtn").addEventListener("click", function(){ pintaCuenta(); openSheet("sheetCuenta"); });
   $("btnCuenta").addEventListener("click", function(){ pintaCuenta(); openSheet("sheetCuenta"); });
