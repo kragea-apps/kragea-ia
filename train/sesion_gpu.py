@@ -87,9 +87,10 @@ def celda_colab(s, pasos):
 # Reanuda desde el adaptador guardado en Drive si existe.
 import os, subprocess, json
 subprocess.run("pip -q install unsloth trl peft accelerate bitsandbytes 2>&1 | tail -2", shell=True)
-# Se guarda en el disco de la sesion: Drive exige el kernel del cuaderno y aqui corre como script.
-CARPETA = "/content/kragea"
+# Drive primero (lo monta la celda anterior del cuaderno); si no esta, disco de la sesion.
+CARPETA = "/content/drive/MyDrive/kragea" if os.path.isdir("/content/drive/MyDrive") else "/content/kragea"
 os.makedirs(CARPETA, exist_ok=True)
+print("guardando en", CARPETA)
 # El dataset se baja del repositorio publico: asi no hay que subir nada a mano a Drive.
 DATASET = CARPETA + "/train.jsonl"
 if not os.path.exists(DATASET) or os.path.getsize(DATASET) < 1000:
@@ -137,6 +138,36 @@ print(json.dumps({"pasos": %(pasos)d, "perdida": perdida, "adaptador": ADAPTADOR
 ''' % {"lineas": s.get("lineas", 0), "huella": s.get("huella_dataset", ""), "pasos": pasos}
 
 
+CELDA_DRIVE = """from google.colab import drive
+drive.mount('/content/drive')
+import os
+os.makedirs('/content/drive/MyDrive/kragea', exist_ok=True)
+print('Drive listo')
+"""
+
+
+def escribe_cuaderno(pasos):
+    """Cuaderno con dos celdas: montar Drive (en el kernel, que es donde funciona) y entrenar.
+    Asi el adaptador queda en Drive y la siguiente sesion reanuda desde el."""
+    import json as _json
+    entrenar = celda_colab({"lineas": 0, "huella_dataset": ""}, pasos)
+    nb = {
+        "nbformat": 4, "nbformat_minor": 0,
+        "metadata": {"colab": {"provenance": [], "gpuType": "T4"},
+                     "kernelspec": {"name": "python3", "display_name": "Python 3"},
+                     "accelerator": "GPU"},
+        "cells": [
+            {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
+             "source": [l + "\n" for l in CELDA_DRIVE.rstrip("\n").split("\n")[:-1]] + [CELDA_DRIVE.rstrip("\n").split("\n")[-1]]},
+            {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
+             "source": [l + "\n" for l in entrenar.rstrip("\n").split("\n")[:-1]] + [entrenar.rstrip("\n").split("\n")[-1]]},
+        ],
+    }
+    ruta = os.path.join(RAIZ, "train", "sesion.ipynb")
+    _json.dump(nb, open(ruta, "w"), ensure_ascii=False, indent=1)
+    return ruta
+
+
 def preparar():
     lineas, problemas = revisar_dataset()
     if problemas:
@@ -151,6 +182,8 @@ def preparar():
     guardar_sesion(s)
     os.makedirs(os.path.dirname(CELDA), exist_ok=True)
     open(CELDA, "w", encoding="utf-8").write(celda_colab(s, pasos))
+    ruta_nb = escribe_cuaderno(pasos)
+    print("cuaderno con Drive + entrenamiento:", ruta_nb)
     print("dataset: %d ejemplos, huella %s, sin problemas" % (lineas, s["huella_dataset"]))
     print("celda de Colab lista en", CELDA)
     print("sesion anterior:", s.get("sesiones", [{}])[-1] if s.get("sesiones") else "ninguna")
