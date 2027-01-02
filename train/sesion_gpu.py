@@ -91,7 +91,12 @@ from google.colab import drive
 drive.mount("/content/drive")
 CARPETA = "/content/drive/MyDrive/kragea"
 os.makedirs(CARPETA, exist_ok=True)
-DATASET = CARPETA + "/train.jsonl"   # sube aqui train/train.jsonl del repositorio
+# El dataset se baja del repositorio publico: asi no hay que subir nada a mano a Drive.
+DATASET = CARPETA + "/train.jsonl"
+if not os.path.exists(DATASET) or os.path.getsize(DATASET) < 1000:
+    import urllib.request
+    urllib.request.urlretrieve("https://raw.githubusercontent.com/kragea-apps/kragea-ia/main/train/train.jsonl", DATASET)
+print("dataset:", os.path.getsize(DATASET), "bytes")
 ADAPTADOR = CARPETA + "/lora"
 
 from datasets import load_dataset
