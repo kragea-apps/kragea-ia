@@ -256,3 +256,9 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Entra `groq:qwen/qwen3.8-27b` (100.0 %, 0.33s), verificado en app viva y con la bateria a 8/8.
 - Worker `ac0d633f-619f-4cc0-a4fc-7ce2a37db65a`.
 
+
+## REGLA PERMANENTE (main, 02/01 07:53) — quien decide los ascensos
+- **Las subidas a la mezcla clasica las decide el propio ciclo**, sin pedir visto bueno cada vez: un modelo sube cuando **mide mejor que el que sustituye**, con **verificacion en app viva** y **rollback si empeora**. Es la regla de Álvaro ("los que si sean buenos a lo clasico").
+- Implementado: bloque `PROMOVIDOS` en el worker (sus modelos entran como patas de la mezcla) y en `train/ciclo.py` la fase `publicar` asciende como maximo un modelo por vuelta, con copia del worker antes de tocar y vuelta atras automatica si la bateria baja mas de 8 puntos.
+- Liston actual: 90 % o mas en la muestra y menos de 1 s de media.
+- Primer ascenso automatico: `qwen/qwen3.8-27b` (100 %, 0,33 s). Desplegado, app viva verificada y bateria 8/8. Worker `ac0d633f`.
