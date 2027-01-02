@@ -272,3 +272,9 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 ## Regla permanente de interfaz (dicha por el usuario, 02/01/2027)
 - "Donde puedas meter animaciones mételas siempre": animación en todo lo que la admita (enviar, burbujas, listas, menús, hojas, botones), siempre que quede fluida y profesional. Respetando `prefers-reduced-motion`.
 - Interfaz = prioridad visible: cada pantalla nivel premium y verificada con capturas de móvil y escritorio antes de enseñarla.
+
+
+## Sesion de GPU 2027-01-02T10:49:13
+- Pasos: 120 (acumulado 240). Perdida: 0.508639144897461.
+- Adaptador: /content/drive/MyDrive/kragea/lora
+- Notas: sesion 2 en T4; reanudo desde el adaptador de Drive y lo volvio a guardar ahi (resume verificado)
