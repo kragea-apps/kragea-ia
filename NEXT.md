@@ -188,3 +188,18 @@ Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo q
 - El bucle de reglas funciono de punta a punta: escribio regla para r02, r03 y r06, las probo en el motor real, solo la de r06 arreglo su caso, se desplego, la tanda final dio 6/10 frente a 7/10 y **el sistema revirtio solo**. Ahora mismo el worker no tiene ninguna regla puesta.
 - Fallos reales que quedan a la vista: g01 (el motor escribe "Habían muchas personas" en vez de "Había muchas personas"), r02 y r03 (restricciones de letra prohibida), r06 (minimo de palabras). Son los mismos tipos que ya se arreglaron a mano otras veces: el arreglo determinista no siempre entra.
 - Leccion de cuota: las baterias de esta noche agotaron Groq, Gemini, Cohere, OpenRouter y Workers AI a la vez. Con todo caido la mezcla solo tiene los respaldos: contesta, pero una cuenta salio mal ("17 por 23" respondido con un razonamiento sin sentido). Mitigacion aplicada: la muestra del ciclo baja a 6 casos y como maximo 8 modelos medidos por vuelta, para no comerse la cuota del dia.
+
+## REGLA NUEVA (main, 01/01 00:59) — la app manda sobre las pruebas
+- **De 8:00 a 24:00 (Canarias) no se mide ni se gasta cuota en pruebas.** Las medidas pesadas van de madrugada y justo despues del reinicio de cuotas.
+- **Reserva minima**: antes de medir tiene que haber al menos **dos proveedores buenos** contestando. Si no los hay, no se mide.
+- Si hay que elegir entre medir y que la app conteste bien, **no se mide**.
+- Implementado en `train/ciclo.py` y `train/entrena.py` (`puede_medir`, `reserva_ok`). Probado: a la 01:05, con cero proveedores buenos, el script se niega a medir.
+- Horarios de las rondas movidos a la ventana de madrugada: ciclo de modelos 01:40, 04:40 y 07:40; entrenamiento 02:20 y 05:20; sesion de GPU 03:00.
+
+## Arreglos deterministas en el motor (01/01 01:00-01:05)
+Los tres fallos que quedaban se atacan en el motor, no con reglas:
+- **Cuentas**: suma, resta, multiplicacion, division y porcentajes se resuelven sin modelos ("17 por 23" → 391; "el 15 por ciento de 240" → 36; "7 al cuadrado" → 49). Antes, con todo caido, una cuenta salia con un razonamiento inventado.
+- **Letra prohibida**: si ningun modelo da una frase limpia, entra una reserva escrita a mano sin esa letra (a, e, i, o, u). Cumple siempre; es sencilla a proposito.
+- **"Habian" impersonal**: se corrige a "habia" siempre, venga de donde venga la respuesta.
+- **Numero exacto de palabras**: si tras corregir no cuadra, se ajusta a mano (recorta o completa con un remate neutro).
+- Comprobado: r02, r03, r06, g01, a03 y a04 pasan; bateria de codigo 7/8 (el caso k6 sigue siendo variable).
