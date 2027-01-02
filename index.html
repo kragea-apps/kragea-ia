@@ -1208,7 +1208,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.43.5";
+  var VERSION = "4.43.6";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1245,6 +1245,8 @@ try{
     try{ var v = JSON.parse(localStorage.getItem(RZ_KEY) || "[]"); return Array.isArray(v) ? v : []; }catch(e){ return []; }
   }
   function rzGuarda(lista){ try{ localStorage.setItem(RZ_KEY, JSON.stringify(lista)); return true; }catch(e){ return false; } }
+  /* El registro va atado al ciclo de vida del resto de datos: si se borran conversaciones o se cierra sesion, se va con ellas. */
+  function borraRazon(){ try{ localStorage.removeItem(RZ_KEY); }catch(e){} }
   function registraRazon(pregunta, razon, modelo){
     try{
       var rz = String(razon || "").trim();
@@ -2440,7 +2442,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
   function borraChat(id, ev){
     if(ev) ev.stopPropagation();
     CHATS = CHATS.filter(function(c){ return c.id !== id; });
-    guardaChats(); borraChatNube(id);
+    guardaChats(); borraChatNube(id); borraRazon();
     if(id === chatId) nuevoChat(); else pintaLista();
   }
   function pintaLista(){
@@ -2487,6 +2489,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
     CHATS = [];
     guardaChats();
     ids.forEach(function(id){ borraChatNube(id); });
+    borraRazon();
     nuevoChat();
   }
   function abreSide(){ $("side").classList.add("on"); $("sideBg").classList.add("on"); }
@@ -2555,6 +2558,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
     });
   }
   function salirCuenta(){
+    borraRazon();
     conAuth(function(K){ K.signOut(K.auth).then(function(){ msgCuenta(""); closeSheets(); }); });
   }
   function alEntrar(u){
@@ -3215,8 +3219,8 @@ function pptxDesdeTexto(titulo, texto, pedido){
     if($("setVer")) $("setVer").textContent = VERSION;
     if($("setRzInfo")){
       var lr = rzLee(), kb = 0;
-      try{ kb = Math.round(JSON.stringify(lr).length / 102.4) / 10; }catch(e){ kb = 0; }
-      $("setRzInfo").textContent = lr.length ? (lr.length + (lr.length === 1 ? " registro guardado · " : " registros guardados · ") + kb + " KB para entrenar") : "Todavía no hay razonamientos guardados.";
+      try{ kb = Math.max(0.1, Math.round(JSON.stringify(lr).length / 102.4) / 10); }catch(e){ kb = 0; }
+      $("setRzInfo").textContent = lr.length ? (lr.length + (lr.length === 1 ? " registro guardado · " : " registros guardados · ") + kb + " KB para entrenar. Se borra al borrar conversaciones o cerrar sesión.") : "Todavía no hay razonamientos guardados.";
     }
     if($("setRz")) $("setRz").disabled = !rzLee().length;
     pintaModelos();
