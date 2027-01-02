@@ -294,3 +294,15 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Micro-interacciones: pulsacion en la lista lateral, foco con halo azul en los campos, enlaces de fuentes que se elevan.
 - Color dentro de la linea azul: burbuja del usuario con tinte azul suave, conversacion activa con barra azul, iconos de las tarjetas con degradado azul, boton de enviar con degradado, titulo con degradado discreto, barra de scroll azul al pasar.
 - La version de Ajustes se rellena al arrancar (antes podia verse "4" hasta abrirla).
+
+## v4.42.0 — bordes rematados y animaciones mas claras (02/01/2027)
+- Bordes: filo fino y remate de luz en compositor, tarjetas de la bienvenida, hojas, boton de nueva conversacion, selector de modelo, menu de modelos, boton de bajar, burbuja del usuario, bloques de codigo y campos de Ajustes.
+- Compositor: el borde se afeita y aparece un anillo azul al escribir; se tiñe mientras Kraken trabaja.
+- Nueva barra de actividad bajo la cabecera: una luz azul recorre el filo mientras la IA responde (CSS puro con :has(.stop.on)).
+- Enviar: brillo que recorre el boton al pasar y hundido claro al pulsar.
+- Tarjetas de la bienvenida: la flecha se desliza y se tiñe de azul al pasar.
+- Panel lateral en movil: abre con muelle y el fondo se desenfoca.
+- Hojas en movil: asa arriba y esquinas de 22 px, con 30 px de aire arriba.
+- Cabecera: filo azul que se enciende al bajar por la conversacion.
+- Foco visible y coherente en todo lo pulsable; ritmo y tipografia ajustados.
+- Movil: medido en la app viva a 390 px, el chat y el compositor ocupan 390 px sin desbordamiento (la columna estrecha de capturas anteriores era el arnes, no la app).
