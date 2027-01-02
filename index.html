@@ -1215,7 +1215,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.43.8";
+  var VERSION = "4.43.9";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1417,7 +1417,7 @@ try{
       if(rg) rg.addEventListener("click", function(){ regenerar(); });
     }
     if(role !== "user" && extra && extra.ps && extra.ps.length > 1) cajaGuardada(d, extra);
-    if(role !== "user" && extra && extra.resp) pintaRespaldo(d.querySelector(".bubble"), extra.motivo);
+    if(role !== "user" && extra && (extra.resp || (extra.rest !== undefined && Number(extra.rest) <= 3))) pintaRespaldo(d.querySelector(".bubble"), extra.motivo, (extra.rest === undefined ? null : extra.rest));
     msgsEl.appendChild(d);
     marcaUltimo();
     return d;
@@ -1662,20 +1662,25 @@ try{
     return /explica|analiza|compara|razona|demuestra|calcula|c[oó]digo|programa|paso a paso|por qu[eé]|conviene|merece la pena/i.test(t) && String(t).length > 60;
   }
 
-  var ULTIMA_RUTA = "principal", ULTIMA_MOTIVO = "";
-  /* Aviso de respaldo: se pinta solo cuando el motor dice que contesto la cadena de respaldo.
+  var ULTIMA_RUTA = "principal", ULTIMA_MOTIVO = "", ULTIMA_RESTANTES = null;
+  /* Aviso de respaldo y de cupo: se pinta solo cuando el motor lo dice.
      Transparente y sin alarmar: el servicio sigue funcionando, solo baja un poco la precision. */
-  function pintaRespaldo(bubble, motivo){
+  function pintaRespaldo(bubble, motivo, restantes){
     if(!bubble || bubble.querySelector(".resp-chip")) return;
+    var conCuenta = !!(AUTH.user);
     var d = document.createElement("div");
     d.className = "resp-chip";
     d.setAttribute("role", "note");
     var pt = document.createElement("span"); pt.className = "resp-dot";
     var tx = document.createElement("span");
+    var n = (restantes === null || restantes === undefined || restantes === "") ? null : Number(restantes);
+    var gancho = conCuenta ? "" : " Con cuenta de Kragea tienes el doble cada día.";
     if(motivo === "limite"){
-      tx.innerHTML = "<b>Límite diario de los modelos potentes</b> · hoy ya has usado tus mensajes con ellos. Sigues con el modelo de respaldo, que responde algo menos fino; mañana vuelven los potentes.";
+      tx.innerHTML = "<b>Límite diario de los modelos potentes</b> · has usado los mensajes de hoy. Sigues con el modelo de respaldo, que responde algo menos fino; mañana vuelven los potentes." + gancho;
+    }else if(n !== null && n <= 3){
+      tx.innerHTML = "<b>" + (n === 0 ? "Sin mensajes potentes por hoy" : (n === 1 ? "Te queda 1 mensaje potente hoy" : "Te quedan " + n + " mensajes potentes hoy")) + "</b> · " + (n === 0 ? "sigues con el modelo de respaldo" : "luego sigue el modelo de respaldo") + "." + gancho;
     }else{
-      tx.innerHTML = "<b>Modelo de respaldo</b> · el principal ha llegado a su cupo de hoy; puede ser algo menos preciso.";
+      tx.innerHTML = "<b>Modelo de respaldo</b> · el principal ha llegado a su cupo de hoy; puede ser algo menos preciso." + gancho;
     }
     d.appendChild(pt); d.appendChild(tx);
     bubble.insertBefore(d, bubble.firstChild);
@@ -1688,6 +1693,8 @@ try{
     });
     ULTIMA_RUTA = res.headers.get("X-Kragea-Ruta") || "principal";
     ULTIMA_MOTIVO = res.headers.get("X-Kragea-Motivo") || "";
+    var rr = res.headers.get("X-Kragea-Restantes");
+    ULTIMA_RESTANTES = (rr === null || rr === "") ? null : Number(rr);
     if(res.status === 401) throw new Error("sin_acceso");
     if(!res.ok) throw new Error("worker " + res.status);
     var ct = res.headers.get("content-type") || "";
@@ -2997,11 +3004,13 @@ function pptxDesdeTexto(titulo, texto, pedido){
       marcaUltimo();
       var infoPensar = cierraCaja(holder);
       var deRespaldo = (ULTIMA_RUTA === "respaldo");
-      if(deRespaldo) pintaRespaldo(bubble, ULTIMA_MOTIVO);
+      var pocos = (ULTIMA_RESTANTES !== null && ULTIMA_RESTANTES <= 3);
+      if(deRespaldo || pocos) pintaRespaldo(bubble, ULTIMA_MOTIVO, ULTIMA_RESTANTES);
       registraRazon(text, holder._razon, modelo);
       var reg = {r:"bot", t:answer};
       if(deRespaldo) reg.resp = 1;
       if(ULTIMA_MOTIVO) reg.motivo = ULTIMA_MOTIVO;
+      if(ULTIMA_RESTANTES !== null) reg.rest = ULTIMA_RESTANTES;
       if(infoPensar && infoPensar.ps) { reg.ps = infoPensar.ps; reg.ms = infoPensar.ms; }
       S.msgs.push(reg); save(); guardaActual();
     }catch(e){
