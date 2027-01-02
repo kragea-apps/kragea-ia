@@ -341,3 +341,11 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Los grupos salen solo cuando hay conversaciones en ellos, y se recalculan cada vez que se repinta la lista (al abrir, al guardar y al cambiar de dia sin recargar).
 - Un poco de aire extra entre grupos para que se lean de un vistazo; el resto del lateral no cambia.
 - Verificado en preview con cinco conversaciones sembradas en cuatro fechas: los cuatro grupos salen en orden y cada conversacion cae en el suyo.
+
+## v4.43.8 — aviso de respaldo, aviso de limites y tope diario por usuario (02/01/2027)
+- El motor dice ahora, en una cabecera, por que ruta ha contestado (`X-Kragea-Ruta`: principal o respaldo) y, si toca, el motivo (`X-Kragea-Motivo`: limite). La app lo lee y lo ensena; el usuario nunca ve el nombre del proveedor.
+- En la respuesta aparece una pastilla azul discreta: "Modelo de respaldo · el principal ha llegado a su cupo de hoy; puede ser algo menos preciso." Si la causa es el tope por usuario: "Límite diario de los modelos potentes · hoy ya has usado tus mensajes con ellos. Sigues con el modelo de respaldo...; mañana vuelven los potentes." Se guarda con la conversacion y reaparece al volver a ella.
+- Aviso honesto de limites: una linea bajo el compositor ("Hay un cupo diario de uso. Cuando se agota, contesta un modelo de respaldo...") y un punto nuevo "Limites" en Acerca de Kraken IA, sin prometer disponibilidad ni velocidad.
+- Tope diario por usuario en los modelos potentes (Ultra 5/6/7, Max 5 y la mezcla): 20 mensajes al dia con cuenta de Kragea y 10 sin cuenta. Al pasarse no se corta el servicio: se contesta con un modelo de respaldo y sale el aviso.
+- El conteo vive en el worker (KV `KRAGEA_LIMITE`), no en el navegador: con cuenta se cuenta por cuenta; sin cuenta, por un hash anonimo de IP + navegador con sal (la IP no se guarda en claro). Sin cookies de terceros. La clave caduca sola a los dos dias.
+- Verificado: 11 peticiones seguidas con la misma identidad -> las 10 primeras con `X-Kragea-Ruta: principal` y la 11 con `respaldo` + `motivo: limite`, respondiendo igual. En la app viva, respuesta normal sin pastilla y la pastilla forzando la cabecera en preview, con el texto correcto.
