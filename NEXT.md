@@ -349,3 +349,11 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Tope diario por usuario en los modelos potentes (Ultra 5/6/7, Max 5 y la mezcla): 20 mensajes al dia con cuenta de Kragea y 10 sin cuenta. Al pasarse no se corta el servicio: se contesta con un modelo de respaldo y sale el aviso.
 - El conteo vive en el worker (KV `KRAGEA_LIMITE`), no en el navegador: con cuenta se cuenta por cuenta; sin cuenta, por un hash anonimo de IP + navegador con sal (la IP no se guarda en claro). Sin cookies de terceros. La clave caduca sola a los dos dias.
 - Verificado: 11 peticiones seguidas con la misma identidad -> las 10 primeras con `X-Kragea-Ruta: principal` y la 11 con `respaldo` + `motivo: limite`, respondiendo igual. En la app viva, respuesta normal sin pastilla y la pastilla forzando la cabecera en preview, con el texto correcto.
+
+## v4.43.9 — la pastilla dice cuantos mensajes potentes quedan (02/01/2027)
+- Decision del usuario: numeros del tope 20/10, se quedan. Y que la pastilla diga cuantos mensajes potentes quedan hoy.
+- El motor manda ahora tambien `X-Kragea-Restantes` (calculado en el mismo conteo de KV, sin tocar la reserva de cuota).
+- La pastilla cambia de texto segun el caso: con pocos mensajes (3 o menos) "Te quedan N mensajes potentes hoy · luego sigue el modelo de respaldo"; con 0 o pasados, "Límite diario de los modelos potentes · has usado los mensajes de hoy...".
+- Gancho de registro: cuando quien pregunta no tiene cuenta, la pastilla anade "Con cuenta de Kragea tienes el doble cada día." Con cuenta no se le sugiere nada.
+- Con mensajes de sobra no sale ninguna pastilla: solo aparece cuando hay algo util que decir (respaldo, pocos o ninguno).
+- Verificado: worker con identidad nueva -> `restantes: 9`; identidad agotada -> `restantes: 0` + `motivo: limite`. En preview, respuesta normal sin pastilla, `restantes: 2` con el texto "Te quedan 2 mensajes potentes hoy..." y `motivo: limite` con el texto del tope; en la app viva, version 4.43.9 sin errores.
