@@ -219,8 +219,13 @@ def pide_regla(caso, respuesta_mala):
               "Escribe UNA sola regla breve (maximo 140 caracteres), en espanol de Espana, general " +
               "(que valga para cualquier pregunta parecida, no solo para esta), que si el asistente la " +
               "cumpliera siempre, no volveria a fallar esto. Responde solo con la regla, sin comillas ni numeros.")
-    for via, modelo in (("groq", "openai/gpt-oss-120b"), ("gemini", ""), ("cohere", "")):
-        body = {"mezclar": True, "solo": via, "messages": [{"role": "user", "content": instru}], "max_tokens": 200}
+    # Varias vias, y al final la mezcla entera: cuando una cuota esta agotada, otra contesta.
+    vias = [("groq", "openai/gpt-oss-120b"), ("groq", "openai/gpt-oss-20b"), ("gemini", ""),
+            ("cohere", ""), ("", ""), ("respaldos", "")]
+    for via, modelo in vias:
+        body = {"mezclar": True, "messages": [{"role": "user", "content": instru}], "max_tokens": 200}
+        if via:
+            body["solo"] = via
         if modelo:
             body["modeloGH"] = modelo
         j = post(body, 60)
