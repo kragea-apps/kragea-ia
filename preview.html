@@ -795,6 +795,7 @@ textarea{caret-color:var(--brand1)}
   transition:background .18s var(--ease),border-color .2s var(--ease),box-shadow .24s var(--ease),transform .24s var(--spring)}
 .side-new:hover{border-color:rgba(15,98,254,.3);box-shadow:0 10px 22px -14px rgba(15,98,254,.5),var(--hair);transform:translateY(-1px)}
 .side-new:active{transform:translateY(0) scale(.992)}
+.side{background:linear-gradient(180deg,#fcfcfd 0%,#fafafb 42%,#fbfbfc 100%)}
 .side-group{display:flex;align-items:center;gap:6px}
 .side-group::before{content:"";width:4px;height:4px;border-radius:50%;background:rgba(15,98,254,.55);flex:0 0 auto}
 .modelpill{box-shadow:var(--sh-1),var(--hair)}
@@ -832,7 +833,7 @@ textarea{caret-color:var(--brand1)}
 
 /* --- hojas en movil: asa arriba y esquinas rematadas --- */
 @media (max-width:860px){
-  .sheet{border-radius:22px 22px 0 0}
+  .sheet{border-radius:22px 22px 0 0;padding-top:30px}
   .sheet::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;border-radius:99px;
     background:#e3e3ea;transform:translateX(-50%);pointer-events:none;animation:grabIn .42s var(--spring) both}
   .sheet.on::before{background:#d9e3fb}
