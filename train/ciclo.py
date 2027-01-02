@@ -205,6 +205,28 @@ def escribir_cadena(cadena):
     return False
 
 
+def leer_promovidos():
+    s = open(WORKER, encoding="utf-8").read()
+    m = re.search(r"/\* PROMOVIDOS-INICIO.*?const PROMOVIDOS = \[(.*?)\];", s, re.S)
+    if not m:
+        return []
+    return [{"via": a, "modelo": b} for a, b in
+            re.findall(r'\{\s*via:\s*"([^"]+)",\s*modelo:\s*"([^"]+)"\s*\}', m.group(1))]
+
+
+def escribir_promovidos(lista):
+    s = open(WORKER, encoding="utf-8").read()
+    lineas = ",\n".join('        { via: "%s", modelo: "%s" }' % (c["via"], c["modelo"]) for c in lista)
+    nuevo = ('/* PROMOVIDOS-INICIO (bloque generado por train/ciclo.py: modelos que se han ganado\n'
+             '         entrar en la mezcla clasica midiendo mejor que los que ya estaban; no editar a mano) */\n'
+             '      const PROMOVIDOS = [\n' + lineas + '\n      ];\n      /* PROMOVIDOS-FIN */')
+    s2 = re.sub(r"/\* PROMOVIDOS-INICIO.*?/\* PROMOVIDOS-FIN \*/", nuevo, s, flags=re.S)
+    if s2 != s:
+        open(WORKER, "w", encoding="utf-8").write(s2)
+        return True
+    return False
+
+
 def ordenar(cadena, medidas):
     def clave(c):
         m = medidas.get((c["via"], c["modelo"]), {})
@@ -384,7 +406,7 @@ def fase_medir(forzar=False):
     return estado
 
 
-def fase_publicar():
+def fase_publicar(forzar=False):
     try:
         estado = json.load(open(ESTADO))
     except Exception:
@@ -441,6 +463,44 @@ def fase_publicar():
         informe["commits"] = commit_github([WORKER, NEXT], "ciclo automatico: cadena de respaldos al dia")
         print("   commits:", informe["commits"])
 
+    # 8) Ascensos a la mezcla clasica: regla permanente de main (02/01 07:53).
+    # Un modelo sube solo si mide mejor que lo que ya hay, con verificacion en app viva y
+    # rollback si la mezcla empeora. Maximo un ascenso por vuelta.
+    informe["ascensos"] = []
+    ok_medir, motivo_medir = puede_medir(forzar)
+    candidatos = [p for p in estado.get("propuestas", [])
+                  if p.get("pct", 0) >= 90 and p.get("seg_medio", 99) <= 1.0]
+    ya = {(x["via"], x["modelo"]) for x in leer_promovidos()}
+    candidatos = [p for p in candidatos if (p["via"], p["modelo"]) not in ya][:1]
+    if not candidatos:
+        print("8) sin ascensos: ninguna propuesta supera el liston (90 % y menos de 1 s)")
+    elif not ok_medir:
+        print("8) ascenso aplazado:", motivo_medir)
+    else:
+        for cand in candidatos:
+            print("8) ascendiendo %s:%s (%.1f %%, %.2fs)" % (cand["via"], cand["modelo"], cand["pct"], cand["seg_medio"]))
+            antes_prom = leer_promovidos()
+            escribir_promovidos(antes_prom + [{"via": cand["via"], "modelo": cand["modelo"]}])
+            copia = os.path.join(EVAL, "worker-antes-ascenso-%s.js" % datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
+            subprocess.run(["cp", WORKER, copia])
+            d = desplegar()
+            av2 = app_viva()
+            bat2 = bateria_general(8)
+            base2 = linea_base_leer()
+            print("   version %s | app contesta=%s | bateria %d/%d (base %.1f)" %
+                  (d.get("version"), av2["contesta"], bat2["aciertos"], bat2["total"], base2.get("pct", 0)))
+            if (not av2["contesta"]) or (base2.get("pct") and bat2["pct"] < base2["pct"] - 8):
+                print("   empeora: se retira el ascenso")
+                subprocess.run(["cp", copia, WORKER])
+                d2 = desplegar()
+                informe["ascensos"].append({"modelo": cand, "revertido": True, "version": d2.get("version")})
+            else:
+                informe["ascensos"].append({"modelo": cand, "version": d.get("version"), "bateria": bat2})
+                anotar_next("\n## Ascenso a la mezcla clasica %s\n- Entra `%s:%s` (%.1f %%, %.2fs), verificado en app viva y con la bateria a %d/%d.\n- Worker `%s`.\n" % (
+                    ahora(), cand["via"], cand["modelo"], cand["pct"], cand["seg_medio"],
+                    bat2["aciertos"], bat2["total"], d.get("version")))
+                commit_github([WORKER, NEXT], "ascenso a la mezcla: %s" % cand["modelo"])
+
     json.dump(informe, open(INFORME, "w"), ensure_ascii=False, indent=1)
     return informe
 
@@ -489,7 +549,7 @@ if __name__ == "__main__":
     if arg == "medir":
         fase_medir(forzar)
     elif arg == "publicar":
-        fase_publicar()
+        fase_publicar(forzar)
     else:
         fase_medir(forzar)
-        fase_publicar()
+        fase_publicar(forzar)
