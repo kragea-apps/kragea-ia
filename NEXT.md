@@ -376,3 +376,11 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Gemini: barrido de modelos y los que responden entran como patas. Ahora hay cinco modelos distintos en la cadena (gemini-3.6-flash, gemini-3.5-flash-lite, gemini-4-flash, gemini-3.7-flash, gemini-2.5-flash-lite), cada uno con su propio cupo diario. La cadena de respaldo pasa a 14 patas.
 - Registro de cuentas creado en `data/cuentas-proveedores.md` (sin claves, solo cuenta, estado y cupo).
 - Worker: version 8d19e833-a7b5-454a-b9ef-dbe8218d4303.
+
+## Proveedores gratis sin clave (02/01/2027, tarde) — Kilo, Pollinations y OVH dentro
+- Kilo AI Gateway: funciona sin clave. De sus modelos gratis, solo tres devuelven texto en `content` (kilo-auto/free, particle-ai/particle-1:free, upstage/solar-mini-4-5-free); el resto contesta solo con razonamiento y se descartan. Tres patas nuevas.
+- Pollinations: sin clave, un solo modelo anonimo (openai-fast) y un tope de una respuesta cada 45 s por red. Va la ultima.
+- OVHcloud AI Endpoints: su endpoint publico contesta sin clave, con muchos modelos, pero limita por IP y devuelve 429 enseguida. Entra como penultimo recurso (gpt-oss-120b).
+- Aion Labs pide clave (401 sin ella): queda pendiente de cuenta. TensorNet, AMD Radeon Cloud y Z.AI sin probar.
+- Cadena de respaldo: 19 patas (antes 14). Verificada con `solo=respaldos`.
+- Worker: version 60d68bf6-5d0f-47eb-b1db-75e59f75f198.
