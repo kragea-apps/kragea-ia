@@ -1204,7 +1204,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.43.2";
+  var VERSION = "4.43.3";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -2867,6 +2867,8 @@ function pptxDesdeTexto(titulo, texto, pedido){
         }catch(e){ answer = "Creo que no te he entendido. ¿Me lo dices de otra forma?"; }
       }
       answer = quitaAvisosArchivo(answer);
+      /* las citas tipo 【1†sitio.com】 que devuelven algunos modelos se quitan: los enlaces ya van abajo en Fuentes */
+      answer = String(answer).replace(/\u3010[^\u3011]{0,120}\u3011/g, "").replace(/[ \t]{2,}/g, " ").replace(/ +([.,;:!?])/g, "$1");
       bubble.innerHTML = fmt(answer, true);
       revela(bubble);
       if(fuentes.length){
