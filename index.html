@@ -1204,7 +1204,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.43.1";
+  var VERSION = "4.43.2";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -2292,7 +2292,26 @@ function pptxDesdeTexto(titulo, texto, pedido){
 
   function storeKey(){ return "krageaia.chats.v1." + (AUTH.user ? AUTH.user.uid : "local"); }
   function cargaChats(){ try{ CHATS = JSON.parse(localStorage.getItem(storeKey()) || "[]") || []; }catch(e){ CHATS = []; } }
-  function guardaChats(){ try{ localStorage.setItem(storeKey(), JSON.stringify(CHATS.slice(0,120))); }catch(e){} }
+  function guardaChats(){
+    /* Las imagenes en base64 llenaban el almacen del navegador (5 MB) y, al no caber, dejaban de guardarse
+       las conversaciones nuevas sin avisar. Ahora se guardan solo en las dos mas recientes y, si aun no cabe,
+       se sueltan las mas viejas hasta que entre. */
+    var base = CHATS.slice(0, 80).map(function(c, i){
+      var msgs = (c.msgs || []).slice(-60).map(function(m){
+        if(m && m.img && i > 1) return {r:m.r, t:m.t};
+        return m;
+      });
+      return {id:c.id, title:c.title, updatedAt:c.updatedAt, msgs:msgs};
+    });
+    try{ localStorage.setItem(storeKey(), JSON.stringify(base)); return; }catch(e){}
+    var sinImg = base.map(function(c){
+      return {id:c.id, title:c.title, updatedAt:c.updatedAt, msgs:c.msgs.map(function(m){ return m && m.img ? {r:m.r, t:m.t} : m; })};
+    });
+    try{ localStorage.setItem(storeKey(), JSON.stringify(sinImg)); return; }catch(e){}
+    for(var n = sinImg.length - 1; n > 6; n = Math.floor(n * 0.7)){
+      try{ localStorage.setItem(storeKey(), JSON.stringify(sinImg.slice(0, n))); return; }catch(e){}
+    }
+  }
 
   /* ---------- historial en la nube (solo con cuenta) ---------- */
   function nubeOn(){ return !!(AUTH.user && window.KAUTH && KAUTH.listo && KAUTH.db); }
