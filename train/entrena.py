@@ -298,7 +298,11 @@ def commit(rutas, mensaje):
     return hechos
 
 
-def fase_aprender(n=10):
+def fase_aprender(n=10, forzar=False):
+    ok, motivo = puede_medir(forzar)
+    if not ok:
+        print("no se mide:", motivo)
+        return {"saltado": motivo}
     e = estado_leer()
     i = e.get("cursor_bateria", 0) % len(BATERIA)
     casos = (BATERIA + BATERIA)[i:i + n]
@@ -380,13 +384,50 @@ def fase_estado():
         pass
 
 
+def hora_local():
+    """Hora en Canarias, sin depender de la zona del servidor."""
+    import datetime as _dt
+    try:
+        from zoneinfo import ZoneInfo
+        return _dt.datetime.now(ZoneInfo("Atlantic/Canary")).hour
+    except Exception:
+        return (_dt.datetime.utcnow().hour + 0) % 24
+
+
+def horario_de_uso():
+    """De 8:00 a 24:00 la app manda: no se mide ni se gasta cuota en pruebas."""
+    return 8 <= hora_local() < 24
+
+
+def reserva_ok():
+    """Al menos dos proveedores buenos tienen que contestar antes de gastar cuota midiendo."""
+    buenos = 0
+    for via in ("groq", "gemini", "cohere"):
+        j = post({"mezclar": True, "solo": via, "messages": [{"role": "user", "content": "Di ok"}], "max_tokens": 10}, 25)
+        if (j.get("texto") or "").strip():
+            buenos += 1
+    return buenos, buenos >= 2
+
+
+def puede_medir(forzar=False):
+    if forzar:
+        return True, "forzado"
+    if horario_de_uso():
+        return False, "horario de uso (8:00-24:00): no se mide para no dejar la app sin cuota"
+    buenos, ok = reserva_ok()
+    if not ok:
+        return False, "solo %d proveedores buenos disponibles: no se mide" % buenos
+    return True, "ventana de madrugada con %d proveedores buenos" % buenos
+
+
 if __name__ == "__main__":
     fase = sys.argv[2] if len(sys.argv) > 2 else ""
     n = int(sys.argv[3]) if len(sys.argv) > 3 else None
+    forzar = "--forzar" in sys.argv
     if fase == "datos":
         print(json.dumps(fase_datos(n or 10), ensure_ascii=False))
     elif fase == "aprender":
-        print(json.dumps(fase_aprender(n or 10), ensure_ascii=False))
+        print(json.dumps(fase_aprender(n or 10, forzar), ensure_ascii=False))
     elif fase == "estado":
         fase_estado()
     else:
