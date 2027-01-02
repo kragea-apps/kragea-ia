@@ -203,3 +203,8 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - **"Habian" impersonal**: se corrige a "habia" siempre, venga de donde venga la respuesta.
 - **Numero exacto de palabras**: si tras corregir no cuadra, se ajusta a mano (recorta o completa con un remate neutro).
 - Comprobado: r02, r03, r06, g01, a03 y a04 pasan; bateria de codigo 7/8 (el caso k6 sigue siendo variable).
+
+## 02:07 — el ciclo se para solo para no dejar la app sin cuota
+- La reserva ampliada (cuenta clasicas y respaldos) da **1 via buena: Groq**. Gemini sigue en 429, Cohere no contesta nada (posible tope mensual del plan), Workers AI en 4006 y OpenRouter con la cuota diaria de gratis agotada.
+- Por la regla de main, con una sola via buena **no se mide**: el ciclo de las 01:40 se ha saltado solo, sin tocar nada. Volvera cuando haya dos vias.
+- La app sigue contestando, pero hoy depende de Groq y de la cadena de respaldo. Si Groq se limita, el respaldo tambien es Groq, asi que es el punto flojo del dia.
