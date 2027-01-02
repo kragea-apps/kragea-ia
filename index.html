@@ -1204,7 +1204,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.43.0";
+  var VERSION = "4.43.1";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1252,11 +1252,11 @@ try{
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   }
   function trocea(t){
-    if(t.length < 430) return [t];
+    if(t.length < 330) return [t];
     var m = t.match(/[^.!?\u2026]+[.!?\u2026]+["'\u00bb)]?\s*|[^.!?\u2026]+$/g) || [t];
     var out = [], buf = "";
     for(var i=0;i<m.length;i++){
-      if(buf && (buf.length + m[i].length) > 250){ out.push(buf.trim()); buf = ""; }
+      if(buf && (buf.length + m[i].length) > 215){ out.push(buf.trim()); buf = ""; }
       buf += m[i];
     }
     if(buf.trim()) out.push(buf.trim());
