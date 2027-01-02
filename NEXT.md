@@ -181,3 +181,10 @@ Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo q
 
 ## Entrenamiento 2027-01-02T00:55:20
 - Ronda nueva: 12 ejemplos validados en `auto-20270102-0055.jsonl`.
+
+## Entrenamiento 00:54-01:00 — primera ronda completa
+- **Datos**: 12 ejemplos nuevos validados (`data/rounds/auto-20270102-0055.jsonl`). Dataset: **734 ejemplos** en 8 rondas. Sin duplicados ni datos personales.
+- **Aprender**, cuatro tandas seguidas: 20/20 en las dos primeras (calculo, logica, datos), **7/10** en gramatica (f09, g01, g05) y **7/10** en restricciones (r02, r03, r06).
+- El bucle de reglas funciono de punta a punta: escribio regla para r02, r03 y r06, las probo en el motor real, solo la de r06 arreglo su caso, se desplego, la tanda final dio 6/10 frente a 7/10 y **el sistema revirtio solo**. Ahora mismo el worker no tiene ninguna regla puesta.
+- Fallos reales que quedan a la vista: g01 (el motor escribe "Habían muchas personas" en vez de "Había muchas personas"), r02 y r03 (restricciones de letra prohibida), r06 (minimo de palabras). Son los mismos tipos que ya se arreglaron a mano otras veces: el arreglo determinista no siempre entra.
+- Leccion de cuota: las baterias de esta noche agotaron Groq, Gemini, Cohere, OpenRouter y Workers AI a la vez. Con todo caido la mezcla solo tiene los respaldos: contesta, pero una cuenta salio mal ("17 por 23" respondido con un razonamiento sin sentido). Mitigacion aplicada: la muestra del ciclo baja a 6 casos y como maximo 8 modelos medidos por vuelta, para no comerse la cuota del dia.
