@@ -459,6 +459,7 @@
 
 /* fichas de la bienvenida: tarjetas, no filas sueltas */
 .chips{grid-template-columns:1fr 1fr;gap:10px;border-top:0;margin:0}
+@media (max-width:560px){.chips{grid-template-columns:1fr;gap:8px}}
 .chip{
   flex-direction:row;align-items:center;gap:12px;
   border:1px solid var(--line);border-radius:15px;background:#fff;
@@ -543,6 +544,9 @@
 .jump svg{width:16px;height:16px}
 @media (max-width:560px){.jump{bottom:118px}}
 
+@media (min-width:561px) and (min-height:620px){
+  .welcome{min-height:min(60vh,540px);display:flex;flex-direction:column;justify-content:center}
+}
 @media (prefers-reduced-motion:reduce){
   .hero .halo,.dot::after,.msg.bot .bubble.stream::after{animation:none!important}
 }
