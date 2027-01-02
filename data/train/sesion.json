@@ -7,13 +7,21 @@
    "adaptador": "/content/kragea/lora",
    "notas": "primera sesion completa en T4; adaptador en disco de sesion (sin Drive)",
    "huella_dataset": "94d1ec8dd956ad62"
+  },
+  {
+   "cuando": "2027-01-02T10:49:13",
+   "pasos": "120",
+   "perdida": "0.508639144897461",
+   "adaptador": "/content/drive/MyDrive/kragea/lora",
+   "notas": "sesion 2 en T4; reanudo desde el adaptador de Drive y lo volvio a guardar ahi (resume verificado)",
+   "huella_dataset": "94d1ec8dd956ad62"
   }
  ],
- "pasos_hechos": 120,
- "perdida_ultima": "0.8287688255310058",
+ "pasos_hechos": 240,
+ "perdida_ultima": "0.508639144897461",
  "huella_dataset": "94d1ec8dd956ad62",
  "lineas": 746,
- "actualizado": "2027-01-02T09:41:31",
+ "actualizado": "2027-01-02T10:42:29",
  "siguiente_sesion": {
   "pasos": 120,
   "epocas_objetivo": 3
