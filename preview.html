@@ -2809,7 +2809,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
             answer = await askWorker(messages, tope, modelo, function(partial){
               if(!bubble.classList.contains("stream")) bubble.classList.add("stream");
               if(!holder._redactando){ holder._redactando = 1; estadoCaja(holder, "Redactando…"); }
-              bubble.innerHTML = fmt(partial, true); scrollDown();
+              bubble.innerHTML = fmt(partial); scrollDown();
             }, function(razon){ razonaCaja(holder, razon); });
           }catch(eW){
             answer = await askProxy(messages, tope, modelo);
@@ -2836,7 +2836,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
         }catch(eProxy2){
         answer = await askModel(messages, function(partial){
           if(!bubble.classList.contains("stream")) bubble.classList.add("stream");
-          bubble.innerHTML = fmt(partial, true); scrollDown();
+          bubble.innerHTML = fmt(partial); scrollDown();
         });
         }
       }
@@ -2910,6 +2910,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
         var lk = document.getElementById("lock");
         if(lk){ lk.hidden = false; lk.style.display = "grid"; }
       }
+      cierraCaja(holder, true);
       bubble.innerHTML = '<div class="err">No he podido responder ahora mismo. El servicio está ocupado o sin conexión. Prueba otra vez en unos segundos.</div>';
       S.msgs.pop(); save();
     }
