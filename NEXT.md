@@ -1,7 +1,7 @@
 # Estado Kraken IA — 2027-01-01 13:12
 
 ## En vivo
-- App: https://kragea-apps.github.io/kragea-ia/ — **v4.40.0** (motor nombra Ultra 7 y Ultra 6; Alpha = una sola voz).
+- App: https://kragea-apps.github.io/kragea-ia/ — **v4.41.0** (motor nombra Ultra 7 y Ultra 6; Alpha = una sola voz).
 - Worker: versión `acef617d-f82d-4c4c-9e8a-780efb2d1c01`.
 
 ## Alpha 5: patas (8 en paralelo + síntesis)
@@ -286,3 +286,11 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - La cabecera gana sombra al bajar por la conversacion; el punto de estado respira.
 - Los accesos rapidos pasan una luz azul al pasar por encima; el selector de modelo se eleva un pixel.
 - Todo con respeto a `prefers-reduced-motion`.
+
+## v4.41.0 — detalles finos y color (02/01/2027)
+- Cambiar de conversacion: la lista entra con una transicion suave (opacidad + desplazamiento corto).
+- Ajustes, Memoria, Cuenta y Acerca de: el contenido entra por partes escalonadas; la cruz de cerrar gira al pasar por encima.
+- Indicador de escritura mas vivo: anillo girando, texto con brillo y tres puntos que respiran, ahora en azul.
+- Micro-interacciones: pulsacion en la lista lateral, foco con halo azul en los campos, enlaces de fuentes que se elevan.
+- Color dentro de la linea azul: burbuja del usuario con tinte azul suave, conversacion activa con barra azul, iconos de las tarjetas con degradado azul, boton de enviar con degradado, titulo con degradado discreto, barra de scroll azul al pasar.
+- La version de Ajustes se rellena al arrancar (antes podia verse "4" hasta abrirla).
