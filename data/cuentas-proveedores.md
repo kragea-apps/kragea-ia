@@ -14,3 +14,7 @@ Una línea por cuenta. Nunca se apuntan claves aquí: las claves viven solo en l
 | 02/01/2027 | Cerebras | botgros12345@gmail.com | Alta hecha, API inactiva | - | Pide método de pago para activar la API: no se pone tarjeta sin permiso |
 | 02/01/2027 | Mistral (La Plateforme) | - | Sin alta | - | El registro por correo deja el botón deshabilitado; por Google caería en la misma verificación |
 | 02/01/2027 | NVIDIA build.nvidia.com | - | Sin alta | Inferencia gratis con cuenta | El modal de acceso no avanza (boton Next sin efecto); pendiente de reintentar |
+| 02/01/2027 | Kilo AI Gateway | sin cuenta (anonimo) | En uso | Tope por IP, sin clave | 3 modelos gratis con texto: kilo-auto/free, particle-ai/particle-1:free, upstage/solar-mini-4-5-free. Otros contestan solo razonamiento y no sirven |
+| 02/01/2027 | Pollinations | sin cuenta (anonimo) | En uso | 1 respuesta cada 45 s por red | Un solo modelo anonimo (openai-fast). Va el ultimo de la cadena |
+| 02/01/2027 | OVHcloud AI Endpoints | sin clave (endpoint publico) | En uso | Limite por IP, devuelve 429 enseguida | Muchos modelos (gpt-oss-120b, DeepSeek, Qwen...). Penultimo recurso |
+| 02/01/2027 | Aion Labs | - | Sin alta | 20.000 tokens/dia con registro | Su API responde 401 sin clave: haria falta cuenta |
