@@ -328,3 +328,10 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Tope para no llenar el almacen: 120 registros y unos 220 KB como maximo. Al pasarse, suelta los mas viejos y, si hace falta, recorta el ultimo. Si el navegador se queda sin cuota, suelta la mitad mas vieja y reintenta; si aun asi no entra, limpia el registro entero.
 - Ajustes tiene un boton "Exportar razonamientos" que descarga un archivo .jsonl (un registro por linea, listo para entrenar) y una linea con cuantos hay y cuanto ocupan. Con cero registros el boton esta apagado.
 - Verificado en la app viva: con Kraken Mini 3.5 el registro guarda 1 traza del modelo real y en pantalla el hueco del razonamiento queda a 0 caracteres; con 130 registros sembrados y una respuesta nueva baja a 120 soltando los mas viejos; la exportacion genera el archivo con el nombre y el tamano esperados.
+
+## v4.43.6 — el registro de razonamientos va atado al resto de los datos (02/01/2027)
+- Regla del usuario: el ciclo de vida del registro es el mismo que el de sus datos. Si borra una conversacion, borra todas o cierra sesion, el registro de razonamientos se borra tambien. Implementado en los tres caminos (borrado de una conversacion, "Borrar todas las conversaciones" y salir de la cuenta).
+- Nada se sube solo: el registro vive unicamente en el almacen de este navegador y la unica salida es la exportacion manual que hace el dueno del navegador desde Ajustes. No hay ninguna llamada de red que lo toque.
+- Regla del usuario para entrenar: solo valen exportaciones de dispositivos propios (Alvaro o pruebas). No se pide a visitantes que exporten ni que manden nada; si algun dia se quieren datos de usuarios reales, antes se disena un consentimiento claro y opt-in.
+- La linea de Ajustes lo dice en claro: "N registros guardados · X KB para entrenar. Se borra al borrar conversaciones o cerrar sesión."
+- Verificado en la app viva: cerrar sesion borra el registro; version 4.43.6 sin errores. En preview, con el mismo archivo, se comprobaron los tres caminos (borrar una conversacion, borrar todas, cerrar sesion) y que el registro sobrevive al uso normal.
