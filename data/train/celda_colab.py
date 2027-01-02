@@ -1,12 +1,19 @@
 # Celda generada por train/sesion_gpu.py — pegar en Colab con GPU y ejecutar.
-# Dataset: 734 ejemplos (huella ce78710c5978af4f). Pasos de esta sesion: 120.
+# Dataset: 746 ejemplos (huella 94d1ec8dd956ad62). Pasos de esta sesion: 120.
 # Reanuda desde el adaptador guardado en Drive si existe.
 import os, subprocess, json
 subprocess.run("pip -q install unsloth trl peft accelerate bitsandbytes 2>&1 | tail -2", shell=True)
-from google.colab import drive
-drive.mount("/content/drive")
 CARPETA = "/content/drive/MyDrive/kragea"
-os.makedirs(CARPETA, exist_ok=True)
+try:
+    from google.colab import drive
+    drive.mount("/content/drive")
+    os.makedirs(CARPETA, exist_ok=True)
+    print("Drive montado")
+except Exception as e:
+    # Sin Drive (por ejemplo si el script corre fuera del kernel) se guarda en el disco de la sesion.
+    CARPETA = "/content/kragea"
+    os.makedirs(CARPETA, exist_ok=True)
+    print("sin Drive, guardo en", CARPETA, "|", str(e)[:120])
 # El dataset se baja del repositorio publico: asi no hay que subir nada a mano a Drive.
 DATASET = CARPETA + "/train.jsonl"
 if not os.path.exists(DATASET) or os.path.getsize(DATASET) < 1000:
