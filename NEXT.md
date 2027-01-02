@@ -229,3 +229,9 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 
 ## Entrenamiento 2027-01-02T05:38:58
 - Ronda nueva: 12 ejemplos validados en `auto-20270102-0538.jsonl`.
+
+
+## Aprendido 2027-01-02T05:40:39
+- Reglas nuevas (1): Si no dispones de la respuesta, di «no puedo», «no sé» o alguna variante equivalente.
+- Bateria de la tanda: 9/10 → 10/10
+- Worker `47ac4357-b8f0-402b-9cf8-49f9e8128842`
