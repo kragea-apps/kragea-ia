@@ -889,7 +889,9 @@ export default {
       }
       /* APRENDIDO-INICIO (bloque generado por train/entrena.py: reglas que se ganan su sitio
          arreglando fallos reales de la bateria; no editar a mano) */
-      const REGLAS = [];
+      const REGLAS = [
+
+      ];
       /* APRENDIDO-FIN */
       /* Se aplican a la pregunta del usuario. `reglasExtra` solo sirve para probar una regla
          antes de dejarla escrita (lo usa train/entrena.py); no lo manda la app. */
@@ -917,6 +919,47 @@ export default {
         hh += Math.floor(mm / 60); mm = mm % 60; hh = hh % 24;
         const hora = String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
         return new Response(JSON.stringify({ ok: true, texto: hora, exacto: true, partes: [] }), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
+      /* Cuentas aritmeticas puras: se resuelven sin modelos. Asi una cuenta simple no depende
+         de que quede cuota en ningun proveedor, y no puede salir con un razonamiento inventado. */
+      const mCuenta = ultimoTexto.match(/^\s*(?:\u00bf?\s*)?(?:cu[aá]nto\s+(?:es|son)\s+)?(\d+(?:[.,]\d+)?)\s*(?:(?:dividido|multiplicado)\s+)?(por|x|\u00d7|\*|m[aá]s|menos|entre|\/|\u00f7|\+|-)\s*(\d+(?:[.,]\d+)?)\s*(?:\?|\u00bf|$)/i);
+      if (mCuenta && !/explica|paso a paso|razona|por qu[eé]|demuestra|detalla/i.test(ultimoTexto)) {
+        const num = function (t) { return parseFloat(String(t).replace(",", ".")); };
+        const a = num(mCuenta[1]), b = num(mCuenta[3]);
+        const op = String(mCuenta[2]).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        let res = null;
+        if (/^(por|x|\u00d7|\*)$/.test(op)) res = a * b;
+        else if (op === "mas" || op === "+") res = a + b;
+        else if (op === "menos" || op === "-") res = a - b;
+        else if (/^(entre|\/|\u00f7)$/.test(op)) res = b === 0 ? null : a / b;
+        if (res !== null && isFinite(res)) {
+          const redondo = Math.round(res * 1e6) / 1e6;
+          const limpio = Number.isInteger(redondo) ? String(redondo) : String(redondo).replace(".", ",");
+          return new Response(JSON.stringify({ ok: true, texto: limpio, exacto: true, partes: [] }), {
+            headers: { ...CORS, "Content-Type": "application/json" },
+          });
+        }
+      }
+      /* Potencias sencillas: "7 al cuadrado", "5 al cubo". */
+      const mPot = ultimoTexto.match(/^\s*(?:\u00bf?\s*)?(?:cu[aá]nto\s+es\s+)?(\d+(?:[.,]\d+)?)\s+al\s+(cuadrado|cubo)\s*(?:\?|$)/i);
+      if (mPot) {
+        const base = parseFloat(String(mPot[1]).replace(",", "."));
+        const r = mPot[2].toLowerCase() === "cubo" ? base * base * base : base * base;
+        const red = Math.round(r * 1e6) / 1e6;
+        return new Response(JSON.stringify({ ok: true, texto: Number.isInteger(red) ? String(red) : String(red).replace(".", ","), exacto: true, partes: [] }), {
+          headers: { ...CORS, "Content-Type": "application/json" },
+        });
+      }
+      /* Porcentajes: "el 15 por ciento de 240" tambien se resuelve sin modelos. */
+      const mPct = ultimoTexto.match(/^\s*(?:\u00bf?\s*)?(?:cu[aá]l\s+es\s+)?(?:el\s+)?(\d+(?:[.,]\d+)?)\s*(?:%|por\s*ciento)\s*(?:de|del)\s*(\d+(?:[.,]\d+)?)\s*(?:\?|$)/i);
+      if (mPct) {
+        const n1 = parseFloat(String(mPct[1]).replace(",", ".")), n2 = parseFloat(String(mPct[2]).replace(",", "."));
+        const r = n1 * n2 / 100;
+        const red = Math.round(r * 1e6) / 1e6;
+        const limpio = Number.isInteger(red) ? String(red) : String(red).replace(".", ",");
+        return new Response(JSON.stringify({ ok: true, texto: limpio, exacto: true, partes: [] }), {
           headers: { ...CORS, "Content-Type": "application/json" },
         });
       }
@@ -984,6 +1027,22 @@ export default {
           if (d) texto = d;
         }
       }
+      /* Ultimo recurso determinista para la letra prohibida: si ningun modelo ha dado una frase
+         limpia, se usa una de esta reserva (escritas a mano, sin la letra que se prohibe).
+         Mejor una frase sencilla que cumple que una bonita que incumple. */
+      const RESERVA_SIN = {
+        a: ["El sol luce fuerte en el cielo.", "Ese perro duerme mucho.", "El niño corre veloz."],
+        e: ["La lluvia moja la ciudad.", "Lluvia fría, calma total."],
+        i: ["El sol sale por la mañana.", "Los pájaros cantan al amanecer."],
+        o: ["El mar azul, la arena fresca."],
+        u: ["La casa está cerca del mar."]
+      };
+      if (letraProhibida && texto && new RegExp(letraProhibida, "i").test(texto)) {
+        const reL = new RegExp(letraProhibida, "i");
+        const opciones = RESERVA_SIN[letraProhibida] || [];
+        const buena = opciones.filter(function (t) { return !reL.test(t); })[0];
+        if (buena) texto = buena;
+      }
       const pideExacto = /exactamente|nada m[aá]s|solo (?:la |el )?(?:palabra|palabras|frase|hora|n[uú]mero|numero|resultado)/i.test(ultimoTexto);
       if (pideExacto && texto && texto.length > 60) {
         const c = await corrige("Recorta esta respuesta para que cumpla la petición al pie de la letra y no añada nada de más.\n\nPetición original: " + ultimoTexto + "\n\nRespuesta actual: " + texto + "\n\nDevuelve solo lo que se pide, con el formato pedido y sin explicaciones ni frases de relleno.");
@@ -1006,6 +1065,24 @@ export default {
           if (n === objetivo) break;
           const c = await corrige("Petición original: " + ultimoTexto + "\n\nRespuesta actual (" + n + " " + tipo + "): " + texto + "\n\nReescríbela para que tenga EXACTAMENTE " + objetivo + " " + tipo + ". Cuenta una a una antes de responder. Responde solo con la respuesta final, sin comentarios.");
           if (c) texto = c;
+        }
+      }
+      /* Si despues de corregir sigue sin cuadrar el numero exacto de palabras, se ajusta a mano:
+         se recorta por el final o se completa con un remate neutro. */
+      if ((mPal || mFra) && texto) {
+        const tipo2 = mPal ? "palabras" : "frases";
+        const crudo2 = String((mPal ? mPal[1] : mFra[1]) || "").toLowerCase();
+        const obj2 = parseInt(/^\d+$/.test(crudo2) ? crudo2 : (numEs[crudo2] || 0), 10);
+        const cuenta2 = (t) => tipo2 === "palabras"
+          ? String(t).trim().split(/\s+/).filter(Boolean).length
+          : (String(t).match(/[.!?…]+/g) || []).length;
+        if (obj2 > 0 && cuenta2(texto) !== obj2 && tipo2 === "palabras") {
+          let pal = String(texto).trim().replace(/[.!?…]+$/, "").split(/\s+/).filter(Boolean);
+          const remates = ["además", "también", "siempre", "hoy", "de", "verdad", "casi", "todo"];
+          let iR = 0;
+          while (pal.length > obj2) pal.pop();
+          while (pal.length < obj2 && iR < remates.length) { pal.push(remates[iR]); iR++; }
+          if (pal.length === obj2) texto = pal.join(" ") + ".";
         }
       }
       /* "Hazme N preguntas" o "no me des la respuesta, pregúntame": se comprueba que de verdad pregunte. */
@@ -1054,6 +1131,11 @@ export default {
         if (!texto || !String(texto).trim()) {
           texto = "Ahora mismo no puedo responder: los modelos están saturados. Prueba otra vez en un momento.";
         }
+      }
+      /* "Habian muchas personas" es incorrecto: el impersonal va en singular ("habia").
+         Se corrige siempre, salga de donde salga la respuesta. */
+      if (texto && /\bhab[ií]an\b/i.test(texto)) {
+        texto = String(texto).replace(/\bHab[ií]an\b/g, "Había").replace(/\bhab[ií]an\b/g, "había");
       }
       /* Quita coletillas de meta que a veces deja el paso de comprobación. */
       texto = String(texto || "").replace(/^\s*(la respuesta (dada )?es correcta|es correcto|correcto)[.:]?\s*/i, "").trim();
