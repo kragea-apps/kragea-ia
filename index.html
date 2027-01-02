@@ -770,6 +770,101 @@ textarea{caret-color:var(--brand1)}
   background:linear-gradient(90deg,#a7b0c4 0%,#2f4f9e 35%,#0f62fe 50%,#2f4f9e 65%,#a7b0c4 100%);
   background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
 }
+/* ================= v4.42 — pulido: bordes, diseno y animaciones mas claras ================= */
+:root{
+  --edge:rgba(13,13,16,.085);
+  --hair:inset 0 1px 0 rgba(255,255,255,.9);
+  --ring:0 0 0 4px rgba(15,98,254,.10);
+}
+@keyframes shineSweep{from{transform:translateX(-170%) skewX(-18deg)}to{transform:translateX(290%) skewX(-18deg)}}
+@keyframes grabIn{from{opacity:0;transform:translateX(-50%) scaleX(.35)}to{opacity:1;transform:translateX(-50%) scaleX(1)}}
+
+/* --- bordes: filo fino y remate claro en las piezas con relieve --- */
+.box{border-color:var(--edge);box-shadow:var(--sh-1),var(--hair);
+  transition:border-color .24s var(--ease),box-shadow .3s var(--ease)}
+.box:focus-within{border-color:rgba(15,98,254,.42);
+  box-shadow:var(--ring),0 12px 30px -18px rgba(15,98,254,.5),var(--hair)}
+.chip{border-color:var(--edge);box-shadow:var(--sh-1),var(--hair)}
+.chip:hover{border-color:rgba(15,98,254,.34);box-shadow:0 12px 26px -16px rgba(15,98,254,.5),var(--hair)}
+.chip .car{opacity:.4;transition:transform .32s var(--spring),opacity .28s var(--ease),color .28s var(--ease)}
+.chip:hover .car{transform:translateX(4px);opacity:1;color:var(--brand1)}
+.chip:active{transform:translateY(0) scale(.994)}
+.sheet{border:1px solid var(--edge);
+  box-shadow:0 30px 70px -24px rgba(13,13,16,.5),0 2px 6px rgba(13,13,16,.06),var(--hair)}
+.side-new{box-shadow:var(--sh-1),var(--hair);
+  transition:background .18s var(--ease),border-color .2s var(--ease),box-shadow .24s var(--ease),transform .24s var(--spring)}
+.side-new:hover{border-color:rgba(15,98,254,.3);box-shadow:0 10px 22px -14px rgba(15,98,254,.5),var(--hair);transform:translateY(-1px)}
+.side-new:active{transform:translateY(0) scale(.992)}
+.side{background:linear-gradient(180deg,#fcfcfd 0%,#fafafb 42%,#fbfbfc 100%)}
+.side-group{display:flex;align-items:center;gap:6px}
+.side-group::before{content:"";width:4px;height:4px;border-radius:50%;background:rgba(15,98,254,.55);flex:0 0 auto}
+.modelpill{box-shadow:var(--sh-1),var(--hair)}
+.modelmenu{border-color:var(--edge);
+  box-shadow:0 18px 44px -20px rgba(13,13,16,.34),0 2px 6px rgba(13,13,16,.05),var(--hair)}
+.jump{box-shadow:var(--sh-2),var(--hair);border-color:var(--edge)}
+.msg.user .bubble{border-color:rgba(15,98,254,.16);box-shadow:0 1px 2px rgba(15,98,254,.06),var(--hair)}
+.msg.bot .bubble pre{border-color:var(--edge);box-shadow:var(--sh-1),var(--hair)}
+.msg.bot .bubble th{background:#fafafb}
+.fuentes a{box-shadow:var(--sh-1)}
+.sheet .row input,.setrow select,.editbox{border-color:var(--edge)}
+.attach:active{transform:scale(.92)}
+
+/* --- la cabecera cierra con un filo azul que se enciende al bajar --- */
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(15,98,254,0),rgba(15,98,254,.26) 30%,rgba(15,98,254,.26) 70%,rgba(15,98,254,0));
+  opacity:0;transition:opacity .35s var(--ease)}
+.top.scrolled::after{opacity:1}
+
+/* --- enviar: brillo al pasar, hundido claro al pulsar --- */
+.send{position:relative;overflow:hidden}
+.send::after{content:"";position:absolute;top:-50%;bottom:-50%;left:0;width:45%;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.45),rgba(255,255,255,0));
+  transform:translateX(-170%) skewX(-18deg)}
+.send:hover:not(:disabled)::after{animation:shineSweep .68s var(--ease)}
+.send:active:not(:disabled){transform:scale(.92);box-shadow:0 4px 12px -6px rgba(15,98,254,.7)}
+
+/* --- panel lateral: abre con muelle y el fondo se desenfoca --- */
+@media (max-width:1023px){
+  .side{transition:transform .38s var(--spring),box-shadow .3s var(--ease)}
+  .side.on{box-shadow:26px 0 60px -22px rgba(13,13,16,.3)}
+  .side-bg{transition:opacity .26s var(--ease),backdrop-filter .26s var(--ease),-webkit-backdrop-filter .26s var(--ease)}
+  .side-bg.on{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+}
+
+/* --- hojas en movil: asa arriba y esquinas rematadas --- */
+@media (max-width:860px){
+  .sheet{border-radius:22px 22px 0 0;padding-top:30px}
+  .sheet::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;border-radius:99px;
+    background:#e3e3ea;transform:translateX(-50%);pointer-events:none;animation:grabIn .42s var(--spring) both}
+  .sheet.on::before{background:#d9e3fb}
+}
+
+/* --- ritmo y tipografia --- */
+.msg{margin-bottom:30px}
+.welcome .lead{color:#4b4b55}
+.msg.bot .bubble h1,.msg.bot .bubble h2{letter-spacing:-.018em}
+.wrap{padding:28px 20px 40px}
+
+/* --- foco visible y coherente en todo lo pulsable --- */
+.icon-btn:focus-visible,.side-item:focus-visible,.side-new:focus-visible,.modelpill:focus-visible,
+.side-link:focus-visible,.mini:focus-visible,.chip:focus-visible,.send:focus-visible,
+.attach:focus-visible,.jump:focus-visible{outline:2px solid rgba(15,98,254,.6);outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){
+  .send::after,.sheet::before{animation:none!important}
+}
+/* --- barra de actividad bajo la cabecera mientras Kraken trabaja --- */
+@keyframes loadSweep{from{background-position:-60% 0}to{background-position:160% 0}}
+.top::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(15,98,254,0) 0%,#0f62fe 42%,#4a8dff 58%,rgba(15,98,254,0) 100%);
+  background-size:42% 100%;background-repeat:no-repeat;background-position:-60% 0;
+  opacity:0;transition:opacity .3s var(--ease)}
+body:has(.stop.on) .top::before{opacity:1;animation:loadSweep 1.4s linear infinite}
+body:has(.stop.on) .box{border-color:rgba(15,98,254,.34);box-shadow:0 0 0 4px rgba(15,98,254,.07),var(--sh-1),var(--hair)}
+
+@media (prefers-reduced-motion:reduce){
+  .top::before{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -1041,7 +1136,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.41.0";
+  var VERSION = "4.42.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
