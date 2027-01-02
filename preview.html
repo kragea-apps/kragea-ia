@@ -3219,7 +3219,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
     if($("setVer")) $("setVer").textContent = VERSION;
     if($("setRzInfo")){
       var lr = rzLee(), kb = 0;
-      try{ kb = Math.round(JSON.stringify(lr).length / 102.4) / 10; }catch(e){ kb = 0; }
+      try{ kb = Math.max(0.1, Math.round(JSON.stringify(lr).length / 102.4) / 10); }catch(e){ kb = 0; }
       $("setRzInfo").textContent = lr.length ? (lr.length + (lr.length === 1 ? " registro guardado · " : " registros guardados · ") + kb + " KB para entrenar. Se borra al borrar conversaciones o cerrar sesión.") : "Todavía no hay razonamientos guardados.";
     }
     if($("setRz")) $("setRz").disabled = !rzLee().length;
