@@ -701,6 +701,75 @@ body:has(.stop.on) .msg.bot.last .bubble.stream>:is(h1,h2,h3,h4,h5,h6):last-chil
   .msg.bot .bubble.reveal > *,.mini svg path,.dot,.qk::after{animation:none!important}
   .msg.bot .actions{opacity:1;transform:none}
 }
+/* ================= v4.41 — detalles finos ================= */
+@keyframes chatSwap{from{opacity:0;transform:translateY(8px) scale(.998)}to{opacity:1;transform:none}}
+@keyframes sheetRow{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes dotWave{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+@keyframes xIn{from{opacity:0;transform:rotate(-60deg) scale(.75)}to{opacity:1;transform:none}}
+
+/* al cambiar de conversacion, la lista entra con suavidad */
+.msgs.swap{animation:chatSwap .34s var(--ease) both}
+
+/* las hojas entran por partes, no de golpe */
+.sheet.on > *:not(.xsheet){animation:sheetRow .36s var(--ease) both}
+.sheet.on > *:nth-child(1){animation-delay:.02s}
+.sheet.on > *:nth-child(2){animation-delay:.05s}
+.sheet.on > *:nth-child(3){animation-delay:.08s}
+.sheet.on > *:nth-child(4){animation-delay:.11s}
+.sheet.on > *:nth-child(5){animation-delay:.14s}
+.sheet.on > *:nth-child(6){animation-delay:.17s}
+.sheet.on > *:nth-child(7){animation-delay:.2s}
+.sheet.on > *:nth-child(n+8){animation-delay:.23s}
+.sheet .xsheet{transition:background .18s var(--ease),color .18s var(--ease),transform .34s var(--spring)}
+.sheet .xsheet:hover{transform:rotate(90deg)}
+.sheet.on .xsheet{animation:xIn .32s var(--ease) both;animation-delay:.12s}
+
+/* indicador de escritura: los tres puntos respiran junto al anillo */
+.thinking .dots{display:inline-flex;align-items:center;gap:3px;margin-left:3px}
+.thinking .dots i{width:4px;height:4px;border-radius:50%;background:#b9b9c2;display:block;animation:dotWave 1.15s ease-in-out infinite}
+.thinking .dots i:nth-child(2){animation-delay:.14s}
+.thinking .dots i:nth-child(3){animation-delay:.28s}
+
+/* micro-interacciones */
+.side-item:active{transform:scale(.985)}
+textarea{caret-color:var(--brand1)}
+::selection{background:rgba(15,98,254,.16);color:inherit}
+.fuentes a{transition:background .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease),transform .18s var(--spring)}
+.fuentes a:hover{transform:translateY(-1px)}
+.sheet .row input:focus{box-shadow:0 0 0 3px rgba(15,98,254,.09);border-color:#cfdcfb}
+.sheet select:focus{outline:0;box-shadow:0 0 0 3px rgba(15,98,254,.09)}
+.icon-btn:active,.cuenta-btn:active,.side-link:active{transform:scale(.98)}
+
+@media (prefers-reduced-motion:reduce){
+  .msgs.swap,.sheet.on > *,.sheet.on .xsheet,.thinking .dots i{animation:none!important}
+}
+/* ================= v4.41 — color, dentro de la linea azul ================= */
+.welcome h2{
+  background:linear-gradient(94deg,var(--ink) 0%,#1b2a5e 58%,#0f62fe 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.msg.user .bubble{
+  background:linear-gradient(180deg,rgba(15,98,254,.085),rgba(15,98,254,.05));
+  border:1px solid rgba(15,98,254,.10);
+}
+.side-item.on{background:linear-gradient(90deg,rgba(15,98,254,.10),rgba(15,98,254,.04));box-shadow:inset 2px 0 0 var(--brand1)}
+.side-item:hover{background:rgba(15,98,254,.05)}
+.chip .ci{background:linear-gradient(160deg,rgba(15,98,254,.15),rgba(59,130,246,.07))}
+.chip:hover{border-color:rgba(15,98,254,.24)}
+.chip:hover .ci{background:linear-gradient(160deg,rgba(15,98,254,.22),rgba(59,130,246,.1));transform:scale(1.05)}
+.send{background:linear-gradient(160deg,#2f7bff,#0f62fe);box-shadow:0 6px 16px -8px rgba(15,98,254,.6)}
+.send:hover{background:linear-gradient(160deg,#2a72f5,#0a56e0);box-shadow:0 8px 20px -8px rgba(15,98,254,.7)}
+.qk:hover{background:rgba(15,98,254,.05)}
+.modelpill:hover{background:#f7faff;border-color:rgba(15,98,254,.28);color:var(--brand1)}
+.fuentes a:hover{background:#f3f7ff;border-color:rgba(15,98,254,.26);color:var(--brand1)}
+.mini:hover{color:var(--brand1)}
+.chat::-webkit-scrollbar-thumb:hover{background:#cfdcfd}
+.top{background:linear-gradient(180deg,rgba(255,255,255,.99),rgba(255,255,255,.93))}
+.jump:hover{background:#f7faff;border-color:rgba(15,98,254,.28);color:var(--brand1)}
+.thinking .txt{
+  background:linear-gradient(90deg,#a7b0c4 0%,#2f4f9e 35%,#0f62fe 50%,#2f4f9e 65%,#a7b0c4 100%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+}
 </style>
 </head>
 <body>
@@ -972,7 +1041,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.40.0";
+  var VERSION = "4.41.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1163,6 +1232,13 @@ try{
     if(ult) send(ult, true);
   }
   function scrollDown(){ requestAnimationFrame(function(){ chatEl.scrollTop = chatEl.scrollHeight; }); }
+  function animaCambio(){
+    try{
+      msgsEl.classList.remove("swap"); void msgsEl.offsetWidth;
+      msgsEl.classList.add("swap");
+      setTimeout(function(){ msgsEl.classList.remove("swap"); }, 420);
+    }catch(e){}
+  }
   /* boton para volver al final: solo aparece si te has ido arriba */
   (function(){
     var j = $("jump");
@@ -1987,7 +2063,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
 
   /* ---------- estado (pensando / buscando) ---------- */
   function estado(txt){
-    return '<div class="thinking"><span class="orbit"><span class="core"></span></span><span class="txt">' + txt + '</span></div>';
+    return '<div class="thinking"><span class="orbit"><span class="core"></span></span><span class="txt">' + txt + '</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>';
   }
   function iconosCargando(el){
     var t = el && el.querySelector(".thinking");
@@ -2100,12 +2176,12 @@ function pptxDesdeTexto(titulo, texto, pedido){
     for(var i=0;i<CHATS.length;i++){ if(CHATS[i].id === id){ c = CHATS[i]; break; } }
     if(!c) return;
     chatId = id; S.msgs = JSON.parse(JSON.stringify(c.msgs || [])); S.started = true;
-    msgsEl.innerHTML = ""; welcome.style.display = "none"; restore(); save();
+    msgsEl.innerHTML = ""; welcome.style.display = "none"; restore(); animaCambio(); save();
     pintaLista(); cierraSide();
   }
   function nuevoChat(){
     chatId = null; S.msgs = []; S.started = false; save();
-    msgsEl.innerHTML = ""; welcome.style.display = ""; chatEl.scrollTop = 0;
+    msgsEl.innerHTML = ""; welcome.style.display = ""; chatEl.scrollTop = 0; animaCambio();
     pintaLista(); cierraSide();
   }
   function borraChat(id, ev){
@@ -2871,6 +2947,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
   if($("sub")) $("sub").innerHTML = '<span class="dot"></span>' + vTxt;
   if($("sub2")) $("sub2").textContent = vTxt;
   if($("kv")) $("kv").textContent = "Kraken IA por Kragea · v" + VERSION + " · 2026";
+  try{ pintaAjustes(); }catch(e){}
   restore();
   renderNotes();
   cargaChats(); pintaLista(); pintaCuenta(); pintaModelo();
