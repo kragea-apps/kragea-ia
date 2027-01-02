@@ -306,3 +306,12 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Cabecera: filo azul que se enciende al bajar por la conversacion.
 - Foco visible y coherente en todo lo pulsable; ritmo y tipografia ajustados.
 - Movil: medido en la app viva a 390 px, el chat y el compositor ocupan 390 px sin desbordamiento (la columna estrecha de capturas anteriores era el arnes, no la app).
+
+## v4.43.x — pensamiento en vivo, respuestas ordenadas y guardado a prueba de lleno (02/01/2027)
+- Panel "Pensando" estilo DeepSeek: mientras Kraken trabaja se abre una tarjeta bajo su nombre con lo que el modelo va pensando de verdad (tokens de razonamiento de Groq, campo `reasoning`), en vivo y con desplazamiento suave.
+- Al terminar, el panel se pliega a una pastilla "Razonamiento · N s"; se puede volver a abrir con un toque. Se guarda con la conversacion y reaparece al volver a ella.
+- Si el modelo no devuelve razonamiento (mezcla, respaldos, busqueda), el panel muestra los pasos reales que ha dado: "Buscando en la web", "Leyendo lo que encuentro", "Pensando a fondo", "Redactando". Nunca se inventa pensamiento.
+- El worker pide razonamiento algo mas largo (`reasoning_effort: medium`) solo cuando la app lo pide y el modelo lo admite; si el modelo lo rechaza, reintenta con el de siempre antes de caer a los respaldos.
+- Respuestas mas ordenadas: parrafos de dos o tres frases (los muy largos se parten solos), primer parrafo destacado, titulos con barra azul, listas con vinetas azules y aire, negritas mas marcadas, citas y tablas compuestas, ancho de lectura de 70 caracteres.
+- El prompt pide respuesta directa primero, negritas en los datos que importan y listas cortas.
+- Arreglo importante: las imagenes en base64 llenaban el almacen del navegador (5 MB) y, al no caber, las conversaciones nuevas dejaban de guardarse en silencio. Ahora las imagenes solo se guardan en las dos conversaciones mas recientes y, si aun no cabe, se sueltan las mas viejas hasta que entre.
