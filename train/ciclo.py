@@ -47,6 +47,8 @@ CLASICAS = [
     "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
     "openai/gpt-oss-120b", "openai/gpt-oss-20b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "nvidia/nemotron-3.5-lightning:free", "z-ai/glm-5.3:free", "command-a-03-2025",
+    # ascendidos a la mezcla clasica: ya no son candidatos ni se proponen otra vez
+    "@cf/qwen/qwen2.5-coder-32b-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct",
 ]
 NO_CHAT = re.compile(r"whisper|orpheus|guard|lyria|embed|tts|moderation|toolcall|albedo|pony|sdxl|stable-diffusion|flux|dall|midjourney|anything-v|absolute|beam|upscal|image|video|suno|music", re.I)
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF]")
