@@ -315,3 +315,9 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Respuestas mas ordenadas: parrafos de dos o tres frases (los muy largos se parten solos), primer parrafo destacado, titulos con barra azul, listas con vinetas azules y aire, negritas mas marcadas, citas y tablas compuestas, ancho de lectura de 70 caracteres.
 - El prompt pide respuesta directa primero, negritas en los datos que importan y listas cortas.
 - Arreglo importante: las imagenes en base64 llenaban el almacen del navegador (5 MB) y, al no caber, las conversaciones nuevas dejaban de guardarse en silencio. Ahora las imagenes solo se guardan en las dos conversaciones mas recientes y, si aun no cabe, se sueltan las mas viejas hasta que entre.
+
+## v4.43.4 — el panel solo ensena pasos reales, en espanol (02/01/2027)
+- Decision del usuario: nada de razonamiento en crudo en pantalla. Venia en ingles y podia repetir instrucciones internas del sistema; en una app de usuario final eso no vale.
+- El panel de Pensando muestra ahora solo los pasos reales que da la app, en espanol: "Preparando la respuesta", "Pensando la respuesta", "Consultando a varios modelos", "Buscando en la web", "Leyendo lo que encuentro", "Redactando", "Revisando lo que pediste".
+- El razonamiento en crudo se queda solo en memoria (holder._razon), nunca en pantalla ni en el almacen del navegador; los chats guardados con versiones anteriores se limpian al cargar.
+- Al terminar, la pastilla dice "Pasos · N s" y se abre con un toque; se guarda con la conversacion.
