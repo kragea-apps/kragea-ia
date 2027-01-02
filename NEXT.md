@@ -335,3 +335,9 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Regla del usuario para entrenar: solo valen exportaciones de dispositivos propios (Alvaro o pruebas). No se pide a visitantes que exporten ni que manden nada; si algun dia se quieren datos de usuarios reales, antes se disena un consentimiento claro y opt-in.
 - La linea de Ajustes lo dice en claro: "N registros guardados · X KB para entrenar. Se borra al borrar conversaciones o cerrar sesión."
 - Verificado en la app viva: cerrar sesion borra el registro; version 4.43.6 sin errores. En preview, con el mismo archivo, se comprobaron los tres caminos (borrar una conversacion, borrar todas, cerrar sesion) y que el registro sobrevive al uso normal.
+
+## v4.43.7 — conversaciones agrupadas por fecha en el lateral (02/01/2027)
+- La lista del lateral ya no es un monton unico: se agrupa por fecha con su encabezado y su punto azul: Hoy, Ayer, Ultimos 7 dias, Anteriores.
+- Los grupos salen solo cuando hay conversaciones en ellos, y se recalculan cada vez que se repinta la lista (al abrir, al guardar y al cambiar de dia sin recargar).
+- Un poco de aire extra entre grupos para que se lean de un vistazo; el resto del lateral no cambia.
+- Verificado en preview con cinco conversaciones sembradas en cuatro fechas: los cuatro grupos salen en orden y cada conversacion cae en el suyo.
