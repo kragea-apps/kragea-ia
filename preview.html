@@ -743,6 +743,33 @@ textarea{caret-color:var(--brand1)}
 @media (prefers-reduced-motion:reduce){
   .msgs.swap,.sheet.on > *,.sheet.on .xsheet,.thinking .dots i{animation:none!important}
 }
+/* ================= v4.41 — color, dentro de la linea azul ================= */
+.welcome h2{
+  background:linear-gradient(94deg,var(--ink) 0%,#1b2a5e 58%,#0f62fe 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.msg.user .bubble{
+  background:linear-gradient(180deg,rgba(15,98,254,.085),rgba(15,98,254,.05));
+  border:1px solid rgba(15,98,254,.10);
+}
+.side-item.on{background:linear-gradient(90deg,rgba(15,98,254,.10),rgba(15,98,254,.04));box-shadow:inset 2px 0 0 var(--brand1)}
+.side-item:hover{background:rgba(15,98,254,.05)}
+.chip .ci{background:linear-gradient(160deg,rgba(15,98,254,.15),rgba(59,130,246,.07))}
+.chip:hover{border-color:rgba(15,98,254,.24)}
+.chip:hover .ci{background:linear-gradient(160deg,rgba(15,98,254,.22),rgba(59,130,246,.1));transform:scale(1.05)}
+.send{background:linear-gradient(160deg,#2f7bff,#0f62fe);box-shadow:0 6px 16px -8px rgba(15,98,254,.6)}
+.send:hover{background:linear-gradient(160deg,#2a72f5,#0a56e0);box-shadow:0 8px 20px -8px rgba(15,98,254,.7)}
+.qk:hover{background:rgba(15,98,254,.05)}
+.modelpill:hover{background:#f7faff;border-color:rgba(15,98,254,.28);color:var(--brand1)}
+.fuentes a:hover{background:#f3f7ff;border-color:rgba(15,98,254,.26);color:var(--brand1)}
+.mini:hover{color:var(--brand1)}
+.chat::-webkit-scrollbar-thumb:hover{background:#cfdcfd}
+.top{background:linear-gradient(180deg,rgba(255,255,255,.99),rgba(255,255,255,.93))}
+.jump:hover{background:#f7faff;border-color:rgba(15,98,254,.28);color:var(--brand1)}
+.thinking .txt{
+  background:linear-gradient(90deg,#a7b0c4 0%,#2f4f9e 35%,#0f62fe 50%,#2f4f9e 65%,#a7b0c4 100%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+}
 </style>
 </head>
 <body>
