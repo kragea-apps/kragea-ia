@@ -657,6 +657,50 @@ body:has(.stop.on) .msg.bot.last .bubble.stream>:is(h1,h2,h3,h4,h5,h6):last-chil
 @media (prefers-reduced-motion:reduce){
   .aura i,.hero::after,.qk{animation:none!important}
 }
+/* ================= v4.40 — la respuesta se despliega + detalles vivos ================= */
+@keyframes revealIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes checkDraw{from{stroke-dashoffset:18}to{stroke-dashoffset:0}}
+@keyframes dotBreath{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.7}}
+@keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(220%)}}
+
+/* la respuesta entra por bloques, en cascada */
+.msg.bot .bubble.reveal > *{animation:revealIn .38s var(--ease) both}
+.msg.bot .bubble.reveal > *:nth-child(1){animation-delay:.03s}
+.msg.bot .bubble.reveal > *:nth-child(2){animation-delay:.07s}
+.msg.bot .bubble.reveal > *:nth-child(3){animation-delay:.11s}
+.msg.bot .bubble.reveal > *:nth-child(4){animation-delay:.15s}
+.msg.bot .bubble.reveal > *:nth-child(5){animation-delay:.19s}
+.msg.bot .bubble.reveal > *:nth-child(6){animation-delay:.23s}
+.msg.bot .bubble.reveal > *:nth-child(7){animation-delay:.27s}
+.msg.bot .bubble.reveal > *:nth-child(8){animation-delay:.31s}
+.msg.bot .bubble.reveal > *:nth-child(n+9){animation-delay:.35s}
+
+/* las acciones de una respuesta aparecen cuando hacen falta */
+.msg.bot .actions{animation:none;opacity:0;transform:translateY(3px);transition:opacity .22s var(--ease),transform .22s var(--ease)}
+.msg.bot:hover .actions,.msg.bot:focus-within .actions,.msg.bot.last .actions,.msg.touch .actions{opacity:1;transform:none}
+@media (hover:none){.msg.bot .actions{opacity:1;transform:none}}
+
+/* copiar: el visto se dibuja */
+.mini svg{width:13px;height:13px;margin-right:5px;vertical-align:-2px}
+.mini svg path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;animation:checkDraw .34s var(--ease) forwards}
+.mini.ok{color:#1f9d55}
+
+/* la cabecera se asienta al bajar */
+.top{transition:box-shadow .26s var(--ease)}
+.top.scrolled{box-shadow:0 1px 0 rgba(13,13,16,.05),0 8px 22px -12px rgba(13,13,16,.22)}
+.dot{animation:dotBreath 3.4s ease-in-out infinite}
+
+/* los accesos rapidos pasan una luz al pasar por encima */
+.qk{position:relative;overflow:hidden}
+.qk::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(15,98,254,.10),rgba(255,255,255,0));transform:translateX(-120%);pointer-events:none}
+.qk:hover::after{animation:sweep .72s var(--ease)}
+.modelpill{transition:transform .18s var(--spring),border-color .18s var(--ease),color .18s var(--ease)}
+.modelpill:hover{transform:translateY(-1px)}
+
+@media (prefers-reduced-motion:reduce){
+  .msg.bot .bubble.reveal > *,.mini svg path,.dot,.qk::after{animation:none!important}
+  .msg.bot .actions{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
@@ -928,7 +972,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.39.0";
+  var VERSION = "4.40.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1024,6 +1068,21 @@ try{
     scrollDown();
     return el;
   }
+  var ICO_CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.6l3.6 3.6 7.4-8.2"/></svg>';
+  function revela(bubble){
+    if(!bubble) return;
+    try{
+      bubble.classList.add("reveal");
+      setTimeout(function(){ bubble.classList.remove("reveal"); }, 1500);
+    }catch(e){}
+  }
+  function copiado(b){
+    try{
+      b.innerHTML = ICO_CHECK + "Copiado";
+      b.classList.add("ok");
+      setTimeout(function(){ b.textContent = "Copiar"; b.classList.remove("ok"); }, 1600);
+    }catch(e){}
+  }
   function renderMsg(role, text, img){
     welcome.style.display = "none";
     var d = document.createElement("div");
@@ -1049,7 +1108,7 @@ try{
         '<div class="actions"><button class="mini" data-copy>Copiar</button><button class="mini regen" data-regen>Regenerar</button></div></div>';
       var b = d.querySelector("[data-copy]");
       b.addEventListener("click", function(){
-        try{ navigator.clipboard.writeText(text); b.textContent="Copiado"; setTimeout(function(){b.textContent="Copiar";},1400);}catch(e){}
+        try{ navigator.clipboard.writeText(text); copiado(b); }catch(e){}
       });
       var rg = d.querySelector("[data-regen]");
       if(rg) rg.addEventListener("click", function(){ regenerar(); });
@@ -1108,11 +1167,12 @@ try{
   (function(){
     var j = $("jump");
     if(!j || !chatEl) return;
-    var pend = false;
+    var pend = false, topEl = document.querySelector(".top");
     function upd(){
       pend = false;
       var hueco = chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight;
       j.classList.toggle("on", hueco > 260);
+      if(topEl) topEl.classList.toggle("scrolled", chatEl.scrollTop > 6);
     }
     chatEl.addEventListener("scroll", function(){ if(!pend){ pend = true; requestAnimationFrame(upd); } }, {passive:true});
     j.addEventListener("click", function(){
@@ -2418,6 +2478,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
       }
       answer = quitaAvisosArchivo(answer);
       bubble.innerHTML = fmt(answer);
+      revela(bubble);
       if(fuentes.length){
         var fdiv = document.createElement("div");
         fdiv.className = "fuentes";
@@ -2435,7 +2496,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
       var cp = document.createElement("button");
       cp.className = "mini"; cp.textContent = "Copiar";
       cp.addEventListener("click", function(){
-        try{ navigator.clipboard.writeText(answer); cp.textContent="Copiado"; setTimeout(function(){cp.textContent="Copiar";},1400);}catch(e){}
+        try{ navigator.clipboard.writeText(answer); copiado(cp); }catch(e){}
       });
       act.appendChild(cp);
       var rg = document.createElement("button");
