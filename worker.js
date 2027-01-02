@@ -609,7 +609,9 @@ export default {
       };
       /* PROMOVIDOS-INICIO (bloque generado por train/ciclo.py: modelos que se han ganado
          entrar en la mezcla clasica midiendo mejor que los que ya estaban; no editar a mano) */
-      const PROMOVIDOS = [];
+      const PROMOVIDOS = [
+        { via: "groq", modelo: "qwen/qwen3.8-27b" }
+      ];
       /* PROMOVIDOS-FIN */
       /* RESPALDOS-INICIO (bloque generado por train/ciclo.py: no editar a mano) */
       const RESPALDOS = [
