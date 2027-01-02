@@ -177,3 +177,7 @@ Regla permanente, no solo para esta tanda. La privacidad no cambia: nada nuevo q
 - Bateria: 8/8 (100.0%, medio 2.76s)
 - App viva: http 200, contesta=True
 - Propuestas de ascenso: ninguna
+
+
+## Entrenamiento 2027-01-02T00:55:20
+- Ronda nueva: 12 ejemplos validados en `auto-20270102-0055.jsonl`.
