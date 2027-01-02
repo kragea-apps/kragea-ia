@@ -368,3 +368,11 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
   - Workers AI: las 10.000 neuronas son el recurso escaso. Para respuestas cortas (max_tokens <= 400) ahora se prueba primero `llama-3.1-8b-instruct-fp8-fast`, que gasta del orden de seis veces menos neuronas por respuesta que los modelos grandes; el mismo cupo da para muchas mas.
 - Cadena de respaldo: 11 patas (antes 9). Verificada con `solo=respaldos` y con una respuesta normal por la ruta principal (sin errores).
 - Worker: version 37d1061f-f965-43e9-a784-584cfbef4e5f.
+
+## Proveedores nuevos (02/01/2027, tarde) — Cerebras y Mistral no, Gemini si
+- Cerebras: cuenta creada con Google (botgros), pero su consola dice "API access isn't active yet. Add a payment method". Sin tarjeta no hay API. No se pone tarjeta sin permiso del usuario.
+- Mistral (La Plateforme): el alta por correo deja el boton "Signup" deshabilitado sin explicar por que; por Google caeria en la misma verificacion de dos pasos. Aparcado.
+- GitHub Models: descartado del todo (el endpoint devuelve "OK" a cualquier peticion, tambien al catalogo).
+- Gemini: barrido de modelos y los que responden entran como patas. Ahora hay cinco modelos distintos en la cadena (gemini-3.6-flash, gemini-3.5-flash-lite, gemini-4-flash, gemini-3.7-flash, gemini-2.5-flash-lite), cada uno con su propio cupo diario. La cadena de respaldo pasa a 14 patas.
+- Registro de cuentas creado en `data/cuentas-proveedores.md` (sin claves, solo cuenta, estado y cupo).
+- Worker: version 8d19e833-a7b5-454a-b9ef-dbe8218d4303.
