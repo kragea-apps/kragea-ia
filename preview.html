@@ -2790,7 +2790,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
         if(quiereMezcla(text) && !fuentes.length){
           estadoCaja(holder, "Pensando a fondo…");
           var mezcla = await respuestasMezcla(messages, topeModelo(MODELO));
-          if(mezcla){ answer = mezcla; bubble.innerHTML = fmt(answer, true); scrollDown(); }
+          if(mezcla){ answer = mezcla; estadoCaja(holder, "Redactando…"); bubble.innerHTML = fmt(answer, true); scrollDown(); }
         }
         if(AJ.modelo === "razonar") modelo = ROUTER.razonar.modelo;
         else if(AJ.modelo === "rapido") modelo = ROUTER.rapido.modelo;
@@ -2808,6 +2808,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
           try{
             answer = await askWorker(messages, tope, modelo, function(partial){
               if(!bubble.classList.contains("stream")) bubble.classList.add("stream");
+              if(!holder._redactando){ holder._redactando = 1; estadoCaja(holder, "Redactando…"); }
               bubble.innerHTML = fmt(partial, true); scrollDown();
             }, function(razon){ razonaCaja(holder, razon); });
           }catch(eW){
