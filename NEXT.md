@@ -357,3 +357,14 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Gancho de registro: cuando quien pregunta no tiene cuenta, la pastilla anade "Con cuenta de Kragea tienes el doble cada día." Con cuenta no se le sugiere nada.
 - Con mensajes de sobra no sale ninguna pastilla: solo aparece cuando hay algo util que decir (respaldo, pocos o ninguno).
 - Verificado: worker con identidad nueva -> `restantes: 9`; identidad agotada -> `restantes: 0` + `motivo: limite`. En preview, respuesta normal sin pastilla, `restantes: 2` con el texto "Te quedan 2 mensajes potentes hoy..." y `motivo: limite` con el texto del tope; en la app viva, version 4.43.9 sin errores.
+
+## Ronda de cuota (02/01/2027, tarde) — mas capacidad sin gastar
+- Objetivo del usuario: subir la cuota global diaria metiendo modelos y patas nuevas.
+- Barrido de lo que hay hoy, medido:
+  - Groq: su catalogo actual solo tiene cuatro modelos de chat (gpt-oss-120b, gpt-oss-20b, gpt-oss-safeguard-20b, qwen3.8-27b) y los cuatro ya estan en la cadena. Los ids antiguos (llama-4-scout/maverick, llama-3.3-70b, llama-3.1-8b, kimi-k2, qwen3-32b, deepseek-r1-distill) caen a respaldo: no estan disponibles con nuestra clave. Groq no da mas de si.
+  - UnoRouter: 103 modelos gratis listados, pero TODOS devuelven 429 (probado allam, qwen4-35b-a3b y gemini-3.6-flash). Parece un tope diario unico de la cuenta, no por modelo: sumar ids de UnoRouter no suma cuota.
+  - GitHub Models: la clave esta puesta pero todos los modelos contestan con el cuerpo "OK" en vez de JSON; no sirve tal cual. Habria que revisar el token (permiso de Models) para aprovecharlo.
+  - Gemini: funciona y cada modelo tiene su propio cupo diario. Anadidos dos mas a la cadena de respaldo: `gemini-3.6-flash` y `gemini-3.5-flash-lite` (contestan en 0,5 y 1,1 s). Son ~600 peticiones mas al dia.
+  - Workers AI: las 10.000 neuronas son el recurso escaso. Para respuestas cortas (max_tokens <= 400) ahora se prueba primero `llama-3.1-8b-instruct-fp8-fast`, que gasta del orden de seis veces menos neuronas por respuesta que los modelos grandes; el mismo cupo da para muchas mas.
+- Cadena de respaldo: 11 patas (antes 9). Verificada con `solo=respaldos` y con una respuesta normal por la ruta principal (sin errores).
+- Worker: version 37d1061f-f965-43e9-a784-584cfbef4e5f.
