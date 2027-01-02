@@ -146,11 +146,12 @@ print('Drive listo')
 """
 
 
-def escribe_cuaderno(pasos):
+def escribe_cuaderno(pasos, s=None):
     """Cuaderno con dos celdas: montar Drive (en el kernel, que es donde funciona) y entrenar.
     Asi el adaptador queda en Drive y la siguiente sesion reanuda desde el."""
     import json as _json
-    entrenar = celda_colab({"lineas": 0, "huella_dataset": ""}, pasos)
+    s = s or leer_sesion()
+    entrenar = celda_colab(s, pasos)
     nb = {
         "nbformat": 4, "nbformat_minor": 0,
         "metadata": {"colab": {"provenance": [], "gpuType": "T4"},
@@ -182,7 +183,7 @@ def preparar():
     guardar_sesion(s)
     os.makedirs(os.path.dirname(CELDA), exist_ok=True)
     open(CELDA, "w", encoding="utf-8").write(celda_colab(s, pasos))
-    ruta_nb = escribe_cuaderno(pasos)
+    ruta_nb = escribe_cuaderno(pasos, s)
     print("cuaderno con Drive + entrenamiento:", ruta_nb)
     print("dataset: %d ejemplos, huella %s, sin problemas" % (lineas, s["huella_dataset"]))
     print("celda de Colab lista en", CELDA)
