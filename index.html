@@ -865,6 +865,74 @@ body:has(.stop.on) .box{border-color:rgba(15,98,254,.34);box-shadow:0 0 0 4px rg
 @media (prefers-reduced-motion:reduce){
   .top::before{animation:none!important}
 }
+/* ================= v4.43 — pensamiento en vivo y respuestas ordenadas ================= */
+@keyframes rzIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes psIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+.thinkbox{margin:0 0 15px;border:1px solid var(--edge);border-radius:15px;background:#fbfcff;overflow:hidden;
+  box-shadow:var(--sh-1),var(--hair);animation:rzIn .3s var(--spring) both;
+  transition:border-color .3s var(--ease),box-shadow .3s var(--ease),background .3s var(--ease)}
+.thinkbox.working{border-color:rgba(15,98,254,.24);background:linear-gradient(180deg,#fbfdff,#f6f9ff);
+  box-shadow:0 0 0 4px rgba(15,98,254,.055),var(--sh-1),var(--hair)}
+.rz-h{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;user-select:none}
+.rz-h:focus-visible{outline:2px solid rgba(15,98,254,.55);outline-offset:-2px}
+.rz-h .thinking{padding:0;gap:9px;flex:1 1 auto;min-width:0}
+.rz-h .thinking .txt{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rz-h .thinking .orbit{width:15px;height:15px}
+.rz-h .thinking .orbit .core{inset:5px}
+.rz-h .thinking .dots i{width:3.5px;height:3.5px}
+.rz-lbl{display:none;flex:1 1 auto;font-size:12.5px;font-weight:500;color:var(--ink2);letter-spacing:-.01em}
+.thinkbox:not(.working) .rz-h .thinking{display:none}
+.thinkbox:not(.working) .rz-lbl{display:block}
+.rz-ch{width:15px;height:15px;color:var(--ink3);flex:0 0 auto;transition:transform .32s var(--spring),color .2s}
+.thinkbox.open .rz-ch{transform:rotate(180deg)}
+.rz-h:hover .rz-ch{color:var(--brand1)}
+.rz-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s var(--spring)}
+.thinkbox.open .rz-b{grid-template-rows:1fr}
+.rz-in{overflow:hidden;min-height:0}
+.rz-txt{max-height:190px;overflow:auto;margin:0;padding:0 12px 12px;font-size:13px;line-height:1.62;color:#5d6472;
+  white-space:pre-wrap;word-break:break-word;scrollbar-width:thin}
+.rz-txt:empty{display:none}
+.rz-pasos{display:flex;flex-direction:column;gap:7px;padding:1px 12px 12px}
+.rz-pasos:empty{display:none}
+.ps{position:relative;padding-left:16px;font-size:12.5px;line-height:1.45;color:var(--ink2);animation:psIn .3s var(--spring) both}
+.ps::before{content:"";position:absolute;left:0;top:4.5px;width:6px;height:6px;border-radius:50%;background:rgba(15,98,254,.45)}
+.ps.done{color:var(--ink3)}
+.ps.done::before{background:rgba(15,98,254,.22)}
+
+/* --- respuestas ordenadas: jerarquia, aire y lectura comoda --- */
+.msg.bot .bubble{max-width:70ch}
+.msg.bot .bubble p{margin:0 0 15px;line-height:1.72}
+.msg.bot .bubble .lead-p{font-size:16.6px;line-height:1.62;color:var(--ink);font-weight:450}
+.msg.bot .bubble h1,.msg.bot .bubble h2,.msg.bot .bubble h3,.msg.bot .bubble h4,.msg.bot .bubble h5{
+  margin:26px 0 10px;line-height:1.3;letter-spacing:-.02em;font-weight:600;color:var(--ink)}
+.msg.bot .bubble h1:first-child,.msg.bot .bubble h2:first-child,.msg.bot .bubble h3:first-child{margin-top:0}
+.msg.bot .bubble h3{font-size:18.5px}
+.msg.bot .bubble h4{font-size:16.5px}
+.msg.bot .bubble h5{font-size:15.5px}
+.msg.bot .bubble h3::before{content:"";display:inline-block;width:3px;height:15px;border-radius:2px;background:var(--brand1);
+  margin-right:9px;vertical-align:-1.5px;opacity:.9}
+.msg.bot .bubble ul,.msg.bot .bubble ol{padding-left:22px;margin:2px 0 17px}
+.msg.bot .bubble li{margin:0 0 8px;line-height:1.66;padding-left:3px}
+.msg.bot .bubble li:last-child{margin-bottom:0}
+.msg.bot .bubble li::marker{color:#3b82f6;font-weight:600}
+.msg.bot .bubble li > ul,.msg.bot .bubble li > ol{margin:8px 0 4px}
+.msg.bot .bubble b,.msg.bot .bubble strong{font-weight:650;color:#0a0a0e}
+.msg.bot .bubble hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.msg.bot .bubble blockquote{margin:16px 0;padding:11px 15px;border-left:3px solid rgba(15,98,254,.4);
+  background:rgba(15,98,254,.035);border-radius:0 12px 12px 0;color:var(--ink2)}
+.msg.bot .bubble table{border:1px solid var(--line2);border-radius:12px;overflow:hidden;margin:14px 0}
+.msg.bot .bubble th{background:#f7f8fb;font-weight:600;color:var(--ink)}
+.msg.bot .bubble td,.msg.bot .bubble th{font-size:14.5px;padding:9px 12px}
+@media (max-width:560px){
+  .msg.bot .bubble{max-width:100%}
+  .msg.bot .bubble .lead-p{font-size:16px}
+  .rz-txt{max-height:150px}
+}
+@media (prefers-reduced-motion:reduce){
+  .thinkbox,.ps{animation:none!important}
+  .rz-b{transition:none}
+}
 </style>
 </head>
 <body>
@@ -1136,7 +1204,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.42.0";
+  var VERSION = "4.43.0";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1183,10 +1251,26 @@ try{
       .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>")
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   }
-  function fmt(s){
+  function trocea(t){
+    if(t.length < 430) return [t];
+    var m = t.match(/[^.!?\u2026]+[.!?\u2026]+["'\u00bb)]?\s*|[^.!?\u2026]+$/g) || [t];
+    var out = [], buf = "";
+    for(var i=0;i<m.length;i++){
+      if(buf && (buf.length + m[i].length) > 250){ out.push(buf.trim()); buf = ""; }
+      buf += m[i];
+    }
+    if(buf.trim()) out.push(buf.trim());
+    return out.length ? out : [t];
+  }
+  function fmt(s, bot){
     var lines = esc(s).split(/\n/);
     var out = [], list = null, para = [];
-    function flushPara(){ if(para.length){ out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; } }
+    function flushPara(){
+      if(!para.length) return;
+      var trozos = trocea(para.join(" "));
+      for(var k=0;k<trozos.length;k++) out.push("<p" + (bot && !out.length && trozos.length > 1 && trozos[k].length < 260 ? ' class="lead-p"' : "") + ">" + inline(trozos[k]) + "</p>");
+      para = [];
+    }
     function flushList(){ if(list){ out.push("</" + list + ">"); list = null; } }
     for(var i=0;i<lines.length;i++){
       var ln = lines[i], t = ln.trim();
@@ -1247,7 +1331,7 @@ try{
       setTimeout(function(){ b.textContent = "Copiar"; b.classList.remove("ok"); }, 1600);
     }catch(e){}
   }
-  function renderMsg(role, text, img){
+  function renderMsg(role, text, img, extra){
     welcome.style.display = "none";
     var d = document.createElement("div");
     d.className = "msg " + (role==="user" ? "user" : "bot");
@@ -1268,7 +1352,7 @@ try{
       d.innerHTML = '<div class="av" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;display:block"><path d="M12 2.4l2.2 5.9 5.8 2.2-5.8 2.2L12 18.6l-2.2-5.9L4 10.5l5.8-2.2z" fill="#fff"/></svg></div><div class="body"><p class="who">Kraken IA</p><p class="hint" style="margin:0">Imagen creada: ' + fmt(text.replace(/^\[imagen\] /, "")) + '</p></div>';
     }else{
       d.innerHTML = '<div class="av" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;display:block"><path d="M12 2.4l2.2 5.9 5.8 2.2-5.8 2.2L12 18.6l-2.2-5.9L4 10.5l5.8-2.2z" fill="#fff"/><path d="M18.4 14.9l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="#fff" opacity=".7"/></svg></div><div class="body"><p class="who">Kraken IA</p>'+
-        '<div class="bubble">'+fmt(text)+'</div>'+
+        '<div class="bubble">'+fmt(text, true)+'</div>'+
         '<div class="actions"><button class="mini" data-copy>Copiar</button><button class="mini regen" data-regen>Regenerar</button></div></div>';
       var b = d.querySelector("[data-copy]");
       b.addEventListener("click", function(){
@@ -1277,6 +1361,7 @@ try{
       var rg = d.querySelector("[data-regen]");
       if(rg) rg.addEventListener("click", function(){ regenerar(); });
     }
+    if(role !== "user" && extra && (extra.rz || (extra.ps && extra.ps.length))) cajaGuardada(d, extra);
     msgsEl.appendChild(d);
     marcaUltimo();
     return d;
@@ -1356,7 +1441,7 @@ try{
   function restore(){
     if(!S.msgs.length){ welcome.style.display=""; return; }
     welcome.style.display="none";
-    S.msgs.forEach(function(m){ renderMsg(m.r, m.t, m.img); });
+    S.msgs.forEach(function(m){ renderMsg(m.r, m.t, m.img, m); });
     scrollDown();
   }
 
@@ -1396,6 +1481,7 @@ try{
     }
     parts.push("Si te piden una presentación, diapositivas o slides: responde solo con las diapositivas, sin introducción ni cierre. Cada diapositiva empieza por una línea 'Diapositiva k – Título' y debajo lleva entre 2 y 4 puntos que empiecen por '- '. Devuelve exactamente el número de diapositivas que te piden; si no dan número, seis. No repitas el título del documento en la primera diapositiva: esa primera también es un apartado con sus puntos.");
     parts.push("Si te piden un documento, informe, carta, memoria o archivo, entrega el contenido directamente y sin avisos: nunca digas que no puedes crear un PDF ni le pidas al usuario que copie, pegue o exporte nada. La app le da el archivo con un botón de descarga.");
+    parts.push("Da primero la respuesta directa en una frase corta. Después, el detalle. Usa negritas en los datos que importan (cifras, nombres, fechas, decisiones) y listas cortas cuando haya varios puntos. Párrafos de dos o tres frases como mucho: nada de muros de texto.");
     parts.push("Responde ahora a su último mensaje.");
     return parts.join("\n\n");
   }
@@ -1520,16 +1606,16 @@ try{
     return /explica|analiza|compara|razona|demuestra|calcula|c[oó]digo|programa|paso a paso|por qu[eé]|conviene|merece la pena/i.test(t) && String(t).length > 60;
   }
 
-  async function askWorker(messages, maxTokens, modelo, onDelta){
+  async function askWorker(messages, maxTokens, modelo, onDelta, onRazon){
     var res = await fetch(WORKER, {
       method: "POST", headers: cab(), signal: ctrl ? ctrl.signal : undefined,
-      body: JSON.stringify({model: modelo, messages: messages, max_tokens: maxTokens, stream: true})
+      body: JSON.stringify({model: modelo, messages: messages, max_tokens: maxTokens, stream: true, pensar: !!onRazon})
     });
     if(res.status === 401) throw new Error("sin_acceso");
     if(!res.ok) throw new Error("worker " + res.status);
     var ct = res.headers.get("content-type") || "";
     if(ct.indexOf("event-stream") >= 0 && res.body && res.body.getReader){
-      var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", full = "";
+      var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", full = "", razon = "";
       while(true){
         var ch = await reader.read();
         if(ch.done) break;
@@ -1542,7 +1628,10 @@ try{
           if(d === "[DONE]") continue;
           try{
             var j = JSON.parse(d);
-            var t = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+            var dl = j.choices && j.choices[0] && j.choices[0].delta;
+            var t = dl && dl.content;
+            var rr = dl && (dl.reasoning || dl.reasoning_content);
+            if(rr){ razon += rr; if(onRazon) onRazon(razon); }
             if(t){ full += t; if(onDelta) onDelta(full); }
           }catch(e){}
         }
@@ -2443,6 +2532,112 @@ function pptxDesdeTexto(titulo, texto, pedido){
     }catch(e){}
   }
 
+  /* ---------- panel de pensamiento en vivo (razonamiento real o pasos reales) ---------- */
+  var ICO_CHEV = '<svg class="rz-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  function cajaPensar(holder){
+    var body = holder && holder.querySelector(".body");
+    if(!body) return null;
+    var box = body.querySelector(".thinkbox");
+    if(box) return box;
+    box = document.createElement("div");
+    box.className = "thinkbox open working";
+    box.innerHTML = '<div class="rz-h" role="button" tabindex="0" aria-expanded="true">' +
+      '<div class="thinking"><span class="orbit"><span class="core"></span></span>' +
+      '<span class="txt">Pensando…</span>' +
+      '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>' +
+      '<span class="rz-lbl"></span>' + ICO_CHEV + '</div>' +
+      '<div class="rz-b"><div class="rz-in"><div class="rz-pasos"></div><div class="rz-txt"></div></div></div>';
+    var bubble = body.querySelector(".bubble");
+    if(bubble) body.insertBefore(box, bubble); else body.appendChild(box);
+    var cab = box.querySelector(".rz-h");
+    var alterna = function(){
+      box.classList.toggle("open");
+      cab.setAttribute("aria-expanded", box.classList.contains("open") ? "true" : "false");
+    };
+    cab.addEventListener("click", alterna);
+    cab.addEventListener("keydown", function(ev){ if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); alterna(); } });
+    return box;
+  }
+  function estadoCaja(holder, txt){
+    ponEstado(holder, txt);
+    if(!holder) return;
+    if(!holder._pasos) holder._pasos = [];
+    var t = String(txt || "").replace(/…$/, "").trim();
+    if(t && holder._pasos.indexOf(t) < 0) holder._pasos.push(t);
+  }
+  function razonaCaja(holder, texto){
+    var box = cajaPensar(holder);
+    if(!box || !holder) return;
+    holder._razon = texto;
+    if(!box.classList.contains("tiene-razon")) box.classList.add("tiene-razon");
+    if(holder._rzPend) return;
+    holder._rzPend = 1;
+    setTimeout(function(){
+      holder._rzPend = 0;
+      var el = box.querySelector(".rz-txt");
+      if(!el) return;
+      el.textContent = holder._razon || "";
+      var b = box.querySelector(".rz-b");
+      if(b) b.scrollTop = b.scrollHeight;
+      var t = box.querySelector(".rz-txt");
+      if(t) t.scrollTop = t.scrollHeight;
+    }, 90);
+  }
+  function cierraCaja(holder, quitar){
+    var box = holder && holder.querySelector(".thinkbox");
+    if(!box) return null;
+    var tiene = !!(holder._razon && String(holder._razon).trim());
+    var pasos = (holder._pasos || []).slice();
+    var seg = Math.max(1, Math.round((Date.now() - (holder._t0 || Date.now())) / 1000));
+    box.classList.remove("working", "open");
+    var cab = box.querySelector(".rz-h");
+    if(cab) cab.setAttribute("aria-expanded", "false");
+    if(quitar || (!tiene && pasos.length < 2)){ box.remove(); return null; }
+    if(tiene){
+      var t = box.querySelector(".rz-txt");
+      if(t) t.textContent = String(holder._razon).slice(0, 4000);
+      var lbl = box.querySelector(".rz-lbl");
+      if(lbl) lbl.textContent = "Razonamiento · " + seg + " s";
+      return {rz: String(holder._razon).slice(0, 4000), ms: seg};
+    }
+    var cont = box.querySelector(".rz-pasos");
+    if(cont){
+      cont.innerHTML = "";
+      pasos.forEach(function(p){
+        var sp = document.createElement("span"); sp.className = "ps done"; sp.textContent = p;
+        cont.appendChild(sp);
+      });
+    }
+    var lbl2 = box.querySelector(".rz-lbl");
+    if(lbl2) lbl2.textContent = "Pasos · " + seg + " s";
+    return {ps: pasos, ms: seg};
+  }
+  function cajaGuardada(holder, extra){
+    var box = cajaPensar(holder);
+    if(!box) return;
+    box.classList.remove("working", "open");
+    var cab = box.querySelector(".rz-h");
+    if(cab) cab.setAttribute("aria-expanded", "false");
+    var lbl = box.querySelector(".rz-lbl");
+    var seg = extra.ms ? " · " + extra.ms + " s" : "";
+    if(extra.rz && String(extra.rz).trim()){
+      box.classList.add("tiene-razon");
+      var t = box.querySelector(".rz-txt");
+      if(t) t.textContent = String(extra.rz);
+      if(lbl) lbl.textContent = "Razonamiento" + seg;
+    }else{
+      var cont = box.querySelector(".rz-pasos");
+      if(cont){
+        cont.innerHTML = "";
+        (extra.ps || []).forEach(function(p){
+          var sp = document.createElement("span"); sp.className = "ps done"; sp.textContent = p;
+          cont.appendChild(sp);
+        });
+      }
+      if(lbl) lbl.textContent = "Pasos" + seg;
+    }
+  }
+
   async function send(text, esRegen){
     if(busy) return;
     text = (text||"").trim();
@@ -2494,16 +2689,18 @@ function pptxDesdeTexto(titulo, texto, pedido){
 
     var holder = document.createElement("div");
     holder.className = "msg bot";
-    holder.innerHTML = '<div class="body"><p class="who">Kraken IA</p><div class="bubble">' + estado("Pensando…") + '</div></div>';
+    holder.innerHTML = '<div class="body"><p class="who">Kraken IA</p><div class="bubble"></div></div>';
+    holder._t0 = Date.now();
+    cajaPensar(holder);
     welcome.style.display = "none";
     msgsEl.appendChild(holder); scrollDown();
     var bubble = holder.querySelector(".bubble");
 
     if(imgs.length){
-      ponEstado(bubble, imgs.length > 1 ? "Leyendo las imágenes…" : "Leyendo la imagen…");
+      estadoCaja(holder, imgs.length > 1 ? "Leyendo las imágenes…" : "Leyendo la imagen…");
       contexto = await verImagenes(imgs, text);
     }else if(archivos.length){
-      ponEstado(bubble, "Leyendo el archivo…");
+      estadoCaja(holder, "Leyendo el archivo…");
       contexto = archivos.map(function(a){ return "[Archivo: " + a.name + "]\n" + a.text; }).join("\n\n") + "\n\n";
     }
 
@@ -2528,7 +2725,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
       else if(ultimaImagen && mNueva && mNueva[3]) promptImg = mNueva[3];
     }
     if(promptImg){
-      ponEstado(bubble, "Dibujando…");
+      estadoCaja(holder, "Dibujando…");
       var b64 = await generaImagenApp(promptImg);
       var seVe = false;
       if(b64){
@@ -2549,13 +2746,15 @@ function pptxDesdeTexto(titulo, texto, pedido){
         bubble.appendChild(gim);
         bubble.appendChild(botonDescargaImagen(b64, "kraken-ia.jpg"));
         ultimaImagen = promptImg;
+        cierraCaja(holder, true);
         S.msgs.push({r:"bot", t:"[imagen] " + promptImg, img:b64}); save(); guardaActual();
         scrollDown();
         ponBusy(false);
         return;
       }
       var avisoImg = "No he podido crear la imagen ahora mismo. Prueba otra vez en un momento: puedo describirte la escena, darte ideas de estilo o escribir el texto que la acompañe.";
-      bubble.innerHTML = fmt(avisoImg);
+      bubble.innerHTML = fmt(avisoImg, true);
+      cierraCaja(holder, true);
       S.msgs.push({r:"bot", t:avisoImg}); save(); guardaActual();
       scrollDown(); ponBusy(false);
       return;
@@ -2565,8 +2764,8 @@ function pptxDesdeTexto(titulo, texto, pedido){
     var fuentes = [];
     var buscarAqui = AJ.buscar === "siempre" ? true : (AJ.buscar === "nunca" ? false : debeBuscar(text));
     if(buscarAqui){
-      ponEstado(bubble, "Buscando en la web…");
-      iconosCargando(bubble);
+      estadoCaja(holder, "Buscando en la web…");
+      iconosCargando(holder);
       var res = await buscaWebApp(text);
       if(res){
         var vistos = {};
@@ -2576,12 +2775,12 @@ function pptxDesdeTexto(titulo, texto, pedido){
           if(!h || vistos[h]) return false;
           vistos[h] = 1; return true;
         }).slice(0,5);
-        iconosFuentes(bubble, fuentes.map(function(r){ return r.url; }));
+        iconosFuentes(holder, fuentes.map(function(r){ return r.url; }));
         contexto += "[Resultados de búsqueda web para: " + text + "]\n" +
           res.map(function(r,i){ return (i+1) + ". " + r.titulo + " (" + r.url + ")\n" + (r.texto||""); }).join("\n") +
           "\n\nUsa estos resultados como fuente principal, di la fecha si aparece y menciona de dónde sale. Si no bastan, dilo.\n\n";
       }
-      ponEstado(bubble, "Leyendo lo que encuentro…");
+      estadoCaja(holder, "Leyendo lo que encuentro…");
     }
     if(contexto){ messages[messages.length-1] = {role:"user", content: contexto + text}; }
     try{
@@ -2589,9 +2788,9 @@ function pptxDesdeTexto(titulo, texto, pedido){
       try{
         var modelo = eligeModelo(text);
         if(quiereMezcla(text) && !fuentes.length){
-          ponEstado(bubble, "Pensando a fondo…");
+          estadoCaja(holder, "Pensando a fondo…");
           var mezcla = await respuestasMezcla(messages, topeModelo(MODELO));
-          if(mezcla){ answer = mezcla; bubble.innerHTML = fmt(answer); scrollDown(); }
+          if(mezcla){ answer = mezcla; estadoCaja(holder, "Redactando…"); bubble.innerHTML = fmt(answer, true); scrollDown(); }
         }
         if(AJ.modelo === "razonar") modelo = ROUTER.razonar.modelo;
         else if(AJ.modelo === "rapido") modelo = ROUTER.rapido.modelo;
@@ -2609,30 +2808,31 @@ function pptxDesdeTexto(titulo, texto, pedido){
           try{
             answer = await askWorker(messages, tope, modelo, function(partial){
               if(!bubble.classList.contains("stream")) bubble.classList.add("stream");
+              if(!holder._redactando){ holder._redactando = 1; estadoCaja(holder, "Redactando…"); }
               bubble.innerHTML = fmt(partial); scrollDown();
-            });
+            }, function(razon){ razonaCaja(holder, razon); });
           }catch(eW){
             answer = await askProxy(messages, tope, modelo);
           }
         }else{
           answer = await askProxy(messages, tope, modelo);
         }
-        bubble.innerHTML = fmt(answer); scrollDown();
+        bubble.innerHTML = fmt(answer, true); scrollDown();
         try{
           for(var intentoR = 0; intentoR < 2; intentoR++){
             var rev = revisaRestricciones(text, answer);
             if(!rev || rev.ok) break;
-            ponEstado(bubble, "Revisando lo que pediste…");
+            estadoCaja(holder, "Revisando lo que pediste…");
             var correccion = messages.concat([{role:"assistant", content:String(answer).slice(0,1500)}, {role:"user", content:"Tu respuesta anterior no cumple esto: " + rev.motivo + ". Escribela otra vez desde cero cumpliendolo al pie de la letra: revisa palabra por palabra antes de contestar y no expliques nada, solo la respuesta corregida."}]);
             var answer2 = await askWorker(correccion, tope, modelo, null);
             if(!answer2 || String(answer2).trim().length < 8) break;
-            answer = answer2; bubble.innerHTML = fmt(answer); scrollDown();
+            answer = answer2; bubble.innerHTML = fmt(answer, true); scrollDown();
           }
         }catch(eR){}
       }catch(eProxy){
         try{
           answer = await askProxy(messages, 700, MODELO_RAPIDO);
-          bubble.innerHTML = fmt(answer); scrollDown();
+          bubble.innerHTML = fmt(answer, true); scrollDown();
         }catch(eProxy2){
         answer = await askModel(messages, function(partial){
           if(!bubble.classList.contains("stream")) bubble.classList.add("stream");
@@ -2648,7 +2848,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
         }catch(e){ answer = "Creo que no te he entendido. ¿Me lo dices de otra forma?"; }
       }
       answer = quitaAvisosArchivo(answer);
-      bubble.innerHTML = fmt(answer);
+      bubble.innerHTML = fmt(answer, true);
       revela(bubble);
       if(fuentes.length){
         var fdiv = document.createElement("div");
@@ -2700,12 +2900,17 @@ function pptxDesdeTexto(titulo, texto, pedido){
       holder.querySelector(".body").appendChild(act);
       holder.classList.add("bot");
       marcaUltimo();
-      S.msgs.push({r:"bot", t:answer}); save(); guardaActual();
+      var infoPensar = cierraCaja(holder);
+      var reg = {r:"bot", t:answer};
+      if(infoPensar && infoPensar.rz) { reg.rz = infoPensar.rz; reg.ms = infoPensar.ms; }
+      else if(infoPensar && infoPensar.ps) { reg.ps = infoPensar.ps; reg.ms = infoPensar.ms; }
+      S.msgs.push(reg); save(); guardaActual();
     }catch(e){
       if(e && String(e.message||"").indexOf("sin_acceso") >= 0){
         var lk = document.getElementById("lock");
         if(lk){ lk.hidden = false; lk.style.display = "grid"; }
       }
+      cierraCaja(holder, true);
       bubble.innerHTML = '<div class="err">No he podido responder ahora mismo. El servicio está ocupado o sin conexión. Prueba otra vez en unos segundos.</div>';
       S.msgs.pop(); save();
     }
