@@ -1204,7 +1204,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.43.3";
+  var VERSION = "4.43.4";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1361,7 +1361,7 @@ try{
       var rg = d.querySelector("[data-regen]");
       if(rg) rg.addEventListener("click", function(){ regenerar(); });
     }
-    if(role !== "user" && extra && (extra.rz || (extra.ps && extra.ps.length))) cajaGuardada(d, extra);
+    if(role !== "user" && extra && extra.ps && extra.ps.length > 1) cajaGuardada(d, extra);
     msgsEl.appendChild(d);
     marcaUltimo();
     return d;
@@ -2291,7 +2291,11 @@ function pptxDesdeTexto(titulo, texto, pedido){
   var CHATS = [], chatId = null;
 
   function storeKey(){ return "krageaia.chats.v1." + (AUTH.user ? AUTH.user.uid : "local"); }
-  function cargaChats(){ try{ CHATS = JSON.parse(localStorage.getItem(storeKey()) || "[]") || []; }catch(e){ CHATS = []; } }
+  function cargaChats(){
+    try{ CHATS = JSON.parse(localStorage.getItem(storeKey()) || "[]") || []; }catch(e){ CHATS = []; }
+    /* el razonamiento en crudo de versiones anteriores no se guarda ni se muestra */
+    CHATS.forEach(function(c){ (c.msgs || []).forEach(function(m){ if(m && m.rz) delete m.rz; }); });
+  }
   function guardaChats(){
     /* Las imagenes en base64 llenaban el almacen del navegador (5 MB) y, al no caber, dejaban de guardarse
        las conversaciones nuevas sin avisar. Ahora se guardan solo en las dos mas recientes y, si aun no cabe,
@@ -2585,40 +2589,21 @@ function pptxDesdeTexto(titulo, texto, pedido){
     if(t && holder._pasos.indexOf(t) < 0) holder._pasos.push(t);
   }
   function razonaCaja(holder, texto){
-    var box = cajaPensar(holder);
-    if(!box || !holder) return;
+    /* El razonamiento en crudo se queda solo en memoria (nunca en pantalla: viene en el idioma del modelo
+       y puede repetir instrucciones internas). Lo que se ve son los pasos reales, en espanol. */
+    if(!holder) return;
     holder._razon = texto;
-    if(!box.classList.contains("tiene-razon")) box.classList.add("tiene-razon");
-    if(holder._rzPend) return;
-    holder._rzPend = 1;
-    setTimeout(function(){
-      holder._rzPend = 0;
-      var el = box.querySelector(".rz-txt");
-      if(!el) return;
-      el.textContent = holder._razon || "";
-      var b = box.querySelector(".rz-b");
-      if(b) b.scrollTop = b.scrollHeight;
-      var t = box.querySelector(".rz-txt");
-      if(t) t.scrollTop = t.scrollHeight;
-    }, 90);
+    if(!holder._pasoRazon){ holder._pasoRazon = 1; estadoCaja(holder, "Pensando la respuesta…"); }
   }
   function cierraCaja(holder, quitar){
     var box = holder && holder.querySelector(".thinkbox");
     if(!box) return null;
-    var tiene = !!(holder._razon && String(holder._razon).trim());
     var pasos = (holder._pasos || []).slice();
     var seg = Math.max(1, Math.round((Date.now() - (holder._t0 || Date.now())) / 1000));
     box.classList.remove("working", "open");
     var cab = box.querySelector(".rz-h");
     if(cab) cab.setAttribute("aria-expanded", "false");
-    if(quitar || (!tiene && pasos.length < 2)){ box.remove(); return null; }
-    if(tiene){
-      var t = box.querySelector(".rz-txt");
-      if(t) t.textContent = String(holder._razon).slice(0, 4000);
-      var lbl = box.querySelector(".rz-lbl");
-      if(lbl) lbl.textContent = "Razonamiento · " + seg + " s";
-      return {rz: String(holder._razon).slice(0, 4000), ms: seg};
-    }
+    if(quitar || pasos.length < 2){ box.remove(); return null; }
     var cont = box.querySelector(".rz-pasos");
     if(cont){
       cont.innerHTML = "";
@@ -2639,22 +2624,15 @@ function pptxDesdeTexto(titulo, texto, pedido){
     if(cab) cab.setAttribute("aria-expanded", "false");
     var lbl = box.querySelector(".rz-lbl");
     var seg = extra.ms ? " · " + extra.ms + " s" : "";
-    if(extra.rz && String(extra.rz).trim()){
-      box.classList.add("tiene-razon");
-      var t = box.querySelector(".rz-txt");
-      if(t) t.textContent = String(extra.rz);
-      if(lbl) lbl.textContent = "Razonamiento" + seg;
-    }else{
-      var cont = box.querySelector(".rz-pasos");
-      if(cont){
-        cont.innerHTML = "";
-        (extra.ps || []).forEach(function(p){
-          var sp = document.createElement("span"); sp.className = "ps done"; sp.textContent = p;
-          cont.appendChild(sp);
-        });
-      }
-      if(lbl) lbl.textContent = "Pasos" + seg;
+    var cont = box.querySelector(".rz-pasos");
+    if(cont){
+      cont.innerHTML = "";
+      (extra.ps || []).forEach(function(p){
+        var sp = document.createElement("span"); sp.className = "ps done"; sp.textContent = p;
+        cont.appendChild(sp);
+      });
     }
+    if(lbl) lbl.textContent = "Pasos" + seg;
   }
 
   async function send(text, esRegen){
@@ -2711,6 +2689,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
     holder.innerHTML = '<div class="body"><p class="who">Kraken IA</p><div class="bubble"></div></div>';
     holder._t0 = Date.now();
     cajaPensar(holder);
+    estadoCaja(holder, "Preparando la respuesta");
     welcome.style.display = "none";
     msgsEl.appendChild(holder); scrollDown();
     var bubble = holder.querySelector(".bubble");
@@ -2807,7 +2786,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
       try{
         var modelo = eligeModelo(text);
         if(quiereMezcla(text) && !fuentes.length){
-          estadoCaja(holder, "Pensando a fondo…");
+          estadoCaja(holder, "Consultando a varios modelos…");
           var mezcla = await respuestasMezcla(messages, topeModelo(MODELO));
           if(mezcla){ answer = mezcla; estadoCaja(holder, "Redactando…"); bubble.innerHTML = fmt(answer, true); scrollDown(); }
         }
@@ -2923,8 +2902,7 @@ function pptxDesdeTexto(titulo, texto, pedido){
       marcaUltimo();
       var infoPensar = cierraCaja(holder);
       var reg = {r:"bot", t:answer};
-      if(infoPensar && infoPensar.rz) { reg.rz = infoPensar.rz; reg.ms = infoPensar.ms; }
-      else if(infoPensar && infoPensar.ps) { reg.ps = infoPensar.ps; reg.ms = infoPensar.ms; }
+      if(infoPensar && infoPensar.ps) { reg.ps = infoPensar.ps; reg.ms = infoPensar.ms; }
       S.msgs.push(reg); save(); guardaActual();
     }catch(e){
       if(e && String(e.message||"").indexOf("sin_acceso") >= 0){
