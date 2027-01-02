@@ -13,3 +13,4 @@ Una línea por cuenta. Nunca se apuntan claves aquí: las claves viven solo en l
 | 02/01/2027 | GitHub Models | kragea-apps | Roto | - | El endpoint devuelve "OK" a todo, incluso al catálogo. Fuera de la cadena |
 | 02/01/2027 | Cerebras | botgros12345@gmail.com | Alta hecha, API inactiva | - | Pide método de pago para activar la API: no se pone tarjeta sin permiso |
 | 02/01/2027 | Mistral (La Plateforme) | - | Sin alta | - | El registro por correo deja el botón deshabilitado; por Google caería en la misma verificación |
+| 02/01/2027 | NVIDIA build.nvidia.com | - | Sin alta | Inferencia gratis con cuenta | El modal de acceso no avanza (boton Next sin efecto); pendiente de reintentar |
