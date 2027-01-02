@@ -400,13 +400,15 @@ def horario_de_uso():
 
 
 def reserva_ok():
-    """Al menos dos proveedores buenos tienen que contestar antes de gastar cuota midiendo."""
-    buenos = 0
-    for via in ("groq", "gemini", "cohere"):
-        j = post({"mezclar": True, "solo": via, "messages": [{"role": "user", "content": "Di ok"}], "max_tokens": 10}, 25)
+    """Al menos dos vias buenas tienen que contestar antes de gastar cuota midiendo.
+    Se cuentan las clasicas y tambien los respaldos: si la app puede contestar por ellos, hay reserva."""
+    buenos, detalle = 0, []
+    for via in ("groq", "gemini", "cohere", "workers", "openrouter", "unorouter"):
+        j = post({"mezclar": True, "solo": via, "messages": [{"role": "user", "content": "Di solo: ok"}], "max_tokens": 60}, 25)
         if (j.get("texto") or "").strip():
             buenos += 1
-    return buenos, buenos >= 2
+            detalle.append(via)
+    return buenos, buenos >= 2, detalle
 
 
 def puede_medir(forzar=False):
@@ -414,10 +416,10 @@ def puede_medir(forzar=False):
         return True, "forzado"
     if horario_de_uso():
         return False, "horario de uso (8:00-24:00): no se mide para no dejar la app sin cuota"
-    buenos, ok = reserva_ok()
+    buenos, ok, detalle = reserva_ok()
     if not ok:
-        return False, "solo %d proveedores buenos disponibles: no se mide" % buenos
-    return True, "ventana de madrugada con %d proveedores buenos" % buenos
+        return False, "solo %d vias buenas (%s): no se mide" % (buenos, ",".join(detalle) or "ninguna")
+    return True, "ventana de madrugada con %d vias buenas (%s)" % (buenos, ",".join(detalle))
 
 
 if __name__ == "__main__":
