@@ -2,11 +2,20 @@
  "sesiones": [],
  "pasos_hechos": 0,
  "perdida_ultima": null,
- "huella_dataset": "e86f6194efc37989",
- "lineas": 556,
- "actualizado": "2027-01-01T23:24:10",
+ "huella_dataset": "ce78710c5978af4f",
+ "lineas": 734,
+ "actualizado": "2027-01-02T03:29:44",
  "siguiente_sesion": {
   "pasos": 120,
   "epocas_objetivo": 3
- }
+ },
+ "bloqueos": [
+  {
+   "cuando": "2027-01-02T03:31:13",
+   "que": "Colab pide verificacion en dos pasos de Google (botgros12345@gmail.com) al abrir un cuaderno",
+   "opciones": "codigo en g.co/sc, passkey, llave de seguridad, 'tocar Si en el telefono', codigo por SMS, app Authenticator",
+   "disponible_sin_usuario": false,
+   "siguiente": "cuando el usuario apruebe una vez (tocar Si en el telefono o codigo en g.co/sc), la sesion puede correr sola"
+  }
+ ]
 }
