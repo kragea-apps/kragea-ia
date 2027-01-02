@@ -646,8 +646,13 @@ body:has(.stop.on) .msg.bot.last .bubble.stream>:is(h1,h2,h3,h4,h5,h6):last-chil
 .qk:hover{transform:translateY(-2px);box-shadow:var(--sh-2);border-color:#dae5fd;color:var(--ink);background:#fbfcff}
 .qk:active{transform:translateY(0) scale(.98)}
 @media (max-width:640px){
-  .quick{margin:0 0 8px;padding:0 1px}
-  .qk{padding:6px 11px 6px 9px;font-size:12px}
+  .quick{margin:0 0 8px;padding:0;gap:6px}
+  .qk{padding:6px 10px 6px 8px;font-size:12px;gap:6px}
+  .qk svg{width:13px;height:13px}
+}
+@media (max-width:420px){
+  .quick{gap:5px}
+  .qk{padding:6px 8px 6px 7px;font-size:11.5px;gap:5px;letter-spacing:-.01em}
 }
 @media (prefers-reduced-motion:reduce){
   .aura i,.hero::after,.qk{animation:none!important}
