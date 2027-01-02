@@ -3,9 +3,10 @@
 # Reanuda desde el adaptador guardado en Drive si existe.
 import os, subprocess, json
 subprocess.run("pip -q install unsloth trl peft accelerate bitsandbytes 2>&1 | tail -2", shell=True)
-# Se guarda en el disco de la sesion: Drive exige el kernel del cuaderno y aqui corre como script.
-CARPETA = "/content/kragea"
+# Drive primero (lo monta la celda anterior del cuaderno); si no esta, disco de la sesion.
+CARPETA = "/content/drive/MyDrive/kragea" if os.path.isdir("/content/drive/MyDrive") else "/content/kragea"
 os.makedirs(CARPETA, exist_ok=True)
+print("guardando en", CARPETA)
 # El dataset se baja del repositorio publico: asi no hay que subir nada a mano a Drive.
 DATASET = CARPETA + "/train.jsonl"
 if not os.path.exists(DATASET) or os.path.getsize(DATASET) < 1000:
