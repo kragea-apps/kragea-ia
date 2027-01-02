@@ -213,3 +213,10 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - `train/sesion_gpu.py --preparar` OK: dataset de **734 ejemplos** validado (sin datos personales ni palabras prohibidas), huella `ce78710c5978af4f`, y celda de Colab generada con reanudacion. La celda ahora **baja el dataset del repositorio publico** en vez de pedir que se suba a Drive.
 - Al abrir Colab: Google pide **verificacion en dos pasos** para botgros12345@gmail.com. Contrasena aceptada desde la boveda, pero despues solo ofrece opciones que necesitan el telefono del usuario (codigo en g.co/sc, passkey, llave, "tocar Si en el telefono", SMS, app Authenticator). No hay TOTP guardado.
 - No se le ha molestado a las 3:30 de la madrugada. La sesion queda preparada: en cuanto el usuario apruebe una vez, corre sola.
+
+
+## Ciclo automatico 2027-01-02T05:10:40
+- Cadena: workers:@cf/qwen/qwen2.5-coder-32b-instruct → groq:qwen/qwen3.8-27b → workers:@cf/mistralai/mistral-small-3.1-24b-instruct → groq:allam-2-7b → unorouter:allam-2-7b:free → unorouter:agnes-3.0-flash:free → groq:openai/gpt-oss-safeguard-20b → unorouter:solar-mini-4.5:free → unorouter:qwen4-35b-a3b:free
+- Bateria: 8/8 (100.0%, medio 1.88s)
+- App viva: http 200, contesta=True
+- Propuestas de ascenso: workers:@cf/qwen/qwen2.5-coder-32b-instruct
