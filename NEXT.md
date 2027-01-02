@@ -268,3 +268,7 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Pasos: 120 (acumulado 120). Perdida: 0.8287688255310058.
 - Adaptador: /content/kragea/lora
 - Notas: primera sesion completa en T4; adaptador en disco de sesion (sin Drive)
+
+## Regla permanente de interfaz (dicha por el usuario, 02/01/2027)
+- "Donde puedas meter animaciones mételas siempre": animación en todo lo que la admita (enviar, burbujas, listas, menús, hojas, botones), siempre que quede fluida y profesional. Respetando `prefers-reduced-motion`.
+- Interfaz = prioridad visible: cada pantalla nivel premium y verificada con capturas de móvil y escritorio antes de enseñarla.
