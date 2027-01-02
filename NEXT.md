@@ -208,3 +208,8 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - La reserva ampliada (cuenta clasicas y respaldos) da **1 via buena: Groq**. Gemini sigue en 429, Cohere no contesta nada (posible tope mensual del plan), Workers AI en 4006 y OpenRouter con la cuota diaria de gratis agotada.
 - Por la regla de main, con una sola via buena **no se mide**: el ciclo de las 01:40 se ha saltado solo, sin tocar nada. Volvera cuando haya dos vias.
 - La app sigue contestando, pero hoy depende de Groq y de la cadena de respaldo. Si Groq se limita, el respaldo tambien es Groq, asi que es el punto flojo del dia.
+
+## 03:30 — primera intentona de sesion de GPU: bloqueada por Google
+- `train/sesion_gpu.py --preparar` OK: dataset de **734 ejemplos** validado (sin datos personales ni palabras prohibidas), huella `ce78710c5978af4f`, y celda de Colab generada con reanudacion. La celda ahora **baja el dataset del repositorio publico** en vez de pedir que se suba a Drive.
+- Al abrir Colab: Google pide **verificacion en dos pasos** para botgros12345@gmail.com. Contrasena aceptada desde la boveda, pero despues solo ofrece opciones que necesitan el telefono del usuario (codigo en g.co/sc, passkey, llave, "tocar Si en el telefono", SMS, app Authenticator). No hay TOTP guardado.
+- No se le ha molestado a las 3:30 de la madrugada. La sesion queda preparada: en cuanto el usuario apruebe una vez, corre sola.
