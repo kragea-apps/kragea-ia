@@ -220,3 +220,8 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Bateria: 8/8 (100.0%, medio 1.88s)
 - App viva: http 200, contesta=True
 - Propuestas de ascenso: workers:@cf/qwen/qwen2.5-coder-32b-instruct
+
+## 04:40 — Workers AI ha vuelto y la cadena se ha recolocado sola
+- Neurons reiniciadas: `mistral-small` y `qwen2.5-coder` vuelven a contestar. La cadena queda con el coder primero (100 %, 0,65 s), luego qwen3.8 y allam de Groq.
+- Desplegado y verificado: app viva http 200 y contesta, bateria **8/8 = 100 % en 1,88 s**. Version `12f83919`; commits `ab23e4f3` (motor) y `c579fdcf` (NEXT).
+- El ciclo volvia a proponer el coder para la mezcla clasica sin saber que ya esta dentro (entra solo en preguntas de codigo). Corregido: los ascendidos se excluyen de candidatos y de propuestas.
