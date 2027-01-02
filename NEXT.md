@@ -262,3 +262,9 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Implementado: bloque `PROMOVIDOS` en el worker (sus modelos entran como patas de la mezcla) y en `train/ciclo.py` la fase `publicar` asciende como maximo un modelo por vuelta, con copia del worker antes de tocar y vuelta atras automatica si la bateria baja mas de 8 puntos.
 - Liston actual: 90 % o mas en la muestra y menos de 1 s de media.
 - Primer ascenso automatico: `qwen/qwen3.8-27b` (100 %, 0,33 s). Desplegado, app viva verificada y bateria 8/8. Worker `ac0d633f`.
+
+
+## Sesion de GPU 2027-01-02T09:56:33
+- Pasos: 120 (acumulado 120). Perdida: 0.8287688255310058.
+- Adaptador: /content/kragea/lora
+- Notas: primera sesion completa en T4; adaptador en disco de sesion (sin Drive)
