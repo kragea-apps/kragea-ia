@@ -53,9 +53,9 @@ EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF]")
 PERSONALES = ["Alvaro", "Bolivar", "Hernandez", "678914230"]
 TOPE_POR_PROVEEDOR = 8
 TOPE_CADENA = 12
-TOPE_MEDIR = 14
+TOPE_MEDIR = 8
 TOPE_SONDEO = 20
-MUESTRA_IDS = ["a01", "a03", "a05", "l01", "l03", "f01", "r01", "c01"]
+MUESTRA_IDS = ["a01", "a05", "l01", "f01", "r01", "c01"]   # 6 casos: medir no debe comerse la cuota del dia
 
 
 def ahora():
