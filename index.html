@@ -797,6 +797,7 @@ textarea{caret-color:var(--brand1)}
 .side-new:active{transform:translateY(0) scale(.992)}
 .side{background:linear-gradient(180deg,#fcfcfd 0%,#fafafb 42%,#fbfbfc 100%)}
 .side-group{display:flex;align-items:center;gap:6px}
+.side-group:not(:first-child){margin-top:6px}
 .side-group::before{content:"";width:4px;height:4px;border-radius:50%;background:rgba(15,98,254,.55);flex:0 0 auto}
 .modelpill{box-shadow:var(--sh-1),var(--hair)}
 .modelmenu{border-color:var(--edge);
@@ -1208,7 +1209,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.43.6";
+  var VERSION = "4.43.7";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -2453,9 +2454,25 @@ function pptxDesdeTexto(titulo, texto, pedido){
         (AUTH.user ? "Se guardan con tu cuenta de Kragea." : "Entra en Kragea para no perderlas.") + '</div>';
       return;
     }
-    var g = document.createElement("div"); g.className = "side-group"; g.textContent = "Recientes";
-    box.appendChild(g);
+    /* Las conversaciones se agrupan por fecha: hoy, ayer, ultimos 7 dias y anteriores. */
+    var dia0 = new Date(); dia0.setHours(0,0,0,0);
+    var corte0 = dia0.getTime(), corte1 = corte0 - 86400000, corte6 = corte0 - 6*86400000;
+    var NOMBRES_CUBO = ["Hoy", "Ayer", "Últimos 7 días", "Anteriores"];
+    function cuboFecha(ts){
+      var t = Number(ts || 0);
+      if(!t) return 3;
+      if(t >= corte0) return 0;
+      if(t >= corte1) return 1;
+      if(t >= corte6) return 2;
+      return 3;
+    }
+    var cuboAntes = -1;
     CHATS.forEach(function(c){
+      var cb = cuboFecha(c.updatedAt);
+      if(cb !== cuboAntes){
+        var gh = document.createElement("div"); gh.className = "side-group"; gh.textContent = NOMBRES_CUBO[cb];
+        box.appendChild(gh); cuboAntes = cb;
+      }
       var d = document.createElement("div");
       d.className = "side-item" + (c.id === chatId ? " on" : "");
       var sp = document.createElement("span"); sp.textContent = c.title;
