@@ -235,3 +235,10 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Reglas nuevas (1): Si no dispones de la respuesta, di «no puedo», «no sé» o alguna variante equivalente.
 - Bateria de la tanda: 9/10 → 10/10
 - Worker `47ac4357-b8f0-402b-9cf8-49f9e8128842`
+
+
+## Ciclo automatico 2027-01-02T07:52:36
+- Cadena: groq:qwen/qwen3.8-27b → groq:allam-2-7b → workers:@cf/qwen/qwen2.5-coder-32b-instruct → workers:@cf/mistralai/mistral-small-3.1-24b-instruct → unorouter:allam-2-7b:free → unorouter:agnes-3.0-flash:free → groq:openai/gpt-oss-safeguard-20b → unorouter:solar-mini-4.5:free → unorouter:qwen4-35b-a3b:free
+- Bateria: 8/8 (100.0%, medio 1.09s)
+- App viva: http 200, contesta=True
+- Propuestas de ascenso: groq:qwen/qwen3.8-27b
