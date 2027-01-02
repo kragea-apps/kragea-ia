@@ -1,10 +1,19 @@
 {
- "sesiones": [],
- "pasos_hechos": 0,
- "perdida_ultima": null,
- "huella_dataset": "ce78710c5978af4f",
- "lineas": 734,
- "actualizado": "2027-01-02T03:29:44",
+ "sesiones": [
+  {
+   "cuando": "2027-01-02T09:56:33",
+   "pasos": "120",
+   "perdida": "0.8287688255310058",
+   "adaptador": "/content/kragea/lora",
+   "notas": "primera sesion completa en T4; adaptador en disco de sesion (sin Drive)",
+   "huella_dataset": "94d1ec8dd956ad62"
+  }
+ ],
+ "pasos_hechos": 120,
+ "perdida_ultima": "0.8287688255310058",
+ "huella_dataset": "94d1ec8dd956ad62",
+ "lineas": 746,
+ "actualizado": "2027-01-02T09:41:31",
  "siguiente_sesion": {
   "pasos": 120,
   "epocas_objetivo": 3
