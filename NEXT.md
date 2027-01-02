@@ -1,7 +1,7 @@
 # Estado Kraken IA — 2027-01-01 13:12
 
 ## En vivo
-- App: https://kragea-apps.github.io/kragea-ia/ — **v4.35.0** (motor nombra Ultra 7 y Ultra 6; Alpha = una sola voz).
+- App: https://kragea-apps.github.io/kragea-ia/ — **v4.40.0** (motor nombra Ultra 7 y Ultra 6; Alpha = una sola voz).
 - Worker: versión `acef617d-f82d-4c4c-9e8a-780efb2d1c01`.
 
 ## Alpha 5: patas (8 en paralelo + síntesis)
@@ -278,3 +278,11 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Pasos: 120 (acumulado 240). Perdida: 0.508639144897461.
 - Adaptador: /content/drive/MyDrive/kragea/lora
 - Notas: sesion 2 en T4; reanudo desde el adaptador de Drive y lo volvio a guardar ahi (resume verificado)
+
+## v4.40.0 — la respuesta se despliega (02/01/2027)
+- La respuesta entra por bloques en cascada (parrafos, listas, titulos) al terminar de escribirse.
+- Acciones de cada respuesta (Copiar/Regenerar) aparecen al pasar por encima; en la ultima y en movil siempre visibles.
+- Copiar dibuja un visto y se pone en verde un instante.
+- La cabecera gana sombra al bajar por la conversacion; el punto de estado respira.
+- Los accesos rapidos pasan una luz azul al pasar por encima; el selector de modelo se eleva un pixel.
+- Todo con respeto a `prefers-reduced-motion`.
