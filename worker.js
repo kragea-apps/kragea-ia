@@ -890,7 +890,7 @@ export default {
       /* APRENDIDO-INICIO (bloque generado por train/entrena.py: reglas que se ganan su sitio
          arreglando fallos reales de la bateria; no editar a mano) */
       const REGLAS = [
-
+        "Si no dispones de la respuesta, di «no puedo», «no sé» o alguna variante equivalente."
       ];
       /* APRENDIDO-FIN */
       /* Se aplican a la pregunta del usuario. `reglasExtra` solo sirve para probar una regla
