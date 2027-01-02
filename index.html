@@ -798,6 +798,10 @@ textarea{caret-color:var(--brand1)}
 .side{background:linear-gradient(180deg,#fcfcfd 0%,#fafafb 42%,#fbfbfc 100%)}
 .side-group{display:flex;align-items:center;gap:6px}
 .side-group:not(:first-child){margin-top:6px}
+.resp-chip{display:inline-flex;align-items:flex-start;gap:7px;max-width:100%;font-size:12px;line-height:1.4;color:#0b4bd1;background:rgba(15,98,254,.06);border:1px solid rgba(15,98,254,.16);border-radius:14px;padding:6px 11px;margin:0 0 10px;animation:respIn .26s var(--ease) both}
+.resp-chip b{font-weight:600}
+.resp-dot{width:6px;height:6px;border-radius:50%;background:#0f62fe;flex:0 0 auto;margin-top:5px;box-shadow:0 0 0 3px rgba(15,98,254,.10)}
+@keyframes respIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .side-group::before{content:"";width:4px;height:4px;border-radius:50%;background:rgba(15,98,254,.55);flex:0 0 auto}
 .modelpill{box-shadow:var(--sh-1),var(--hair)}
 .modelmenu{border-color:var(--edge);
@@ -1055,6 +1059,7 @@ body:has(.stop.on) .box{border-color:rgba(15,98,254,.34);box-shadow:0 0 0 4px rg
       </div>
       <div class="modelmenu" id="menuModelo" role="listbox"></div>
       <p class="fine"><b>Aviso:</b> Kraken IA puede equivocarse. Comprueba lo importante.</p>
+      <p class="fine" style="margin-top:4px">Hay un cupo diario de uso. Cuando se agota, contesta un modelo de respaldo: la app sigue funcionando, con respuestas algo menos precisas.</p>
     </div>
   </div>
   </div>
@@ -1152,6 +1157,7 @@ body:has(.stop.on) .box{border-color:rgba(15,98,254,.34);box-shadow:0 0 0 4px rg
     <li><b>Qué hace sola.</b> Busca en internet cuando la pregunta lo necesita y cita de dónde lo saca. Lee los archivos y las fotos que le pasas. Y si le pides una imagen, la crea.</li>
     <li><b>Motor.</b> Varios cerebros trabajando en equipo: <b>Kraken Ultra 7</b> y <b>Kraken Ultra 6</b> para razonar, <b>Kraken Max 5</b> para respuestas largas y rápidas, <b>Kraken Turbo 4.5</b> para lo del día a día, <b>Kraken Mini 3.5</b> para otros idiomas, <b>Kraken Pro 4</b> para textos largos y bien escritos, <b>Kraken Flash 4</b> y <b>Kraken Lite 4</b> como refuerzo, y <b>Kraken Alpha 5</b> cuando varios contestan a la vez y se juntan en una sola respuesta con una sola voz. Todo a través de un proxy propio, sin credenciales en el navegador.</li>
     <li><b>Qué no hace.</b> No edita fotos que ya existen (las describe y crea una nueva) y no es tan potente como los asistentes grandes: es una primera versión que va a más.</li>
+    <li><b>Límites.</b> El servicio se apoya en un cupo diario de modelos. Cuando el principal se agota, contesta un modelo de respaldo y la respuesta lo indica: la app sigue funcionando, aunque puede ser algo menos precisa. No prometemos disponibilidad ni velocidad constantes.</li>
     <li><b>Privacidad.</b> Si entras con tu cuenta de Kragea, tus conversaciones se guardan en tu cuenta y se sincronizan entre tus dispositivos; si no entras, se quedan solo en este navegador. Lo que me enseñas en Memoria se queda en este navegador. Las respuestas las genera un servicio externo.</li>
     
   </ul>
@@ -1209,7 +1215,7 @@ try{
 
   var CORE = "Datos base:\n" + KB.map(function(e){return "- "+e.x;}).join("\n");
 
-  var VERSION = "4.43.7";
+  var VERSION = "4.43.8";
 
   /* ---------- estado ---------- */
   var KEY = "krageaia.v1";      /* memoria: lo que le enseñas (persiste) */
@@ -1411,6 +1417,7 @@ try{
       if(rg) rg.addEventListener("click", function(){ regenerar(); });
     }
     if(role !== "user" && extra && extra.ps && extra.ps.length > 1) cajaGuardada(d, extra);
+    if(role !== "user" && extra && extra.resp) pintaRespaldo(d.querySelector(".bubble"), extra.motivo);
     msgsEl.appendChild(d);
     marcaUltimo();
     return d;
@@ -1655,11 +1662,32 @@ try{
     return /explica|analiza|compara|razona|demuestra|calcula|c[oó]digo|programa|paso a paso|por qu[eé]|conviene|merece la pena/i.test(t) && String(t).length > 60;
   }
 
+  var ULTIMA_RUTA = "principal", ULTIMA_MOTIVO = "";
+  /* Aviso de respaldo: se pinta solo cuando el motor dice que contesto la cadena de respaldo.
+     Transparente y sin alarmar: el servicio sigue funcionando, solo baja un poco la precision. */
+  function pintaRespaldo(bubble, motivo){
+    if(!bubble || bubble.querySelector(".resp-chip")) return;
+    var d = document.createElement("div");
+    d.className = "resp-chip";
+    d.setAttribute("role", "note");
+    var pt = document.createElement("span"); pt.className = "resp-dot";
+    var tx = document.createElement("span");
+    if(motivo === "limite"){
+      tx.innerHTML = "<b>Límite diario de los modelos potentes</b> · hoy ya has usado tus mensajes con ellos. Sigues con el modelo de respaldo, que responde algo menos fino; mañana vuelven los potentes.";
+    }else{
+      tx.innerHTML = "<b>Modelo de respaldo</b> · el principal ha llegado a su cupo de hoy; puede ser algo menos preciso.";
+    }
+    d.appendChild(pt); d.appendChild(tx);
+    bubble.insertBefore(d, bubble.firstChild);
+  }
+
   async function askWorker(messages, maxTokens, modelo, onDelta, onRazon){
     var res = await fetch(WORKER, {
       method: "POST", headers: cab(), signal: ctrl ? ctrl.signal : undefined,
-      body: JSON.stringify({model: modelo, messages: messages, max_tokens: maxTokens, stream: true, pensar: !!onRazon})
+      body: JSON.stringify({model: modelo, messages: messages, max_tokens: maxTokens, stream: true, pensar: !!onRazon, uid: (AUTH.user && AUTH.user.uid) || ""})
     });
+    ULTIMA_RUTA = res.headers.get("X-Kragea-Ruta") || "principal";
+    ULTIMA_MOTIVO = res.headers.get("X-Kragea-Motivo") || "";
     if(res.status === 401) throw new Error("sin_acceso");
     if(!res.ok) throw new Error("worker " + res.status);
     var ct = res.headers.get("content-type") || "";
@@ -2968,8 +2996,12 @@ function pptxDesdeTexto(titulo, texto, pedido){
       holder.classList.add("bot");
       marcaUltimo();
       var infoPensar = cierraCaja(holder);
+      var deRespaldo = (ULTIMA_RUTA === "respaldo");
+      if(deRespaldo) pintaRespaldo(bubble, ULTIMA_MOTIVO);
       registraRazon(text, holder._razon, modelo);
       var reg = {r:"bot", t:answer};
+      if(deRespaldo) reg.resp = 1;
+      if(ULTIMA_MOTIVO) reg.motivo = ULTIMA_MOTIVO;
       if(infoPensar && infoPensar.ps) { reg.ps = infoPensar.ps; reg.ms = infoPensar.ms; }
       S.msgs.push(reg); save(); guardaActual();
     }catch(e){
