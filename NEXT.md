@@ -249,3 +249,10 @@ Los tres fallos que quedaban se atacan en el motor, no con reglas:
 - Bateria: 8/8 (100.0%, medio 1.31s)
 - App viva: http 200, contesta=True
 - Propuestas de ascenso: groq:qwen/qwen3.8-27b
+
+
+
+## Ascenso a la mezcla clasica 2027-01-02T07:55:25
+- Entra `groq:qwen/qwen3.8-27b` (100.0 %, 0.33s), verificado en app viva y con la bateria a 8/8.
+- Worker `ac0d633f-619f-4cc0-a4fc-7ce2a37db65a`.
+
