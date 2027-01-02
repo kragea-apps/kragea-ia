@@ -609,10 +609,10 @@ export default {
       };
       /* RESPALDOS-INICIO (bloque generado por train/ciclo.py: no editar a mano) */
       const RESPALDOS = [
-        { via: "groq", modelo: "qwen/qwen3.8-27b" },
-        { via: "groq", modelo: "allam-2-7b" },
         { via: "workers", modelo: "@cf/qwen/qwen2.5-coder-32b-instruct" },
+        { via: "groq", modelo: "qwen/qwen3.8-27b" },
         { via: "workers", modelo: "@cf/mistralai/mistral-small-3.1-24b-instruct" },
+        { via: "groq", modelo: "allam-2-7b" },
         { via: "unorouter", modelo: "allam-2-7b:free" },
         { via: "unorouter", modelo: "agnes-3.0-flash:free" },
         { via: "groq", modelo: "openai/gpt-oss-safeguard-20b" },
